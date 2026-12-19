@@ -112,3 +112,32 @@ test('un-completing a task: completedAt removed and completion record deleted', 
   batch.delete(doc(db, 'users/alice/taskCompletions/t1'));
   await assertSucceeds(batch.commit());
 });
+
+// ---- Isolation between users, for every collection the app uses ------------------------------------------------
+const COLLECTIONS = {
+  pets: pet,
+  careTasks: task,
+  careRoutines: routine,
+  taskCompletions: { taskId: 't1', completedAt: new Date() },
+  reminders: { taskId: 't1', title: 'Feed Milo' },
+};
+
+for (const [name, data] of Object.entries(COLLECTIONS)) {
+  test(`${name}: another signed-in user can neither read, list, create, update nor delete`, async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `users/alice/${name}/x1`), data);
+    });
+    await assertFails(getDoc(doc(bob(), `users/alice/${name}/x1`)));
+    await assertFails(getDocs(collection(bob(), `users/alice/${name}`)));
+    await assertFails(setDoc(doc(bob(), `users/alice/${name}/x2`), data));
+    await assertFails(updateDoc(doc(bob(), `users/alice/${name}/x1`), { title: 'hacked' }));
+    await assertFails(deleteDoc(doc(bob(), `users/alice/${name}/x1`)));
+    // and the owner still can read what is theirs
+    await assertSucceeds(getDoc(doc(alice(), `users/alice/${name}/x1`)));
+  });
+
+  test(`${name}: signed-out users are denied`, async () => {
+    await assertFails(getDocs(collection(anon(), `users/alice/${name}`)));
+    await assertFails(setDoc(doc(anon(), `users/alice/${name}/x1`), data));
+  });
+}

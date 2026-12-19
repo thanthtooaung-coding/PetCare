@@ -74,4 +74,75 @@ final class TestSupport {
         onView(withId(fieldId)).perform(click());
         onView(withText(itemText)).inRoot(isPlatformPopup()).perform(click());
     }
+
+    /**
+     * Closes a scenario without failing the test when the device is slow to destroy the activity. BlueStacks
+     * sometimes leaves a finished root activity in STOPPING ("Queue is too deep! Purged item" in logcat), which
+     * makes ActivityScenario.close() time out after the assertions under test have already passed.
+     */
+    static void closeQuietly(androidx.test.core.app.ActivityScenario<?> scenario) {
+        try {
+            scenario.close();
+        } catch (AssertionError e) {
+            android.util.Log.w("PetCareTest", "scenario did not reach DESTROYED in time: " + e.getMessage());
+        }
+    }
+
+    static boolean isTablet() {
+        return InstrumentationRegistry.getInstrumentation().getTargetContext().getResources()
+                .getConfiguration().smallestScreenWidthDp >= 600;
+    }
+
+    /** Turns system animations on (1) or off (0) for the device, as the Motion helpers read the global setting. */
+    static void setAnimationScale(float scale) {
+        try {
+            android.os.ParcelFileDescriptor fd = InstrumentationRegistry.getInstrumentation().getUiAutomation()
+                    .executeShellCommand("settings put global animator_duration_scale " + scale);
+            new java.io.FileInputStream(fd.getFileDescriptor()).read(new byte[64]);
+            fd.close();
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Runs a shell command as the shell user and returns its output. */
+    static String shell(String command) {
+        try {
+            android.os.ParcelFileDescriptor fd = InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(command);
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            try (java.io.InputStream in = new java.io.FileInputStream(fd.getFileDescriptor())) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            return out.toString("UTF-8");
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    static void addPet(String name, String species) {
+        onView(withId(R.id.nav_pets)).perform(click());
+        waitFor(withId(R.id.fab), 10000);
+        onView(withId(R.id.fab)).perform(click());
+        typeInto(R.id.name, name);
+        pickDropdown(R.id.species, species);
+        closeSoftKeyboard();
+        onView(withId(R.id.save)).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
+        waitFor(org.hamcrest.Matchers.allOf(withId(R.id.pet_name), withText(name)), 15000);
+    }
+
+    static void addTask(String title, String petName) {
+        onView(withId(R.id.nav_tasks)).perform(click());
+        waitFor(withId(R.id.fab), 10000);
+        onView(withId(R.id.fab)).perform(click());
+        typeInto(R.id.title, title);
+        waitFor(withId(R.id.pet), 5000);
+        pickDropdown(R.id.pet, petName);
+        closeSoftKeyboard();
+        onView(withId(R.id.time)).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
+        onView(withId(com.google.android.material.R.id.material_timepicker_ok_button)).perform(click());
+        onView(withId(R.id.save)).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
+        waitFor(org.hamcrest.Matchers.allOf(withId(R.id.task_title), withText(title)), 15000);
+    }
 }

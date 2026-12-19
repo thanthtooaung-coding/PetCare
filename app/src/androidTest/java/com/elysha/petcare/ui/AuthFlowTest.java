@@ -31,7 +31,7 @@ public class AuthFlowTest {
     }
 
     @After public void tearDown() {
-        if (scenario != null) scenario.close();
+        if (scenario != null) closeQuietly(scenario);
         signOut();
     }
 

@@ -113,7 +113,10 @@ public class ScreenshotTourTest {
         onView(allOf(withId(R.id.pet_name), withText("Milo"))).perform(click());
         waitFor(withId(R.id.delete_pet), 5000);
         shot("pet-detail");
-        onView(isRootWithId()).perform(pressBack());
+        // Tablets show the details in the right-hand pane of the Pets tab, so there is no screen to leave.
+        boolean twoPane = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext()
+                .getResources().getConfiguration().smallestScreenWidthDp >= 600;
+        if (!twoPane) onView(isRootWithId()).perform(pressBack());
 
         // routine -> generates upcoming tasks
         onView(withId(R.id.nav_routines)).perform(click());
