@@ -1,0 +1,25 @@
+﻿===  02 - Main Application Flow 143 cells
+    (info) 0 edge crossings: []
+===  03 - Authentication Flow 144 cells
+    (info) 0 edge crossings: []
+===  04 - Pet Management Flow 154 cells
+    (info) 5 edge crossings: [('e35', 'e43', (1480, 1100.0)), ('e35', 'e44', (1480, 1100.0)), ('e35', 'e45', (1480, 1100.0)), ('e35', 'e46', (1480, 1100.0)), ('e35', 'e47', (1480, 1100.0))]
+===  05 - Feeding & Grooming Flow 168 cells
+    (info) 0 edge crossings: []
+===  06 - Medical Records Flow 113 cells
+    (info) 1 edge crossings: [('e5', 'e14', (1120.0, 550.0))]
+===  07 - Care Routine & Checklist Flow 191 cells
+    C1 [07 - Care Routine & Checklist Flow] text may not fit (4 lines @9.5px need 46 > 40): 'Start: user taps "New routine" (S17 FAB or Pet Details)'
+    (info) 8 edge crossings: [('e45', 'e37', (1280, 620.0)), ('e45', 'e48', (1280, 620.0)), ('e45', 'e51', (1280, 620.0)), ('e45', 'e53', (1280, 620.0)), ('e45', 'e55', (1280, 620.0)), ('e45', 'e56', (1280, 620.0)), ('e11', 'e14', (290, 1120.0)), ('e12', 'e14', (290, 1020.0))]
+===  08 - Task Delegation Flow 122 cells
+    (info) 6 edge crossings: [('e6', 'e9', (336, 820.0)), ('e6', 'e10', (336, 720)), ('e13', 'e17', (900, 620.0)), ('e13', 'e20', (900, 720.0)), ('e13', 'e22', (900, 520.0)), ('e38', 'e39', (1620, 1340.0))]
+===  09 - Gesture Controls Flow 139 cells
+    (info) 0 edge crossings: []
+render 02 - Main Application Flow 0 
+render 03 - Authentication Flow 0 
+render 04 - Pet Management Flow 0 
+render 05 - Feeding & Grooming Flow 0 
+render 06 - Medical Records Flow 0 
+render 07 - Care Routine & Checklist Flow 0 
+render 08 - Task Delegation Flow 0 
+render 09 - Gesture Controls Flow 0 

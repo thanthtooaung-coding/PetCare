@@ -1,0 +1,4 @@
+warning: [W-DECISION-EXIT] decision 'c4' has 0 distinct exit(s) (fix: a decision needs one branch per outcome â€” add the missing outgoing edge(s))
+warning: [W-DECISION-EXIT] decision 'c11' has 0 distinct exit(s) (fix: a decision needs one branch per outcome â€” add the missing outgoing edge(s))
+0 error(s), 2 warning(s)
+score: 0 (0 through-vertex, 0 crossings, 0 overlaps)
