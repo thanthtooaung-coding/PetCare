@@ -64,9 +64,11 @@ public class ShakeResetTest {
         main.onActivity(MainActivity::simulateShake);
         waitFor(withText(R.string.reset_title), 5000);
         onView(withText(R.string.reset)).inRoot(isDialog()).perform(click());
-        // Back to open: overdue (it was due at 09:00 today) rather than completed.
+        // Back to open: the task was due at 09:00 today, so it is Overdue after 09:00 and Pending before it.
+        // Either way it must no longer be Completed (the test must not depend on the time of day).
         onView(withId(R.id.nav_tasks)).perform(click());
-        waitFor(allOf(withId(R.id.task_status), withText(R.string.status_overdue)), 15000);
+        waitFor(allOf(withId(R.id.task_status), org.hamcrest.Matchers.anyOf(
+                withText(R.string.status_overdue), withText(R.string.status_pending))), 15000);
     }
 
     @Test public void cancellingTheShakeDialogKeepsTasksCompleted() {
