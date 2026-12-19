@@ -64,6 +64,10 @@ public class SettingsFragment extends BaseFragment {
         UiUtils.select(lead, labels[cur]);
         lead.setOnItemClickListener((p, view, pos, id) -> vm.setLeadMinutes(opts[pos]));
 
+        v.findViewById(R.id.open_notification_settings).setOnClickListener(x -> startActivity(
+                new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName())));
+
         MaterialSwitch shake = v.findViewById(R.id.switch_shake);
         shake.setChecked(vm.shakeEnabled());
         shake.setOnCheckedChangeListener((b, checked) -> vm.setShakeEnabled(checked));
@@ -98,5 +102,15 @@ public class SettingsFragment extends BaseFragment {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        View banner = getView() == null ? null : getView().findViewById(R.id.notif_blocked);
+        if (banner != null) {
+            boolean blocked = !androidx.core.app.NotificationManagerCompat.from(requireContext()).areNotificationsEnabled();
+            banner.setVisibility(blocked ? View.VISIBLE : View.GONE);
+        }
     }
 }

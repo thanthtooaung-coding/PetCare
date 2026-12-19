@@ -16,14 +16,14 @@
             android:id="@+id/offline_banner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/tertiary_container"
+            android:background="@color/warning_container"
             android:drawablePadding="8dp"
             android:gravity="center_vertical"
             android:paddingHorizontal="16dp"
             android:paddingVertical="8dp"
             android:text="@string/offline_banner"
             android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/on_tertiary_container"
+            android:textColor="@color/on_warning_container"
             android:visibility="gone" />
 
         <androidx.fragment.app.FragmentContainerView
@@ -35,6 +35,8 @@
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/nav_bar"
+        style="@style/Widget.Material3Expressive.BottomNavigationView"
+        app:labelVisibilityMode="labeled"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:menu="@menu/bottom_nav"

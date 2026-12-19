@@ -17,12 +17,12 @@
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/pet_photo"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
             android:background="@drawable/bg_pet_photo"
             android:contentDescription="@string/pet_photo"
             android:scaleType="centerCrop"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.PetCare.Circle"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.PetCare.Leaf"
             xmlns:app="http://schemas.android.com/apk/res-auto" />
 
         <LinearLayout

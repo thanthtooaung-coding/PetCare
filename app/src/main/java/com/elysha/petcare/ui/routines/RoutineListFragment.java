@@ -50,7 +50,7 @@ public class RoutineListFragment extends BaseFragment {
                 if (r.isActive() != active) vm.setActive(r, active);
             }
         });
-        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        list.setLayoutManager(new androidx.recyclerview.widget.GridLayoutManager(requireContext(), getResources().getInteger(com.elysha.petcare.R.integer.pet_columns)));
         list.setAdapter(adapter);
         list.setItemAnimator(null);
         v.findViewById(R.id.fab).setOnClickListener(x -> startActivity(RoutineEditActivity.intent(requireContext(), null)));

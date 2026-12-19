@@ -9,20 +9,22 @@
 
     <ImageView
         android:id="@+id/empty_icon"
-        android:layout_width="72dp"
-        android:layout_height="72dp"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:background="@drawable/bg_leaf_empty"
         android:contentDescription="@null"
         android:importantForAccessibility="no"
+        android:padding="32dp"
         android:src="@drawable/ic_pets"
-        app:tint="?attr/colorPrimary"
-        xmlns:app="http://schemas.android.com/apk/res-auto" />
+        app:tint="?attr/colorOnPrimaryContainer" />
 
     <TextView
         android:id="@+id/empty_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:layout_marginTop="20dp"
+        android:textAppearance="?attr/textAppearanceHeadlineSmall"
         android:textColor="?attr/colorOnSurface" />
 
     <TextView

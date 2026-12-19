@@ -8,6 +8,7 @@
 
     <com.google.android.material.navigationrail.NavigationRailView
         android:id="@+id/nav_bar"
+        style="@style/Widget.Material3Expressive.NavigationRailView"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         app:labelVisibilityMode="labeled"
@@ -24,13 +25,13 @@
             android:id="@+id/offline_banner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/tertiary_container"
+            android:background="@color/warning_container"
             android:gravity="center_vertical"
             android:paddingHorizontal="24dp"
             android:paddingVertical="8dp"
             android:text="@string/offline_banner"
             android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/on_tertiary_container"
+            android:textColor="@color/on_warning_container"
             android:visibility="gone" />
 
         <androidx.fragment.app.FragmentContainerView

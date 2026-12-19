@@ -66,6 +66,10 @@ public class TaskAdapter extends ListAdapter<CareTask, TaskAdapter.Holder> {
         Context c = h.itemView.getContext();
         TaskStatus status = TaskStatus.of(t, new Date());
         h.title.setText(t.getTitle());
+        com.elysha.petcare.ui.common.CategoryStyle.apply(h.icon, t.getCategory());
+        ((com.google.android.material.card.MaterialCardView) h.itemView).setCardBackgroundColor(
+                com.google.android.material.color.MaterialColors.getColor(h.itemView, t.isCompleted()
+                        ? com.google.android.material.R.attr.colorTertiaryContainer : com.google.android.material.R.attr.colorSurfaceContainer));
         h.title.setPaintFlags(t.isCompleted()
                 ? h.title.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
                 : h.title.getPaintFlags() & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
@@ -76,7 +80,10 @@ public class TaskAdapter extends ListAdapter<CareTask, TaskAdapter.Holder> {
         h.status.setVisibility(View.VISIBLE);
         h.check.setOnCheckedChangeListener(null);
         h.check.setChecked(t.isCompleted());
-        h.check.setOnClickListener(v -> listener.onToggle(t, h.check.isChecked()));
+        h.check.setOnClickListener(v -> {
+            if (h.check.isChecked()) com.elysha.petcare.ui.common.Motion.pop(h.itemView);
+            listener.onToggle(t, h.check.isChecked());
+        });
         h.itemView.setOnClickListener(v -> listener.onOpen(t));
         h.itemView.setContentDescription(c.getString(R.string.task_cd_fmt, t.getTitle(), UiUtils.statusLabel(c, status)));
     }
@@ -87,6 +94,7 @@ public class TaskAdapter extends ListAdapter<CareTask, TaskAdapter.Holder> {
         final TextView subtitle;
         final TextView due;
         final TextView status;
+        final android.widget.ImageView icon;
 
         Holder(View v) {
             super(v);
@@ -95,6 +103,7 @@ public class TaskAdapter extends ListAdapter<CareTask, TaskAdapter.Holder> {
             subtitle = v.findViewById(R.id.task_subtitle);
             due = v.findViewById(R.id.task_due);
             status = v.findViewById(R.id.task_status);
+            icon = v.findViewById(R.id.task_icon);
         }
     }
 }

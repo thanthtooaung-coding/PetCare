@@ -79,6 +79,7 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
         CareRoutine r = getItem(position);
         Context c = h.itemView.getContext();
         h.title.setText(r.getTitle());
+        com.elysha.petcare.ui.common.CategoryStyle.apply(h.icon, r.getCategory());
         h.summary.setText(summary(c, r));
         h.pet.setText(r.getPetName());
         h.active.setOnCheckedChangeListener(null);
@@ -92,6 +93,7 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
         final TextView title;
         final TextView summary;
         final TextView pet;
+        final android.widget.ImageView icon;
         final MaterialSwitch active;
         final MaterialButton history;
 
@@ -100,6 +102,7 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
             title = v.findViewById(R.id.routine_title);
             summary = v.findViewById(R.id.routine_summary);
             pet = v.findViewById(R.id.routine_pet);
+            icon = v.findViewById(R.id.routine_icon);
             active = v.findViewById(R.id.routine_active);
             history = v.findViewById(R.id.routine_history);
         }

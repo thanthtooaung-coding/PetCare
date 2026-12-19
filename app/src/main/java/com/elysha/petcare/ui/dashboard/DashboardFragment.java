@@ -55,10 +55,11 @@ public class DashboardFragment extends BaseFragment {
         taskVm = sharedViewModel(TaskViewModel.class);
 
         ((TextView) v.findViewById(R.id.date_line)).setText(DateFormat.getDateInstance(DateFormat.FULL).format(new Date()));
-        setStat(v, R.id.stat_pets, R.string.stat_pets);
-        setStat(v, R.id.stat_today, R.string.stat_today);
-        setStat(v, R.id.stat_done, R.string.stat_done);
-        setStat(v, R.id.stat_pending, R.string.stat_pending);
+        // Adjacent tiles differ in colour and corner shape (expressive shape system).
+        setStat(v, R.id.stat_pets, R.string.stat_pets, com.google.android.material.R.attr.colorPrimaryContainer, com.google.android.material.R.attr.colorOnPrimaryContainer, R.style.ShapeAppearance_PetCare_Tile);
+        setStat(v, R.id.stat_today, R.string.stat_today, com.google.android.material.R.attr.colorSecondaryContainer, com.google.android.material.R.attr.colorOnSecondaryContainer, R.style.ShapeAppearance_PetCare_Tile_Alt);
+        setStat(v, R.id.stat_done, R.string.stat_done, com.google.android.material.R.attr.colorTertiaryContainer, com.google.android.material.R.attr.colorOnTertiaryContainer, R.style.ShapeAppearance_PetCare_Tile_Alt);
+        setStat(v, R.id.stat_pending, R.string.stat_pending, com.google.android.material.R.attr.colorErrorContainer, com.google.android.material.R.attr.colorOnErrorContainer, R.style.ShapeAppearance_PetCare_Tile);
 
         TaskAdapter.Listener listener = new TaskAdapter.Listener() {
             @Override
@@ -123,8 +124,17 @@ public class DashboardFragment extends BaseFragment {
                 .show();
     }
 
-    private void setStat(View root, int id, int labelRes) {
-        ((TextView) root.findViewById(id).findViewById(R.id.stat_label)).setText(labelRes);
+    private void setStat(View root, int id, int labelRes, int bgAttr, int onAttr, int shapeStyle) {
+        View tile = root.findViewById(id);
+        TextView label = tile.findViewById(R.id.stat_label);
+        TextView value = tile.findViewById(R.id.stat_value);
+        label.setText(labelRes);
+        int on = com.google.android.material.color.MaterialColors.getColor(tile, onAttr);
+        label.setTextColor(on);
+        value.setTextColor(on);
+        com.google.android.material.card.MaterialCardView card = (com.google.android.material.card.MaterialCardView) tile;
+        card.setCardBackgroundColor(com.google.android.material.color.MaterialColors.getColor(tile, bgAttr));
+        card.setShapeAppearanceModel(com.google.android.material.shape.ShapeAppearanceModel.builder(requireContext(), shapeStyle, 0).build());
     }
 
     private void setValue(View root, int id, int value) {
@@ -153,7 +163,8 @@ public class DashboardFragment extends BaseFragment {
         ((TextView) v.findViewById(R.id.progress_label)).setText(st.todayTotal == 0
                 ? getString(R.string.progress_none)
                 : getString(R.string.progress_fmt, st.todayDone, st.todayTotal));
-        ((LinearProgressIndicator) v.findViewById(R.id.progress_bar)).setProgress(st.progressPercent());
+        ((TextView) v.findViewById(R.id.progress_percent)).setText(getString(R.string.percent_fmt, st.progressPercent()));
+        ((LinearProgressIndicator) v.findViewById(R.id.progress_bar)).setProgressCompat(st.progressPercent(), true);
         todayAdapter.submitList(st.todayTasks);
         upcomingAdapter.submitList(st.upcoming);
         v.findViewById(R.id.today_empty).setVisibility(st.todayTasks.isEmpty() ? View.VISIBLE : View.GONE);
