@@ -1,0 +1,50 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+Two separate things live here:
+- **The Android app** (`app/`, root Gradle project): PetCare for client Elysha. Package `com.elysha.petcare`. **Java + XML only, Material 3, ViewBinding. No Kotlin, no Compose, no DI framework, no Firebase Storage, no Room for cloud data.** Do not change the architecture without asking the user.
+- **`PetCare-Design/`**: the user's *university assignment* design docs and Draw.io material. The assignment forbids AI-generated diagrams, wireframes and written sections. Never write or edit `.drawio` content or the assignment write-ups; review and walkthroughs only. `Generated-Practice/` is a script-built practice file, not the user's work.
+
+## Commands (Windows; Git Bash or PowerShell)
+```powershell
+.\gradlew.bat assembleDebug                         # APK: app\build\outputs\apk\debug\app-debug.apk
+.\gradlew.bat testDebugUnitTest                     # JUnit4 + Mockito unit tests
+.\gradlew.bat testDebugUnitTest --tests "com.elysha.petcare.utils.RecurrenceTest"   # one class
+```
+Instrumented (Espresso) tests need the device **and** the Firebase emulators:
+```bash
+cd rules-test && npm install && npm run emulators   # Auth 9099 + Firestore 8080; JDK 21 must be first on PATH (default java is 1.8)
+adb -s emulator-5554 reverse tcp:9099 tcp:9099      # redo after every device reconnect
+adb -s emulator-5554 reverse tcp:8080 tcp:8080
+ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.emulatorHost=127.0.0.1 \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.elysha.petcare.ui.PetAndTaskFlowTest#checkboxTogglesCompletion   # class/method optional
+cd rules-test && npm test                           # 11 Firestore rules tests (starts its own emulator)
+```
+- Needs `local.properties` (`sdk.dir=...`, git-ignored) and `app/google-services.json` (git-ignored; download from the Firebase console). `gradle.properties` pins `org.gradle.java.home` to JDK 21 at `C:/Program Files/Java/jdk-21`.
+- BlueStacks shows up as two devices (`127.0.0.1:5555` and `emulator-5554`): always set `ANDROID_SERIAL=emulator-5554`, and use only the SDK `adb`, never BlueStacks' `HD-Adb` (they fight over port 5037). ADB access must be enabled in BlueStacks. Turn device animations off or Espresso swipe/checkbox tests flake.
+- Gradle uninstalls the app after a connected run, which wipes its data and login. To keep files (screenshots) or a login, use `adb install -r` and `adb shell am instrument`.
+- There is no lint task configured.
+
+## Architecture (the parts that span files)
+- **Layers:** `ui/` (Activities/Fragments/adapters) -> `viewmodel/` (AndroidX ViewModel + LiveData, created by `ViewModelFactory`) -> `data/repository/` -> Firestore. `AppContainer` is a hand-written service locator, built lazily via `PetCareApp.container(ctx)`.
+- **Firestore is the primary DB**, everything under `users/{uid}/{pets,careTasks,careRoutines,taskCompletions,reminders}`; `firestore.rules` is owner-only with no catch-all. Reads are snapshot listeners wrapped as `QueryLiveData`/`DocumentLiveData`. Queries are single-field with client-side sorting, so `firestore.indexes.json` stays empty; keep it that way or add indexes.
+- **Pet photos never leave the device** (internal storage via `PhotoStorage`); Firestore holds only the relative `photoPath`.
+- **Routines generate tasks** over a 7-day horizon with deterministic ids `routineId_yyyyMMdd` (idempotent regeneration); deleting one occurrence adds the date to the routine's `skippedDates`. Multi-doc writes go through `ChunkedBatch` (400 ops). Completing/deleting a task also writes the completion history and reminder in the same batch (`TaskRepository`).
+- **Errors** funnel through `ErrorSink` -> `AppContainer.reportError` -> an `errors` LiveData shown as a Snackbar (or `sessionExpired` -> login).
+- **Reminders:** `ReminderScheduler` uses inexact `AlarmManager.setAndAllowWhileIdle`; `BootReceiver` reschedules after boot and app update. SMS delegation is an `ACTION_SENDTO smsto:` intent only: the app must **not** request `SEND_SMS`.
+- **Gestures:** swipe right = complete, swipe left = confirm then delete (`TaskSwipeCallback`, ItemTouchHelper); shake = confirm then reset today (`ShakeDetector`, wired in `MainActivity`). Lists that use swipe must keep RecyclerView's default item animator, because rows are snapped back by resetting translation in `onSwiped`.
+- **Layouts:** `MainActivity` uses `BottomNavigationView` on phones and a `NavigationRailView` with the same id `nav_bar` in `layout-sw600dp`. BlueStacks at 1600x900/240dpi is a tablet (rail); `adb shell wm size 720x1440` gives the phone layout (`wm density` is ignored).
+- **Debug-only** cleartext config (`app/src/debug`) lets tests reach the Auth emulator over HTTP; release stays HTTPS-only.
+
+## Testing gotchas
+- `PetCareTestRunner` points Auth/Firestore at the emulator (`emulatorHost` instrumentation arg), so Espresso tests never touch real data. Test accounts are throwaway `ui<timestamp>@example.com` users.
+- `firebase.json` sets `singleProjectMode:false`; otherwise the emulator silently drops writes for project `petcare-409aa`.
+- On BlueStacks, Espresso's failure screenshot crashes the process ("UiAutomation not connected") and hides the real assertion error. Reproduce the failing step with logging. `ScreenshotTourTest` draws the window itself for that reason.
+- Real accelerometer shakes can't be produced from Espresso; `ShakeResetTest` calls `MainActivity.simulateShake()`.
+- Never create accounts or type passwords on the real Firebase project (`petcare-409aa`); the user logs in themselves. Test data created there must be deleted afterwards. The Firestore rules in the console may differ from `firestore.rules`, which is deployed by the user (`firebase deploy --only firestore:rules`), not by the build.
+
+## Docs
+`docs/` holds ARCHITECTURE, FIREBASE (schema + console steps), BUILD_AND_BLUESTACKS, TESTING, TEST_EXECUTION_REPORT (only tests that really ran; never claim an unexecuted test passed) and KNOWN_ISSUES_AND_TROUBLESHOOTING. Design standard is Material 3 (not Expressive), teal/cream/orange palette.
