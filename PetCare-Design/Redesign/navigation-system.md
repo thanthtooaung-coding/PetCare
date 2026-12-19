@@ -32,4 +32,4 @@ Settings ─ Profile, Reminder settings, About, Log out (dialog)
 - **Child screens** are separate activities with a back arrow (top-start). Forms use the back arrow and a pill **Save** button at the end of the form.
 - **Back:** system back returns up the stack.
 - **Transitions:** shared-axis-style slide + fade between screens. See `motion-system.md`.
-- **Deep links:** reminder notifications open the task's edit screen (existing behaviour).
+- **Deep links:** tapping a reminder notification opens `MainActivity` on the Tasks tab (`EXTRA_OPEN_TAB` = `TAB_TASKS`).

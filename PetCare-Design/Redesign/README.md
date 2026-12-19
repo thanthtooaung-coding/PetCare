@@ -37,7 +37,7 @@
 3. The assignment design has Alerts as a tab; the app shows reminders as notifications plus an "upcoming" dashboard section.
 4. README says "Design & Planning" and "Material Design 3"; the code is complete and this redesign moves it to Material 3 Expressive.
 
-**Missing / gaps found:** no dark theme, no splash screen, no tablet two-pane layouts, no notification-permission rationale screen, no loading indicator beyond a progress bar. The redesign adds all of these.
+**Missing / gaps found:** no dark theme, no splash screen, no tablet two-pane layout, no notification-permission rationale screen, no loading indicator beyond a progress bar. The redesign adds all of these.
 
 **Direction decisions:** the redesign keeps the app's real 5 destinations and its category model; it does not reintroduce separate Feeding/Medical screens (that would be a feature change, not a redesign).
 
@@ -48,7 +48,7 @@
 | Visual consistency | One palette, one shape vocabulary (leaf = pet identity, petal = hero, pill = action). Wireframes generated from shared components, so spacing and states are identical across pages. | none |
 | Usability | Every gesture has a button/checkbox equivalent; destructive actions always confirm and name the item; one primary action per screen. | none |
 | Accessibility | All role pairs measured ≥ 4.5:1 (see `accessibility.md`); category never relies on colour alone. | none |
-| Responsive behaviour | First draft promised list-detail panes on tablets; the app does not implement them. | Wireframes and docs changed to the implemented 2-column grids / two-column dashboard. |
+| Responsive behaviour | First draft promised list-detail panes on tablets; they were first dropped, then implemented for pets (list left, details right, `PetDetailFragment` embedded in `PetListFragment`, `layout-sw600dp/fragment_pet_list.xml`). | Pets use list-detail on `sw600dp`; routines keep a 2-column grid; the dashboard is two-column. The 30-page wireframe file still shows the earlier pets grid (not regenerated). |
 | Component consistency | First draft used chips/toggle groups for category and priority; the app uses exposed dropdowns. | Wireframes changed to dropdowns (no behaviour change to the app). |
 | Navigation clarity | Five destinations unchanged from the app. | none |
 | Expressive alignment | Real 1.14.0 Expressive theme, wavy progress, LoadingIndicator, expressive nav bar/rail/FAB/buttons. Not available in Views: shape morphing between arbitrary polygons, collapsing large app bar (not adopted). | Documented in `design-system.md` and `components.md`. |
@@ -57,6 +57,6 @@
 
 Implemented: theme/palette/type/shapes (light + dark), expressive dashboard, task/routine category badges, leaf pet photos, pill search, filled fields, expressive buttons/nav/rail/FAB, LoadingIndicator, wavy progress, splash, completion pop, window transitions, notification-blocked banner, 2-column tablet dashboard/pets/routines.
 
-Specified but **not** implemented: staggered list entrance, fade-through between tabs, field wiggle on errors (helper exists, not wired), collapsing app bars, bottom sheets (the app uses the system photo picker), badges.
+Implemented since: staggered list entrance (`Motion.staggerOnce`, runs once per list), fade-through between tabs (`MainActivity.show`), field shake on newly invalid fields (`UiUtils.showError`), a photo-options bottom sheet (`PetEditActivity`), a collapsing medium app bar (Settings only), and the tablet pets list-detail pane. All animations are skipped when the system animation scale is 0 (`Motion.enabled`). Still **not** implemented: collapsing app bars on other screens, badges, predictive-back custom animation.
 
 Wireframes are generated, editable Draw.io pages (30 pages, uncompressed XML). Draw.io Desktop is not installed on this machine, so they were validated with the official draw.io viewer renderer in a browser (every page rendered) plus a script that checks well-formed XML, page bounds and that no element leaves its device frame. Opening them in Draw.io Desktop itself was not done.

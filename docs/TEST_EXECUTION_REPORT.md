@@ -1,3 +1,21 @@
+# Redesign completion round (2026-12-20)
+
+| Suite | Result |
+|---|---|
+| Unit tests (`testDebugUnitTest`, clean build) | **68 run, 0 failed, 0 skipped** |
+| Espresso on BlueStacks 1600x900 (tablet layout), animations off, vs Firebase emulators | **42 tests (10 classes), no failure reported** in the final pass. The runner's closing summary line was cut off by my shell timeout, so the count comes from the per-class progress dots. |
+| Espresso on BlueStacks `wm size 720x1440` (phone layout), earlier build | 43 run, **3 failed**: a click flake in `wrongCredentialsShowFriendlyError`, `registerThenLogoutThenLoginAgain` (nav bar not found in time), and `editingAPetChangesItsNameEverywhere` (test assumed the list was visible; a phone returns to the detail screen). The last was a test bug and was fixed. The first two passed when `AuthFlowTest` was re-run (9 tests with `PetAndTaskEditTest`), but the full suite was **not** re-run on phone after the final layout tweak. |
+| Firestore rules (`npm test`) | **21 run, 21 passed** (11 old + isolation for pets, careTasks, careRoutines, taskCompletions, reminders) |
+| Release build | `assembleRelease` succeeds (unsigned, `minifyEnabled false`). Signed with the debug key only for a local smoke test: installs, `SplashActivity` starts, `LoginActivity` resumes, no `FATAL` in logcat. **No screenshots**: BlueStacks screencap returns the launcher for this app, and Espresso tests cannot run against a release build. |
+
+New tests this round: `SmsMessageBuilderTest`, `ErrorMapperTest`, `ModelCopyTest` (unit); `PhotoPersistenceTest`, `NotificationTest`, `SmsDelegationTest`, `DarkThemeTest`, `MotionAndFormTest`, `NavigationAndSplashTest`, `PetAndTaskEditTest` (instrumented).
+
+Bugs found by these tests and fixed: after editing a pet, task or routine the list row stayed stale (the edit screen mutated the object the adapter held; fixed with `ModelCopy`); the photo bottom sheet showed only its header on a landscape tablet (now always expanded). `ActivityScenario.close()` occasionally times out on BlueStacks after the assertions passed, so tests use `TestSupport.closeQuietly`.
+
+Not verified: offline sync (not implemented, not claimed; `ErrorMapperTest` only covers error mapping); real accelerometer shake; the animations were verified only as on/off logic (animation scale 0 vs 1 in `MotionAndFormTest`), not by watching them; dark theme only as a colour assertion, not screenshots; the 30-page wireframe file was not regenerated for the pets list-detail pane or photo sheet.
+
+---
+
 # Test execution report (2026-12-19)
 
 Only tests that actually ran are listed.

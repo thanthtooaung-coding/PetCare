@@ -17,10 +17,10 @@ Every component below is implemented with the **Views-based Material Components 
 | Chip | Filter chips (task status, weekdays) and assist chips (dashboard quick actions) | `Widget.Material3.Chip.Filter`, `Chip.Assist` |
 | Badge | Reserved; not used | n/a |
 | Dialog | 28 dp corners (theme `shapeAppearanceCornerExtraLarge`), title, consequence text, destructive text button | `MaterialAlertDialogBuilder` under the Expressive theme |
-| Bottom sheet | Not used by the app (photo choice uses the system picker); shape token `ShapeAppearance.PetCare.Sheet` reserved | n/a |
+| Bottom sheet | Pet photo options (choose / remove / cancel) in `BottomSheetDialog`, `layout/sheet_photo.xml`; always expanded so it is fully visible on landscape tablets | `ShapeAppearance.PetCare.Sheet` |
 | Navigation bar | Expressive pill indicator, labels always shown | `Widget.Material3Expressive.BottomNavigationView` |
 | Navigation rail | Same ids (`nav_bar`), FAB slot on top | `Widget.Material3Expressive.NavigationRailView` |
-| App bar | Headline-size title in a 72 dp `MaterialToolbar` on top-level screens, small toolbar with back arrow on child screens (no collapsing behaviour) | `MaterialToolbar` + `titleTextAppearance` HeadlineMedium |
+| App bar | Headline-size title in a 72 dp `MaterialToolbar` on top-level screens, small toolbar with back arrow on child screens; Settings uses a collapsing medium app bar (`CollapsingToolbarLayout`) | `MaterialToolbar` + `titleTextAppearance` HeadlineMedium |
 | Progress | Wavy linear (dashboard), wavy circular (day ring) | `Widget.Material3Expressive.LinearProgressIndicator.Wavy`, `…CircularProgressIndicator.Wavy` |
 | Loading | Morphing shape loader (replaces spinners) | `LoadingIndicator` (`Widget.Material3.LoadingIndicator.Contained`) |
 | Checkbox | Rounded-square, tertiary when checked, animated tick | `Widget.Material3.CompoundButton.CheckBox` |
@@ -36,4 +36,4 @@ Every component below is implemented with the **Views-based Material Components 
 - Compose `MaterialShapes` polygon morphing → replaced by asymmetric-corner shapes and the library `LoadingIndicator`.
 - Compose `HorizontalFloatingToolbar` → not used; bottom navigation is retained.
 - `SearchBar`/`SearchView` full-screen transitions → a pill `TextInputLayout` is used (stable, testable).
-- Collapsing large app bar → a fixed 72 dp toolbar with a Headline title (the collapsing variant needs a CoordinatorLayout rewrite of every screen; not worth the risk).
+- Collapsing large app bar → implemented on Settings only; other top-level screens keep a fixed 72 dp toolbar with a Headline title (rewriting every screen to CoordinatorLayout was judged not worth the risk).

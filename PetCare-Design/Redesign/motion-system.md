@@ -39,7 +39,7 @@ Expressive motion is **spring-based**: *spatial* springs move/resize things (sli
 
 ## Implemented vs. specified
 
-Implemented in the app: shared-axis-style screen transitions (window animations in `res/anim`), splash spring-in (`Motion.springIn`), completion pop (`Motion.pop`) and strikethrough/colour change, wavy progress animation, the `LoadingIndicator`, swipe reveals (existing `TaskSwipeCallback`), and system dialog/snackbar animations. Specified for later (not implemented): staggered list entrance, fade-through between tabs, field wiggle (`Motion.wiggle` exists but is not wired to errors), predictive-back custom animation.
+Implemented in the app: shared-axis-style screen transitions (window animations in `res/anim`), splash spring-in (`Motion.springIn`), completion pop (`Motion.pop`) and strikethrough/colour change, wavy progress animation, the `LoadingIndicator`, swipe reveals (existing `TaskSwipeCallback`), and system dialog/snackbar animations. Also implemented: staggered list entrance (`Motion.staggerOnce`, first load of each list only), fade-through between tabs (`res/anim/fade_through_*`), field shake through `UiUtils.showError` (only when a field newly becomes invalid), photo bottom sheet. All respect the system animation scale (`Motion.enabled`; covered by `MotionAndFormTest`). Not implemented: predictive-back custom animation.
 
 ## Rules
 

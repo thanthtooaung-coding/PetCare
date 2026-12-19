@@ -14,7 +14,7 @@ Material window size classes, using the resource qualifiers the app already has.
 |---|---|---|
 | Login / Register / Forgot | Full-width form | Centred form column (`form_side_padding`) |
 | Dashboard | Hero card, 2 × 2 stat tiles, quick actions, checklist, upcoming, recent | Left column: hero + tiles; right column: actions, checklist, upcoming, recent |
-| Pets | 1-column list | 2-column grid |
+| Pets | 1-column list; details open as a separate screen | list-detail: list on the left (2/5), selected pet details on the right (3/5) |
 | Pet details | Centred photo, summary, task list | Same, centred column |
 | Tasks | List + chips + FAB | Same, wider rows with 48 dp side padding |
 | Task / pet / routine forms | Single column | Centred column (`form_side_padding` 120 dp on sw600dp) |
