@@ -28,9 +28,8 @@ Settings ─ Profile, Reminder settings, About, Log out (dialog)
 ## Patterns
 
 - **Phone (< 600 dp):** expressive bottom navigation bar, labels always visible, FAB above it on Pets/Tasks/Routines.
-- **Tablet (≥ 600 dp):** `NavigationRailView` (same id `nav_bar`), FAB slot in the rail header. ≥ 840 dp adds list-detail panes (see `responsive-layouts.md`).
-- **Child screens** are separate activities with a back arrow (top-start). Forms use a *Close* (✕) and a pill **Save** button; discarding changes asks first.
-- **Back:** system back/predictive back returns up the stack; from a non-Home top-level destination back goes to Home, then exits.
-- **Transitions:** shared-axis (forward/back), fade-through (tabs). See `motion-system.md`.
-- **State preservation:** each top-level fragment keeps its scroll position and filters across tab switches.
+- **Tablet (≥ 600 dp):** `NavigationRailView` (same id `nav_bar`); the FAB stays on each screen.
+- **Child screens** are separate activities with a back arrow (top-start). Forms use the back arrow and a pill **Save** button at the end of the form.
+- **Back:** system back returns up the stack.
+- **Transitions:** shared-axis-style slide + fade between screens. See `motion-system.md`.
 - **Deep links:** reminder notifications open the task's edit screen (existing behaviour).

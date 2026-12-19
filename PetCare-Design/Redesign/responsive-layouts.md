@@ -5,21 +5,21 @@ Material window size classes, using the resource qualifiers the app already has.
 | Class | Qualifier | Navigation | Content |
 |---|---|---|---|
 | Compact (phone) | default | Bottom nav | Single column, 16 dp margins, FAB bottom-end |
-| Medium (tablet portrait / BlueStacks 1600×900 @ 240 dpi ≈ 800 dp wide) | `sw600dp` | Navigation rail | Content max width 840 dp centered; dashboard 2 columns; pets grid 2-3 columns |
-| Expanded (large tablet) | `sw840dp` | Rail | 24 dp margins; **list-detail** panes for Pets and Tasks (list 360 dp + detail), dashboard 3 columns |
+| Medium (tablet / BlueStacks 1600×900 @ 240 dpi ≈ 800 dp wide) | `sw600dp` | Navigation rail | Dashboard in 2 columns; pets and routines in a 2-column grid; forms in a centred column |
+| Expanded (large tablet) | `sw840dp` | Rail | Same as Medium with larger side padding (`values-sw840dp/dimens.xml`) |
 
 ## Per screen behaviour
 
 | Screen | Compact | Medium / Expanded |
 |---|---|---|
-| Login / Register / Forgot | Full-width form | Centered 480 dp card on a primaryContainer background with the leaf illustration beside it |
-| Dashboard | Hero card, 2 × 2 stat tiles, upcoming list, pet carousel | Hero spans 2 columns; tiles in one row; upcoming + pets side by side |
-| Pets | 1-column list | 2-column grid (Medium), list + detail pane (Expanded) |
-| Pet details | Collapsing header with leaf photo | Photo left, info right |
-| Tasks | List + chips + FAB | Same, plus detail/edit pane on Expanded |
-| Task / pet / routine forms | Single column | 560 dp centered column, two-column field rows |
-| Routines | 1 column | 2-column cards |
-| Settings | Grouped list | Centered 600 dp column |
+| Login / Register / Forgot | Full-width form | Centred form column (`form_side_padding`) |
+| Dashboard | Hero card, 2 × 2 stat tiles, quick actions, checklist, upcoming, recent | Left column: hero + tiles; right column: actions, checklist, upcoming, recent |
+| Pets | 1-column list | 2-column grid |
+| Pet details | Centred photo, summary, task list | Same, centred column |
+| Tasks | List + chips + FAB | Same, wider rows with 48 dp side padding |
+| Task / pet / routine forms | Single column | Centred column (`form_side_padding` 120 dp on sw600dp) |
+| Routines | 1 column | 2-column grid |
+| Settings | Grouped cards | Centred column with side padding |
 | Dialogs | Width 280–560 dp | Same (never full screen) |
 
 ## Margins and spacing

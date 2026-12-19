@@ -37,6 +37,10 @@ Expressive motion is **spring-based**: *spatial* springs move/resize things (sli
 | Success (saved) | Check icon pop in the Snackbar/inline banner | 300 ms |
 | Error | Field shakes 6 dp twice + error text fades | 250 ms |
 
+## Implemented vs. specified
+
+Implemented in the app: shared-axis-style screen transitions (window animations in `res/anim`), splash spring-in (`Motion.springIn`), completion pop (`Motion.pop`) and strikethrough/colour change, wavy progress animation, the `LoadingIndicator`, swipe reveals (existing `TaskSwipeCallback`), and system dialog/snackbar animations. Specified for later (not implemented): staggered list entrance, fade-through between tabs, field wiggle (`Motion.wiggle` exists but is not wired to errors), predictive-back custom animation.
+
 ## Rules
 
 1. Nothing blocks input; every animation is interruptible and ≤ 400 ms.

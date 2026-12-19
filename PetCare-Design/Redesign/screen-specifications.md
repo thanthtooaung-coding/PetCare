@@ -32,32 +32,32 @@ First frame while the session is restored. Logo springs in, then fade-through to
 
 ### A02 · Login — Compact
 
-Email + password sign in with link to register and forgot password.
+Email + password sign in with links to register and forgot password.
 
 **Components**
-- Leaf logo mark
+- Leaf logo mark (primary)
 - Headline + supporting text
-- Filled text fields with leading icon (email, lock)
-- Password end icon (show/hide)
+- Filled text fields; password end icon (show/hide)
 - Text button 'Forgot password?'
-- Filled pill 'Sign in' (56 dp), tonal 'Create account'
+- Filled pill 'Log in' (56 dp)
+- Text button 'Don't have an account? Sign up'
 
 **Interactions**
-- Sign in → loading state → Home
-- Create account → Register
+- Log in → loading state → Home
+- Sign up → Register
 - Forgot password → Forgot password
 - Eye icon toggles password visibility
-- Inline validation on blur and on submit
+- Inline validation on submit
 
 **States**
 - Default
-- Validation errors (helper text in error color + icon)
+- Validation errors (helper text in error color)
 - Loading (A03)
 - Auth error (A03)
 
 **Android implementation**
 - LoginActivity / activity_login.xml
-- TextInputLayout FilledBox + end_icon_mode=password_toggle
+- PetCare.TextField (FilledBox) + end_icon_mode=password_toggle
 - AuthViewModel (existing)
 
 ### A03 · Authentication loading & error — Compact
@@ -115,23 +115,24 @@ Create an account with name, email and password.
 
 ### A05 · Forgot password — Compact
 
-Request a reset email; confirmation state.
+Request a reset email; confirmation message.
 
 **Components**
-- Leaf illustration frame (key icon / check icon)
-- Headline + body
+- Small app bar with back
+- Explanation text
 - Email text field
 - Filled 'Send reset link' button
-- Success banner (tertiaryContainer)
+- Success message banner (tertiaryContainer)
+- Wavy progress bar while sending
 
 **Interactions**
-- Send → loading → confirmation
-- Back to sign in → Login
+- Send → progress → confirmation message
+- Back arrow → Login
 
 **States**
 - Form
 - Sent
-- Error (unknown email / offline) shown as banner
+- Error (offline) shown as banner
 
 **Android implementation**
 - ForgotPasswordActivity / activity_forgot_password.xml
@@ -230,45 +231,44 @@ All pets with search; empty state.
 
 ### P02 · Add pet — Compact
 
-Add pet form with photo selection bottom sheet.
+Add pet form; choosing a photo copies it to the device.
 
 **Components**
-- Close + Save (✓) in small app bar
-- Leaf photo picker with edit badge
-- Filled text fields, exposed dropdown (species)
-- Connected button group for gender
-- Date picker field
-- Bottom sheet (top corners 32 dp) with 3 actions
+- Small app bar with back
+- Leaf-shaped photo frame (initial paw)
+- Text buttons 'Choose photo' / 'Remove photo'
+- Filled text fields; exposed dropdowns for species, breed and gender
+- Date picker field, notes field
+- Filled pill 'Save' + wavy progress while saving
 
 **Interactions**
-- Photo frame → sheet → camera/gallery; image copied to internal storage
+- Choose photo → system picker; image copied to internal storage (never uploaded)
 - Birthday → Material date picker
-- ✓ Save validates then writes to Firestore
-- Close with edits → 'Discard changes?' dialog
+- Save validates, then writes to Firestore
+- Back with edits is allowed (nothing is saved)
 
 **States**
 - Empty
-- Filled
+- Photo chosen
 - Validation errors
-- Saving (✓ becomes LoadingIndicator)
-- Camera permission denied → banner
+- Saving
 
 **Android implementation**
 - PetEditActivity / activity_pet_edit.xml
 - PhotoStorage.save() → internal files/pet_photos
-- MaterialButtonToggleGroup, MaterialDatePicker
+- MaterialDatePicker
 
 ### P03 · Edit pet & delete confirmation — Compact
 
-Edit an existing pet; delete confirmation dialog.
+Edit an existing pet; delete from the pet details screen.
 
 **Components**
 - Same form as P02, prefilled
-- Outlined destructive button
+- Delete is a text button on the details screen
 - Alert dialog (28 dp corners, icon, destructive text button in error color)
 
 **Interactions**
-- Delete pet → dialog → removes pet, its tasks/routines (batched) and the local photo
+- Delete pet → dialog → removes pet, its tasks/routines/reminders (batched) and the local photo
 - Cancel keeps data
 - Save updates updatedAt
 
@@ -279,61 +279,60 @@ Edit an existing pet; delete confirmation dialog.
 - Error banner
 
 **Android implementation**
-- PetEditActivity (edit mode)
-- MaterialAlertDialogBuilder with MaterialAlertDialog.Material3Expressive
+- PetEditActivity (edit mode), PetDetailActivity delete_pet
+- MaterialAlertDialogBuilder with the Expressive dialog style
 - PetRepository.delete + PhotoStorage.delete
 
 ### P04 · Pet details — Compact
 
-Pet profile hub with facts and the pet's tasks.
+Pet profile with facts and the pet's tasks.
 
 **Components**
-- Small app bar with edit + overflow
-- 120 dp leaf photo + name + chips (gender, age)
-- Stat tiles (weight, birthday)
-- About card
-- Filled/tonal button pair
-- Collapsible sections (chevron rotates, height animates)
+- Small app bar with edit action
+- 140 dp leaf photo, centred name
+- Summary card (species, breed, gender, age, weight, notes)
 - Task rows with checkboxes
+- Outlined 'Add task', text 'Delete pet'
 
 **Interactions**
 - Edit → Edit pet
-- Overflow → Delete (dialog)
-- + Add task → Task form with this pet preselected
-- Share → SMS delegation for this pet
-- Row tap → Task details; checkbox completes
+- Add task → task form with this pet preselected
+- Row tap → task screen; checkbox completes
+- Delete pet → confirmation dialog (P03)
 
 **States**
 - Loading
 - Populated
-- No tasks yet (inline empty)
-- Photo missing (initial letter fallback)
+- No tasks yet (inline text)
+- Photo missing (paw placeholder)
 
 **Android implementation**
 - PetDetailActivity / activity_pet_detail.xml
 - menu_pet_detail.xml
-- ImageLoader loads internal-storage photo
+- ImageLoader loads the internal-storage photo
 
 ## Care Tasks
 
 ### T01 · Task list, search & filter — Compact
 
-All tasks with search, filter chips, sort and FAB.
+All tasks with search, status chips, pet filter and FAB.
 
 **Components**
-- Large app bar with overflow (Reset today, Delegate by SMS)
+- Headline title + share (SMS) action
 - Pill search field
-- Filter chips in a horizontally scrolling row (Pet filter dropdown chip, status chips)
-- Task rows (category badge, title, due, priority tag, checkbox)
-- Extended FAB
-- Badge on Tasks nav item
+- Status filter chips (All, Pending, Completed, Overdue)
+- Pet filter dropdown
+- Task rows: category badge, title, pet · category, due, status chip, checkbox
+- Extended FAB 'Add task'
+- Expressive bottom navigation
 
 **Interactions**
 - Chip toggles filter instantly (TaskFilter)
-- Row tap → Task details
+- Row tap → task screen
 - Checkbox completes; swipe gestures (see G01/G02)
 - FAB → Add task
-- Overflow → Reset today (confirm), Delegate
+- Share icon → SMS delegation
+- Shake resets today (G03)
 
 **States**
 - Loading
@@ -346,34 +345,31 @@ All tasks with search, filter chips, sort and FAB.
 **Android implementation**
 - TaskListFragment / fragment_task_list.xml + item_task.xml
 - TaskAdapter + TaskSwipeCallback (existing)
-- Chip.Filter, TextInputLayout pill search
+- Chip.Filter, pill TextInputLayout (PetCare.SearchField)
+- CategoryStyle maps category → icon + container colour
 
-### T02 · Add task & Edit/details — Compact
+### T02 · Add task & Edit task — Compact
 
-Create a task and view/edit an existing one.
+Create a task and view/edit an existing one (same screen).
 
 **Components**
-- Close + Save
-- Filled fields and exposed dropdown
-- Category as filter chips
-- Priority connected button group
-- Date + time pickers
+- Small app bar with back (+ share action when editing)
+- Filled fields; exposed dropdowns (pet, category, priority)
+- Date and time picker fields
 - Switch with check thumb (reminder)
-- Details: status banner, Mark done (tertiary), Share (tonal), delete in app bar
+- Filled 'Save', tonal 'Share via SMS', text 'Delete'
 
 **Interactions**
 - Save → writes task + schedules reminder
 - Pickers: MaterialDatePicker / MaterialTimePicker
-- Mark done → completion animation
-- Delete icon → confirmation (T03)
-- Share → SMS delegation
+- Share → SMS delegation with this task preselected
+- Delete → confirmation dialog (T03)
 
 **States**
 - Create
 - Edit
 - Validation errors
 - Saving
-- Completed (read-only banner)
 
 **Android implementation**
 - TaskEditActivity / activity_task_edit.xml (create + edit)
@@ -394,7 +390,7 @@ Completion feedback and delete confirmation.
 - Checkbox / swipe right / Mark done complete the task and write a completion record
 - Undo reverts within 5 s
 - Delete confirmed → row collapses 250 ms
-- For recurring tasks the dialog also offers 'Skip this day only' (adds skippedDates)
+- Deleting one generated occurrence adds its date to the routine's skippedDates automatically
 
 **States**
 - Completing
@@ -410,23 +406,25 @@ Completion feedback and delete confirmation.
 
 ### T04 · Tasks — Tablet
 
-Task list and detail side by side on large screens.
+Tasks on tablets: rail navigation and a wide, centred list; forms open as full screens.
 
 **Components**
 - Rail + extended FAB
-- List pane 400 dp
-- Detail pane with same form components
-- Selected row uses primaryContainer
+- Search, filter chips and pet dropdown as on phone
+- Wide task rows (same row component)
 
 **Interactions**
-- Select row updates the detail pane without navigation
-- Detail actions as on phone
+- Row tap opens the task screen (TaskEditActivity)
+- Checkbox, swipe right/left and shake work as on phone
 
 **States**
-- Nothing selected → detail pane shows empty state 'Select a task'
+- Loading
+- Populated
+- Empty / no match
+- Error
 
 **Android implementation**
-- layout-sw840dp/fragment_task_list.xml (detail host is optional; < 840 dp opens TaskEditActivity)
+- layout/fragment_task_list.xml with list_side_padding (48 dp on sw600dp); detail is a separate screen on every width
 
 ## Care Routines
 
@@ -435,100 +433,102 @@ Task list and detail side by side on large screens.
 Recurring care templates; each generates 7 days of tasks.
 
 **Components**
-- Large app bar
-- Routine cards (24 dp corners): category badge, title, schedule summary, status
+- Headline title
+- Routine cards: category badge, title, schedule · pet, Active switch, 'View history' text button
 - Extended FAB 'New routine'
-- Empty state
+- Empty state with leaf frame
 
 **Interactions**
 - Tap card → Edit routine
-- Long-press/overflow → History, Pause
+- Switch pauses/resumes a routine
+- View history → Routine history
 - FAB → Create routine
 
 **States**
 - Loading
 - Populated
+- Paused (dimmed)
 - Empty
 - Error
 
 **Android implementation**
 - RoutineListFragment / fragment_routine_list.xml + item_routine.xml
 - RoutineAdapter
+- MaterialSwitch
 
 ### R02 · Create routine — daily & weekly — Compact
 
-Create a routine with daily or weekly schedule.
+Create a routine with a daily or weekly schedule.
 
 **Components**
-- Same form components as Add task
-- Connected button group (Daily/Weekly)
-- Day-of-week toggle chips (selected = circle)
-- Time picker
-- Switches
-- Preview banner (count of generated tasks)
+- Small app bar
+- Filled fields; exposed dropdowns (pet, category, priority)
+- Connected 'Daily / Weekly' buttons (selected = filled pill)
+- Day-of-week filter chips (weekly)
+- Time picker field
+- Switch
+- Filled 'Save'
 
 **Interactions**
-- Save → routine + generated tasks (ids routineId_yyyyMMdd) via ChunkedBatch
-- Frequency switch shows/hides the day chips (expand animation)
+- Save → routine + generated 7-day tasks (ids routineId_yyyyMMdd) via ChunkedBatch
+- Weekly needs ≥ 1 day (inline error)
 - Time → MaterialTimePicker
 
 **States**
 - Daily
-- Weekly (needs ≥ 1 day)
+- Weekly
 - Validation error: no day selected
 - Saving
 
 **Android implementation**
 - RoutineEditActivity / activity_routine_edit.xml
 - RoutineGenerator (existing)
-- Day chips = MaterialButtonToggleGroup (7 buttons) or Chip.Filter
+- MaterialButtonToggleGroup (frequency), Chip.Filter group (days)
 
-### R03 · Routine details, edit & history — Compact
+### R03 · Edit routine & history — Compact
 
-Edit an existing routine and see completions.
+Edit or delete an existing routine; see what was completed.
 
 **Components**
-- Status banner
 - Editable routine form
-- History timeline rows (completion records)
-- Delete in app bar (confirmation dialog like T03)
+- Text 'Delete routine' button (confirmation dialog)
+- History list: completion records
 
 **Interactions**
-- History icon → Routine history
-- Skip next adds the date to skippedDates
-- Delete → dialog: delete future tasks too
+- Delete → dialog; removes the routine and its future tasks
+- History opens from the routine card
 
 **States**
 - Active
 - Paused
-- No history yet (inline empty)
+- No history yet (empty state)
 
 **Android implementation**
 - RoutineEditActivity (edit mode), RoutineHistoryActivity / CompletionAdapter
 
 ## SMS Delegation
 
-### S01 · SMS delegation — recipient & message — Compact
+### S01 · SMS delegation — Compact
 
-Pick tasks, enter a recipient, preview and open the SMS app.
+Choose a task, enter a recipient, check the message and open the SMS app.
 
 **Components**
-- Close button; list of selectable tasks (checkbox rows)
-- Phone field with contacts-style end icon
-- Message bubble preview (primaryContainer, 28 dp)
+- Small app bar
+- Explanation text
+- Exposed dropdown (task), phone field, editable message field (the preview)
 - Filled 'Open SMS app' button
-- Info banner explaining delegation
+- Error banner when no SMS app exists
 
 **Interactions**
-- Select ≥ 1 task + valid number → Preview
-- Open SMS app → ACTION_SENDTO smsto:<number> with body (no SEND_SMS permission)
-- Back keeps selection
+- Open SMS app → ACTION_SENDTO smsto:<number> with sms_body (no SEND_SMS permission)
+- Message text is editable before sending
+- Validation errors inline
 
 **States**
-- No tasks selected (button disabled)
-- Invalid number (field error)
-- No SMS app installed → Snackbar
-- Opened
+- Ready
+- Validation error
+- No SMS app installed
+- No tasks to share (empty text)
 
 **Android implementation**
 - SmsDelegationActivity / activity_sms_delegation.xml
@@ -596,14 +596,13 @@ Shake the device to reset today's checklist after confirmation.
 **Components**
 - Haptic tick + inline 'Shake detected' pill
 - Confirmation dialog
-- Rows animate back to unchecked (30 ms stagger)
-- Snackbar with Undo
+- Rows animate back to unchecked
+- Snackbar confirmation
 
 **Interactions**
 - Shake (accelerometer > threshold, debounced) → dialog
 - Cancel → nothing changes
 - Reset → today's tasks set to pending, completion records removed
-- Equivalent: app bar overflow → Reset today
 - Disable in Settings → Gestures
 
 **States**
@@ -651,14 +650,14 @@ Reminder preferences and the notification-permission explanation.
 Upcoming list on Home and the system notification a reminder produces.
 
 **Components**
-- Segmented time-range chips
+- Day headers and relative time
 - Grouped list with day headers and relative time
 - Notification (small icon, title, text, tap target)
 
 **Interactions**
 - Row → Task details
 - Notification tap → Task details (deep link)
-- Actions 'Mark done' / 'Snooze' (optional enhancement; tap-through is the implemented behaviour)
+- No action buttons: tapping the notification is the only interaction
 
 **States**
 - Empty ('Nothing planned')
@@ -699,18 +698,17 @@ Profile, notifications, gestures, storage, about, logout.
 
 ### X02 · Profile & account — Compact
 
-View/edit profile and change password.
+View/edit profile, change password, delete account.
 
 **Components**
-- Photo placeholder (initial/avatar)
-- Name field (editable), email (read-only)
-- Tonal 'Change password' → dialog with 3 fields (re-authentication)
-- Outlined 'Delete account' (optional, confirmation + re-auth)
+- Small app bar
+- Name field (editable), email field (read-only)
+- Filled 'Save', outlined 'Change password' (dialog with 3 fields), text 'Delete account'
 
 **Interactions**
-- ✓ saves name to users/{uid}
+- Save writes the name to users/{uid}
 - Change password re-authenticates then updates
-- Errors inline
+- Delete account → confirmation dialog (X03)
 
 **States**
 - Loaded
@@ -722,46 +720,46 @@ View/edit profile and change password.
 - ProfileActivity / activity_profile.xml + dialog_password.xml
 - UserRepository + AuthRepository (existing)
 
-### X03 · About PetCare & logout — Compact
+### X03 · Log out & delete account dialogs — Compact
 
-About sheet and logout confirmation.
+Confirmation dialogs for leaving the session or removing the account.
 
 **Components**
-- Bottom sheet with logo, version, summary
-- Logout dialog with consequence text
+- Alert dialogs (28 dp corners) with consequence text
+- Destructive action in error color, never the default focus
 
 **Interactions**
-- Close dismisses sheet
-- Log out → FirebaseAuth.signOut → cancel scheduled reminders → Login (back stack cleared)
+- Log out → FirebaseAuth.signOut → Login (back stack cleared)
+- Delete account → re-authentication → removes Firestore data and the auth user
 
 **States**
 - Open
-- Logging out
+- Working
 - Error
 
 **Android implementation**
-- Settings 'app_info' row opens a MaterialAlertDialog / BottomSheet
-- AuthViewModel.logout (existing)
+- SettingsFragment logout; ProfileActivity delete_account
+- MaterialAlertDialogBuilder
 
 ## Tablet Layouts
 
-### TB1 · Pets — Tablet (list + details)
+### TB1 · Pets — Tablet (2-column grid)
 
-Two-pane pets screen.
+Pet cards in two columns beside the navigation rail.
 
 **Components**
-- List pane 360 dp, detail pane fills the rest
-- Selected row primaryContainer
-- Same pet components
+- List pane becomes a 2-column grid (GridLayoutManager)
+- Same pet row component, leaf photo
+- Search and FAB as on phone
 
 **Interactions**
-- Select pet updates the detail pane; edit/delete via detail app bar
+- Tap card → Pet details (full screen)
 
 **States**
-- Nothing selected → 'Select a pet' empty pane
+- Empty / Loading / Populated
 
 **Android implementation**
-- layout-sw840dp/fragment_pet_list.xml; below 840 dp opens PetDetailActivity
+- integer pet_columns = 2 on sw600dp; PetListFragment uses GridLayoutManager
 
 ### TB2 · Routines — Tablet
 
@@ -778,7 +776,7 @@ Routine cards in two columns.
 - Empty / Loading / Populated
 
 **Android implementation**
-- layout-sw600dp/fragment_routine_list.xml with GridLayoutManager(2)
+- RoutineListFragment: GridLayoutManager(integer pet_columns = 2 on sw600dp)
 
 ### TB3 · Settings & forms — Tablet
 
