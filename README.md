@@ -271,3 +271,10 @@ Project Repository: [PetCare](https://github.com/thanthtooaung-coding/PetCare)
 ---
 
 *PetCare – Native Android Pet Care Management Application.*
+
+---
+
+## Implementation status
+
+The Android app (Java + XML, Material 3, Firebase Auth + Cloud Firestore, local pet photos) is implemented in `app/`.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/FIREBASE.md](docs/FIREBASE.md), [docs/BUILD_AND_BLUESTACKS.md](docs/BUILD_AND_BLUESTACKS.md), [docs/TESTING.md](docs/TESTING.md), [docs/TEST_EXECUTION_REPORT.md](docs/TEST_EXECUTION_REPORT.md) and [docs/KNOWN_ISSUES_AND_TROUBLESHOOTING.md](docs/KNOWN_ISSUES_AND_TROUBLESHOOTING.md). Screenshots are in `docs/screenshots/`.

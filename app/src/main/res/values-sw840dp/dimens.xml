@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="form_side_padding">240dp</dimen>
+    <dimen name="list_side_padding">120dp</dimen>
+    <integer name="pet_columns">3</integer>
+</resources>

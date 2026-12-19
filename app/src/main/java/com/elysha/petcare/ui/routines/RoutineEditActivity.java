@@ -1,0 +1,248 @@
+package com.elysha.petcare.ui.routines;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.AutoCompleteTextView;
+
+import androidx.annotation.Nullable;
+
+import com.elysha.petcare.R;
+import com.elysha.petcare.data.model.CareRoutine;
+import com.elysha.petcare.data.model.Choices;
+import com.elysha.petcare.data.model.Pet;
+import com.elysha.petcare.ui.common.BaseActivity;
+import com.elysha.petcare.utils.UiUtils;
+import com.elysha.petcare.viewmodel.FormErrors;
+import com.elysha.petcare.viewmodel.RoutineViewModel;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+
+import java.time.DayOfWeek;
+import java.time.format.TextStyle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+public class RoutineEditActivity extends BaseActivity {
+    private static final String EXTRA_ID = "routine_id";
+    private static final String STATE_HOUR = "hour";
+    private static final String STATE_MIN = "min";
+
+    public static Intent intent(Context c, String routineId) {
+        return new Intent(c, RoutineEditActivity.class).putExtra(EXTRA_ID, routineId);
+    }
+
+    private RoutineViewModel vm;
+    private CareRoutine editing;
+    private String routineId;
+    private String selectedPetId;
+    private int hour = 8;
+    private int minute = 0;
+    private boolean loadedForm;
+    private final List<Pet> pets = new ArrayList<>();
+
+    private TextInputLayout titleLayout;
+    private TextInputLayout petLayout;
+    private TextInputEditText title;
+    private TextInputEditText timeField;
+    private AutoCompleteTextView petField;
+    private AutoCompleteTextView category;
+    private AutoCompleteTextView priority;
+    private MaterialButtonToggleGroup frequency;
+    private ChipGroup days;
+    private View daysError;
+    private MaterialSwitch reminder;
+    private String[] categoryLabels;
+    private String[] priorityLabels;
+
+    @Override
+    protected void onCreate(@Nullable Bundle state) {
+        super.onCreate(state);
+        setContentView(R.layout.activity_routine_edit);
+        applyInsets();
+        vm = viewModel(RoutineViewModel.class);
+        routineId = getIntent().getStringExtra(EXTRA_ID);
+
+        titleLayout = findViewById(R.id.title_layout);
+        petLayout = findViewById(R.id.pet_layout);
+        title = findViewById(R.id.title);
+        timeField = findViewById(R.id.time);
+        petField = findViewById(R.id.pet);
+        category = findViewById(R.id.category);
+        priority = findViewById(R.id.priority);
+        frequency = findViewById(R.id.frequency);
+        days = findViewById(R.id.days);
+        daysError = findViewById(R.id.days_error);
+        reminder = findViewById(R.id.reminder_switch);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
+        categoryLabels = labels(Choices.CATEGORY_LABELS);
+        priorityLabels = labels(Choices.PRIORITY_LABELS);
+        UiUtils.setupDropdown(category, categoryLabels);
+        UiUtils.setupDropdown(priority, priorityLabels);
+
+        for (int d = 1; d <= 7; d++) {
+            Chip chip = new Chip(this);
+            chip.setText(DayOfWeek.of(d).getDisplayName(TextStyle.SHORT, Locale.getDefault()));
+            chip.setCheckable(true);
+            chip.setTag((long) d);
+            days.addView(chip);
+        }
+        frequency.addOnButtonCheckedListener((g, id, checked) -> {
+            if (checked) days.setVisibility(id == R.id.freq_weekly ? View.VISIBLE : View.GONE);
+            daysError.setVisibility(View.GONE);
+        });
+
+        View.OnClickListener pickTime = v -> UiUtils.pickTime(getSupportFragmentManager(), this, hour, minute, (h, m) -> {
+            hour = h;
+            minute = m;
+            showTime();
+        });
+        timeField.setOnClickListener(pickTime);
+
+        if (state != null) {
+            hour = state.getInt(STATE_HOUR, 8);
+            minute = state.getInt(STATE_MIN, 0);
+            loadedForm = true;
+        } else if (routineId == null) {
+            frequency.check(R.id.freq_daily);
+            UiUtils.select(category, categoryLabels[0]);
+            UiUtils.select(priority, priorityLabels[1]);
+            reminder.setChecked(true);
+        }
+        showTime();
+
+        findViewById(R.id.save).setOnClickListener(v -> save());
+        findViewById(R.id.delete).setOnClickListener(v -> {
+            if (editing == null) return;
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.delete_routine_title)
+                    .setMessage(getString(R.string.delete_routine_message, editing.getTitle()))
+                    .setPositiveButton(R.string.delete, (d, w) -> {
+                        vm.delete(editing);
+                        finish();
+                    })
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+        });
+        if (routineId != null) {
+            toolbar.setTitle(R.string.edit_routine);
+            findViewById(R.id.delete).setVisibility(View.VISIBLE);
+        }
+
+        vm.getPets().observe(this, r -> {
+            if (r == null || !r.isSuccess()) return;
+            pets.clear();
+            pets.addAll(r.data);
+            String[] names = new String[pets.size()];
+            for (int i = 0; i < names.length; i++) names[i] = pets.get(i).getName();
+            UiUtils.setupDropdown(petField, names);
+            if (selectedPetId != null) {
+                for (Pet p : pets) if (p.getId().equals(selectedPetId)) UiUtils.select(petField, p.getName());
+            }
+            petField.setOnItemClickListener((parent, view, pos, id) -> selectedPetId = pets.get(pos).getId());
+            if (pets.isEmpty()) petLayout.setHelperText(getString(R.string.add_pet_first));
+        });
+        if (routineId != null) {
+            vm.getRoutines().observe(this, r -> {
+                if (editing != null || r == null || !r.isSuccess()) return;
+                CareRoutine x = vm.getRoutineById(routineId);
+                if (x == null) return;
+                editing = x;
+                selectedPetId = x.getPetId();
+                if (!loadedForm) fill(x);
+            });
+        }
+    }
+
+    private String[] labels(int[] res) {
+        String[] out = new String[res.length];
+        for (int i = 0; i < out.length; i++) out[i] = getString(res[i]);
+        return out;
+    }
+
+    private void fill(CareRoutine r) {
+        loadedForm = true;
+        title.setText(r.getTitle());
+        UiUtils.select(petField, r.getPetName() == null ? "" : r.getPetName());
+        int ci = Choices.indexOf(Choices.CATEGORIES, r.getCategory());
+        UiUtils.select(category, categoryLabels[ci < 0 ? Choices.CATEGORIES.length - 1 : ci]);
+        int pi = Choices.indexOf(Choices.PRIORITIES, r.getPriority());
+        UiUtils.select(priority, priorityLabels[pi < 0 ? 1 : pi]);
+        hour = r.getHour();
+        minute = r.getMinute();
+        showTime();
+        reminder.setChecked(r.isReminderEnabled());
+        boolean weekly = CareRoutine.WEEKLY.equals(r.getFrequency());
+        frequency.check(weekly ? R.id.freq_weekly : R.id.freq_daily);
+        for (int i = 0; i < days.getChildCount(); i++) {
+            Chip c = (Chip) days.getChildAt(i);
+            c.setChecked(r.getDaysOfWeek().contains((Long) c.getTag()));
+        }
+    }
+
+    private void showTime() {
+        timeField.setText(UiUtils.formatTime(this, hour, minute));
+    }
+
+    private List<Long> selectedDays() {
+        List<Long> out = new ArrayList<>();
+        for (int i = 0; i < days.getChildCount(); i++) {
+            Chip c = (Chip) days.getChildAt(i);
+            if (c.isChecked()) out.add((Long) c.getTag());
+        }
+        return out;
+    }
+
+    private void save() {
+        UiUtils.hideKeyboard(titleLayout);
+        String t = title.getText() == null ? "" : title.getText().toString().trim();
+        boolean weekly = frequency.getCheckedButtonId() == R.id.freq_weekly;
+        String freq = weekly ? CareRoutine.WEEKLY : CareRoutine.DAILY;
+        List<Long> chosen = selectedDays();
+        FormErrors errs = vm.validate(t, selectedPetId, freq, chosen);
+        UiUtils.setFieldError(titleLayout, errs.title, R.string.error_title_required, R.string.error_title_required);
+        UiUtils.setFieldError(petLayout, errs.pet, R.string.error_pet_required, R.string.error_pet_required);
+        daysError.setVisibility(errs.days != 0 ? View.VISIBLE : View.GONE);
+        if (errs.hasErrors()) return;
+
+        Pet pet = null;
+        for (Pet p : pets) if (p.getId().equals(selectedPetId)) pet = p;
+        if (pet == null) {
+            petLayout.setError(getString(R.string.error_pet_required));
+            return;
+        }
+        CareRoutine r = editing != null ? editing : new CareRoutine();
+        r.setTitle(t);
+        r.setPetId(pet.getId());
+        r.setPetName(pet.getName());
+        int ci = UiUtils.selectedIndex(category, categoryLabels);
+        r.setCategory(Choices.CATEGORIES[ci < 0 ? Choices.CATEGORIES.length - 1 : ci]);
+        int pi = UiUtils.selectedIndex(priority, priorityLabels);
+        r.setPriority(Choices.PRIORITIES[pi < 0 ? 1 : pi]);
+        r.setFrequency(freq);
+        r.setDaysOfWeek(weekly ? chosen : new ArrayList<>());
+        r.setHour(hour);
+        r.setMinute(minute);
+        r.setReminderEnabled(reminder.isChecked());
+        vm.save(r);
+        finish();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt(STATE_HOUR, hour);
+        out.putInt(STATE_MIN, minute);
+    }
+}

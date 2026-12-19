@@ -1,0 +1,14 @@
+{
+  "name": "petcare-rules-test",
+  "private": true,
+  "description": "Firestore security rules tests, run against the Firebase emulator",
+  "scripts": {
+    "test": "firebase emulators:exec --config ../firebase.json --only firestore --project demo-rulestest \"node --test firestore.rules.test.js\"",
+    "emulators": "firebase emulators:start --config ../firebase.json --only auth,firestore --project demo-petcare"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.0.0",
+    "firebase-tools": "^14.0.0"
+  }
+}

@@ -1,0 +1,68 @@
+rules_version = '2';
+
+// PetCare: every signed-in user can read and write only the documents under their own
+// users/{uid} path. Nothing is world-readable and there is no catch-all rule, so any
+// path not listed below is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function str(field, maxLen) {
+      return request.resource.data[field] is string && request.resource.data[field].size() <= maxLen;
+    }
+
+    // Profile document. Passwords are never stored here (Firebase Auth holds credentials).
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && !('password' in request.resource.data)
+        && (!('name' in request.resource.data) || str('name', 120))
+        && (!('email' in request.resource.data) || str('email', 254));
+
+      match /pets/{petId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && str('name', 80)
+          && request.resource.data.name.size() > 0
+          && (!('photoPath' in request.resource.data)
+              || request.resource.data.photoPath == null
+              || (request.resource.data.photoPath is string
+                  && !request.resource.data.photoPath.matches('.*\\.\\..*')
+                  && request.resource.data.photoPath.size() <= 200));
+      }
+
+      match /careTasks/{taskId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && str('title', 120)
+          && request.resource.data.title.size() > 0
+          && request.resource.data.completed is bool;
+      }
+
+      match /careRoutines/{routineId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && str('title', 120)
+          && request.resource.data.title.size() > 0
+          && request.resource.data.frequency in ['DAILY', 'WEEKLY'];
+      }
+
+      match /taskCompletions/{completionId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid);
+      }
+
+      match /reminders/{reminderId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid);
+      }
+    }
+  }
+}

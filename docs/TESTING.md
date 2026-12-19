@@ -1,0 +1,16 @@
+# Testing
+
+| Layer | Where | Run |
+|---|---|---|
+| Unit (JUnit4, Mockito) | `app/src/test` | `.\gradlew.bat testDebugUnitTest` |
+| UI (Espresso) against the Firebase Emulator | `app/src/androidTest` | `.\gradlew.bat connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.emulatorHost=127.0.0.1` |
+| Firestore rules (integration) | `rules-test` | `npm test` (starts the emulator itself) |
+
+`PetCareTestRunner` points Auth/Firestore at the emulator, so tests never touch real customer data. All accounts are throw-away `ui<timestamp>@example.com` users that exist only in the emulator.
+
+Tips
+- Set `ANDROID_SERIAL=emulator-5554` so Gradle does not see BlueStacks twice.
+- Turn animations off on the device (`adb shell settings put global window_animation_scale 0`, also `transition_animation_scale`, `animator_duration_scale`). Without this the Espresso swipe/checkbox tests were flaky.
+- On BlueStacks, Espresso's own failure screenshot crashes the process ("UiAutomation not connected") and hides the real assertion error. Reproduce the failing step with logging when you see that message.
+- `ScreenshotTourTest` is a helper that captures every screen into `docs/screenshots/` (`adb pull /sdcard/Android/data/com.elysha.petcare/files/tour`). Gradle uninstalls the app after a run, so run it with `adb shell am instrument` to keep the files.
+- Shake: a real accelerometer shake cannot be produced from Espresso, so `ShakeResetTest` calls the same `MainActivity` path the sensor triggers; the sensor maths is unit-tested in `ShakeDetectorTest`.

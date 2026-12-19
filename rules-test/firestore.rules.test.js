@@ -1,0 +1,114 @@
+// Run with: npm test   (starts the Firestore emulator, runs these, stops it)
+const { test, before, after, beforeEach } = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const { initializeTestEnvironment, assertFails, assertSucceeds } = require('@firebase/rules-unit-testing');
+const { doc, getDoc, setDoc, deleteDoc, collection, getDocs, writeBatch, serverTimestamp, deleteField, updateDoc } = require('firebase/firestore');
+
+let env;
+
+before(async () => {
+  const [host, port] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080').split(':');
+  env = await initializeTestEnvironment({
+    projectId: 'demo-rulestest',
+    firestore: { host, port: Number(port), rules: fs.readFileSync(path.join(__dirname, '..', 'firestore.rules'), 'utf8') },
+  });
+});
+after(async () => { await env.cleanup(); });
+beforeEach(async () => { await env.clearFirestore(); });
+
+const alice = () => env.authenticatedContext('alice').firestore();
+const bob = () => env.authenticatedContext('bob').firestore();
+const anon = () => env.unauthenticatedContext().firestore();
+
+const pet = { name: 'Milo', species: 'Cat', photoPath: 'pet_photos/abc.jpg' };
+const task = { title: 'Feed Milo', completed: false };
+const routine = { title: 'Morning walk', frequency: 'DAILY' };
+
+test('anonymous users are denied everywhere', async () => {
+  await assertFails(getDoc(doc(anon(), 'users/alice')));
+  await assertFails(setDoc(doc(anon(), 'users/alice/pets/p1'), pet));
+  await assertFails(getDocs(collection(anon(), 'users/alice/pets')));
+});
+
+test('owner can create, read, update and delete their own pet', async () => {
+  const ref = doc(alice(), 'users/alice/pets/p1');
+  await assertSucceeds(setDoc(ref, pet));
+  await assertSucceeds(getDoc(ref));
+  await assertSucceeds(setDoc(ref, { ...pet, name: 'Milo II' }));
+  await assertSucceeds(deleteDoc(ref));
+});
+
+test("a user cannot read or write another user's data", async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'users/alice/pets/p1'), pet);
+  });
+  await assertFails(getDoc(doc(bob(), 'users/alice/pets/p1')));
+  await assertFails(getDocs(collection(bob(), 'users/alice/pets')));
+  await assertFails(setDoc(doc(bob(), 'users/alice/pets/p2'), pet));
+  await assertFails(deleteDoc(doc(bob(), 'users/alice/pets/p1')));
+  await assertFails(getDoc(doc(bob(), 'users/alice')));
+});
+
+test('profile may not contain a password field', async () => {
+  const ref = doc(alice(), 'users/alice');
+  await assertSucceeds(setDoc(ref, { name: 'Alice', email: 'a@example.com' }));
+  await assertFails(setDoc(ref, { name: 'Alice', email: 'a@example.com', password: 'hunter22' }));
+});
+
+test('pet validation: name required and photo path must not traverse directories', async () => {
+  await assertFails(setDoc(doc(alice(), 'users/alice/pets/p1'), { name: '', species: 'Cat' }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/pets/p1'), { species: 'Cat' }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/pets/p1'), { ...pet, photoPath: '../../secret' }));
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/pets/p1'), { name: 'Rex', photoPath: null }));
+});
+
+test('task validation: title and boolean completed flag', async () => {
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/careTasks/t1'), task));
+  await assertFails(setDoc(doc(alice(), 'users/alice/careTasks/t2'), { title: '', completed: false }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/careTasks/t3'), { title: 'x', completed: 'yes' }));
+});
+
+test('routine frequency must be DAILY or WEEKLY', async () => {
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/careRoutines/r1'), routine));
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/careRoutines/r2'), { ...routine, frequency: 'WEEKLY' }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/careRoutines/r3'), { ...routine, frequency: 'HOURLY' }));
+});
+
+test('completions and reminders are owner-only', async () => {
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/taskCompletions/t1'), { title: 'Feed Milo' }));
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/reminders/t1'), { title: 'Feed Milo' }));
+  await assertFails(getDoc(doc(bob(), 'users/alice/taskCompletions/t1')));
+  await assertFails(setDoc(doc(bob(), 'users/alice/reminders/t9'), { title: 'x' }));
+});
+
+test('unknown top-level collections are denied (no catch-all rule)', async () => {
+  await assertFails(setDoc(doc(alice(), 'publicStuff/x'), { a: 1 }));
+  await assertFails(getDoc(doc(alice(), 'publicStuff/x')));
+  await assertFails(setDoc(doc(alice(), 'users/alice/secrets/s1'), { a: 1 }));
+});
+
+test('completing a task: the same batch the app sends (update + completion + reminder delete) is allowed', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'users/alice/careTasks/t1'), { title: 'Feed Milo', completed: false, petId: 'p1' });
+  });
+  const db = alice();
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'users/alice/careTasks/t1'), { completed: true, completedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  batch.set(doc(db, 'users/alice/taskCompletions/t1'), { ownerUid: 'alice', taskId: 't1', title: 'Feed Milo' });
+  batch.delete(doc(db, 'users/alice/reminders/t1'));
+  await assertSucceeds(batch.commit());
+});
+
+test('un-completing a task: completedAt removed and completion record deleted', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'users/alice/careTasks/t1'), { title: 'Feed Milo', completed: true, completedAt: new Date() });
+    await setDoc(doc(ctx.firestore(), 'users/alice/taskCompletions/t1'), { title: 'Feed Milo' });
+  });
+  const db = alice();
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'users/alice/careTasks/t1'), { completed: false, completedAt: deleteField(), updatedAt: serverTimestamp() });
+  batch.delete(doc(db, 'users/alice/taskCompletions/t1'));
+  await assertSucceeds(batch.commit());
+});

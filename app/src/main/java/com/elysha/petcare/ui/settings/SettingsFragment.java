@@ -1,0 +1,102 @@
+package com.elysha.petcare.ui.settings;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AutoCompleteTextView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.elysha.petcare.BuildConfig;
+import com.elysha.petcare.R;
+import com.elysha.petcare.data.model.Pet;
+import com.elysha.petcare.ui.auth.LoginActivity;
+import com.elysha.petcare.ui.common.BaseFragment;
+import com.elysha.petcare.utils.UiUtils;
+import com.elysha.petcare.utils.ReminderCalculator;
+import com.elysha.petcare.viewmodel.SettingsViewModel;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.snackbar.Snackbar;
+
+import java.util.List;
+
+public class SettingsFragment extends BaseFragment {
+    private SettingsViewModel vm;
+    private List<Pet> pets;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
+        return inflater.inflate(R.layout.fragment_settings, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View v, @Nullable Bundle state) {
+        super.onViewCreated(v, state);
+        UiUtils.applyTopInset(v);
+        vm = sharedViewModel(SettingsViewModel.class);
+
+        TextView name = v.findViewById(R.id.profile_name);
+        TextView email = v.findViewById(R.id.profile_email);
+        String n = vm.displayName();
+        name.setText(n == null || n.isEmpty() ? getString(R.string.app_name) : n);
+        email.setText(vm.email());
+        v.findViewById(R.id.row_profile).setOnClickListener(x -> startActivity(new Intent(requireContext(), ProfileActivity.class)));
+
+        MaterialSwitch reminders = v.findViewById(R.id.switch_reminders);
+        reminders.setChecked(vm.remindersEnabled());
+        reminders.setOnCheckedChangeListener((b, checked) -> vm.setRemindersEnabled(checked));
+
+        AutoCompleteTextView lead = v.findViewById(R.id.lead_dropdown);
+        int[] opts = ReminderCalculator.LEAD_OPTIONS;
+        String[] labels = new String[opts.length];
+        for (int i = 0; i < opts.length; i++) {
+            labels[i] = opts[i] == 0 ? getString(R.string.lead_at_time) : getString(R.string.lead_minutes_fmt, opts[i]);
+        }
+        UiUtils.setupDropdown(lead, labels);
+        int cur = 0;
+        for (int i = 0; i < opts.length; i++) if (opts[i] == vm.leadMinutes()) cur = i;
+        UiUtils.select(lead, labels[cur]);
+        lead.setOnItemClickListener((p, view, pos, id) -> vm.setLeadMinutes(opts[pos]));
+
+        MaterialSwitch shake = v.findViewById(R.id.switch_shake);
+        shake.setChecked(vm.shakeEnabled());
+        shake.setOnCheckedChangeListener((b, checked) -> vm.setShakeEnabled(checked));
+
+        vm.getPets().observe(getViewLifecycleOwner(), r -> {
+            if (r != null && r.isSuccess()) pets = r.data;
+        });
+        v.findViewById(R.id.clear_cache).setOnClickListener(x -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.clear_cache_title)
+                .setMessage(R.string.clear_cache_message)
+                .setPositiveButton(R.string.clear, (d, w) -> {
+                    if (pets == null) {
+                        Snackbar.make(v, R.string.cache_wait, Snackbar.LENGTH_SHORT).show();
+                        return;
+                    }
+                    vm.clearPhotoCache(pets, () -> requireActivity().runOnUiThread(() ->
+                            Snackbar.make(v, R.string.cache_cleared, Snackbar.LENGTH_SHORT).show()));
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show());
+
+        ((TextView) v.findViewById(R.id.app_info)).setText(getString(R.string.app_info_fmt, BuildConfig.VERSION_NAME));
+
+        v.findViewById(R.id.logout).setOnClickListener(x -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.logout_title)
+                .setMessage(R.string.logout_message)
+                .setPositiveButton(R.string.logout, (d, w) -> {
+                    vm.logout();
+                    startActivity(new Intent(requireContext(), LoginActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                    requireActivity().finish();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show());
+    }
+}

@@ -1,0 +1,48 @@
+package com.elysha.petcare.utils;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/** Device-level preferences. Holds no credentials and nothing about the account. */
+public class AppPreferences {
+    private static final String FILE = "petcare_prefs";
+    private static final String KEY_REMINDERS = "reminders_enabled";
+    private static final String KEY_LEAD = "reminder_lead_minutes";
+    private static final String KEY_SHAKE = "shake_enabled";
+    private static final String KEY_NOTIF_ASKED = "notif_permission_asked";
+    private static final String KEY_SCHEDULED = "scheduled_reminder_ids";
+
+    private final SharedPreferences prefs;
+
+    public AppPreferences(Context context) {
+        this.prefs = context.getApplicationContext().getSharedPreferences(FILE, Context.MODE_PRIVATE);
+    }
+
+    public boolean remindersEnabled() { return prefs.getBoolean(KEY_REMINDERS, true); }
+    public void setRemindersEnabled(boolean v) { prefs.edit().putBoolean(KEY_REMINDERS, v).apply(); }
+
+    public int leadMinutes() { return prefs.getInt(KEY_LEAD, ReminderCalculator.DEFAULT_LEAD); }
+    public void setLeadMinutes(int v) { prefs.edit().putInt(KEY_LEAD, v).apply(); }
+
+    public boolean shakeEnabled() { return prefs.getBoolean(KEY_SHAKE, true); }
+    public void setShakeEnabled(boolean v) { prefs.edit().putBoolean(KEY_SHAKE, v).apply(); }
+
+    public boolean notificationPermissionAsked() { return prefs.getBoolean(KEY_NOTIF_ASKED, false); }
+    public void setNotificationPermissionAsked(boolean v) { prefs.edit().putBoolean(KEY_NOTIF_ASKED, v).apply(); }
+
+    public Set<String> scheduledReminderIds() {
+        return new HashSet<>(prefs.getStringSet(KEY_SCHEDULED, new HashSet<>()));
+    }
+
+    public void setScheduledReminderIds(Set<String> ids) {
+        prefs.edit().putStringSet(KEY_SCHEDULED, new HashSet<>(ids)).apply();
+    }
+
+    /** Called on logout so the next user starts clean. Device preferences like shake stay. */
+    public void clearSessionState() {
+        prefs.edit().remove(KEY_SCHEDULED).apply();
+    }
+}

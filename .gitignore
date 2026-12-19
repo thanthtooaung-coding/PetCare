@@ -1,0 +1,17 @@
+local.properties
+.gradle/
+build/
+app/build/
+*.apk
+.idea/
+*.iml
+captures/
+.claude/
+node_modules/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+emulator.log
+*-debug.log
+rules-test/node_modules/
+app/google-services.json

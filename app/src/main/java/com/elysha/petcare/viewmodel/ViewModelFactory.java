@@ -1,0 +1,37 @@
+package com.elysha.petcare.viewmodel;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.elysha.petcare.AppContainer;
+
+/** Builds ViewModels with their repositories; no dependency-injection framework needed. */
+public class ViewModelFactory implements ViewModelProvider.Factory {
+    private final AppContainer c;
+
+    public ViewModelFactory(AppContainer container) {
+        this.c = container;
+    }
+
+    @SuppressWarnings("unchecked")
+    @NonNull
+    @Override
+    public <T extends ViewModel> T create(@NonNull Class<T> cls) {
+        if (cls.isAssignableFrom(AuthViewModel.class)) return (T) new AuthViewModel(c.authRepository);
+        if (cls.isAssignableFrom(PetViewModel.class)) {
+            return (T) new PetViewModel(c.petRepository, c.authRepository, c.photoStorage, c.io, c::reportError);
+        }
+        if (cls.isAssignableFrom(TaskViewModel.class)) {
+            return (T) new TaskViewModel(c.taskRepository, c.petRepository, c.routineRepository, c.authRepository, c::reportError);
+        }
+        if (cls.isAssignableFrom(RoutineViewModel.class)) {
+            return (T) new RoutineViewModel(c.routineRepository, c.taskRepository, c.petRepository, c::reportError);
+        }
+        if (cls.isAssignableFrom(DashboardViewModel.class)) {
+            return (T) new DashboardViewModel(c.taskRepository, c.petRepository, c.authRepository);
+        }
+        if (cls.isAssignableFrom(SettingsViewModel.class)) return (T) new SettingsViewModel(c);
+        throw new IllegalArgumentException("Unknown ViewModel " + cls);
+    }
+}
