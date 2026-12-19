@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this repo is
 Two separate things live here:
 - **The Android app** (`app/`, root Gradle project): PetCare for client Elysha. Package `com.elysha.petcare`. **Java + XML only, Material 3, ViewBinding. No Kotlin, no Compose, no DI framework, no Firebase Storage, no Room for cloud data.** Do not change the architecture without asking the user.
-- **`PetCare-Design/`**: the user's *university assignment* design docs and Draw.io material. The assignment forbids AI-generated diagrams, wireframes and written sections. Never write or edit `.drawio` content or the assignment write-ups; review and walkthroughs only. `Generated-Practice/` is a script-built practice file, not the user's work.
+- **`PetCare-Design/`**: the user's *university assignment* design docs and Draw.io material. The assignment forbids AI-generated diagrams, wireframes and written sections. Never write or edit `.drawio` content or the assignment write-ups; review and walkthroughs only. `Generated-Practice/` is a script-built practice file, not the user's work. **Exception:** `PetCare-Design/Redesign/` is the separate, unassessed Material 3 Expressive redesign; the user confirmed (2026-12-20) it may be generated, including `PetCare-Expressive-Wireframes.drawio`. Still never touch any other `.drawio` file.
 
 ## Commands (Windows; Git Bash or PowerShell)
 ```powershell
@@ -47,4 +47,4 @@ cd rules-test && npm test                           # 11 Firestore rules tests (
 - Never create accounts or type passwords on the real Firebase project (`petcare-409aa`); the user logs in themselves. Test data created there must be deleted afterwards. The Firestore rules in the console may differ from `firestore.rules`, which is deployed by the user (`firebase deploy --only firestore:rules`), not by the build.
 
 ## Docs
-`docs/` holds ARCHITECTURE, FIREBASE (schema + console steps), BUILD_AND_BLUESTACKS, TESTING, TEST_EXECUTION_REPORT (only tests that really ran; never claim an unexecuted test passed) and KNOWN_ISSUES_AND_TROUBLESHOOTING. Design standard is Material 3 (not Expressive), teal/cream/orange palette.
+`docs/` holds ARCHITECTURE, FIREBASE (schema + console steps), BUILD_AND_BLUESTACKS, TESTING, TEST_EXECUTION_REPORT (only tests that really ran; never claim an unexecuted test passed) and KNOWN_ISSUES_AND_TROUBLESHOOTING. On branch `dev` the design standard is **Material 3 Expressive** (Material Components 1.14.0, `Theme.Material3Expressive`, "Plum & Marigold" palette; docs in `PetCare-Design/Redesign/`). `main` still has the older Material 3 teal/cream/orange look.

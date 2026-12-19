@@ -62,7 +62,7 @@ public class PetAdapter extends ListAdapter<Pet, PetAdapter.Holder> {
         h.species.setText((p.getSpecies() == null ? "" : p.getSpecies()) + breed);
         String age = DateUtils.ageText(p.getBirthday(), LocalDate.now(), ZoneId.systemDefault());
         h.age.setText(age == null || age.isEmpty() ? c.getString(R.string.age_unknown) : age);
-        h.photo.setImageResource(R.drawable.ic_pets);
+        h.photo.setImageResource(R.drawable.ic_pet_placeholder);
         images.load(h.photo, p.getPhotoPath(), 160);
         h.itemView.setOnClickListener(v -> listener.onOpen(p));
     }

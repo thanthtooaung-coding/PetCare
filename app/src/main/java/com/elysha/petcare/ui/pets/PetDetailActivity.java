@@ -107,7 +107,7 @@ public class PetDetailActivity extends BaseActivity {
         String breed = p.getBreed() == null || p.getBreed().trim().isEmpty() ? "" : " · " + p.getBreed();
         ((TextView) findViewById(R.id.summary)).setText((p.getSpecies() == null ? "" : p.getSpecies()) + breed);
         ImageView photo = findViewById(R.id.photo);
-        photo.setImageResource(R.drawable.ic_pets);
+        photo.setImageResource(R.drawable.ic_pet_placeholder);
         container.imageLoader.load(photo, p.getPhotoPath(), 560);
 
         StringBuilder sb = new StringBuilder();

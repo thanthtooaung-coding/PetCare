@@ -61,9 +61,8 @@ public class ImageLoader {
     }
 
     private void showPlaceholder(ImageView view) {
-        view.setImageResource(R.drawable.ic_pets);
-        int pad = (int) (view.getResources().getDisplayMetrics().density * 12);
-        view.setPadding(pad, pad, pad, pad);
+        view.setImageResource(R.drawable.ic_pet_placeholder);
+        view.setPadding(0, 0, 0, 0);
     }
 
     public void clearMemory() {

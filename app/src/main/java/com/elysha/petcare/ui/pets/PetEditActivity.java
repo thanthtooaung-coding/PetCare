@@ -108,7 +108,7 @@ public class PetEditActivity extends BaseActivity {
         String id = getIntent().getStringExtra(EXTRA_ID);
         if (state == null) {
             UiUtils.select(gender, genderLabels[genderLabels.length - 1]);
-            photo.setImageResource(R.drawable.ic_pets);
+            photo.setImageResource(R.drawable.ic_pet_placeholder);
         }
 
         View.OnClickListener pickBirthday = v -> UiUtils.pickDate(getSupportFragmentManager(), birthday, false, d -> {
@@ -123,7 +123,7 @@ public class PetEditActivity extends BaseActivity {
         findViewById(R.id.remove_photo).setOnClickListener(v -> {
             newPhoto = null;
             removePhoto = true;
-            photo.setImageResource(R.drawable.ic_pets);
+            photo.setImageResource(R.drawable.ic_pet_placeholder);
         });
         saveButton.setOnClickListener(v -> save());
 

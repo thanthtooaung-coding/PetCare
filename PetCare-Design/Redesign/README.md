@@ -40,3 +40,23 @@
 **Missing / gaps found:** no dark theme, no splash screen, no tablet two-pane layouts, no notification-permission rationale screen, no loading indicator beyond a progress bar. The redesign adds all of these.
 
 **Direction decisions:** the redesign keeps the app's real 5 destinations and its category model; it does not reintroduce separate Feeding/Medical screens (that would be a feature change, not a redesign).
+
+## Design quality review (done before implementation, re-checked after)
+
+| Criterion | Finding | Action |
+|---|---|---|
+| Visual consistency | One palette, one shape vocabulary (leaf = pet identity, petal = hero, pill = action). Wireframes generated from shared components, so spacing and states are identical across pages. | none |
+| Usability | Every gesture has a button/checkbox equivalent; destructive actions always confirm and name the item; one primary action per screen. | none |
+| Accessibility | All role pairs measured ≥ 4.5:1 (see `accessibility.md`); category never relies on colour alone. | none |
+| Responsive behaviour | First draft promised list-detail panes on tablets; the app does not implement them. | Wireframes and docs changed to the implemented 2-column grids / two-column dashboard. |
+| Component consistency | First draft used chips/toggle groups for category and priority; the app uses exposed dropdowns. | Wireframes changed to dropdowns (no behaviour change to the app). |
+| Navigation clarity | Five destinations unchanged from the app. | none |
+| Expressive alignment | Real 1.14.0 Expressive theme, wavy progress, LoadingIndicator, expressive nav bar/rail/FAB/buttons. Not available in Views: shape morphing between arbitrary polygons, collapsing large app bar (not adopted). | Documented in `design-system.md` and `components.md`. |
+
+## Implementation status (dev)
+
+Implemented: theme/palette/type/shapes (light + dark), expressive dashboard, task/routine category badges, leaf pet photos, pill search, filled fields, expressive buttons/nav/rail/FAB, LoadingIndicator, wavy progress, splash, completion pop, window transitions, notification-blocked banner, 2-column tablet dashboard/pets/routines.
+
+Specified but **not** implemented: staggered list entrance, fade-through between tabs, field wiggle on errors (helper exists, not wired), collapsing app bars, bottom sheets (the app uses the system photo picker), badges.
+
+Wireframes are generated, editable Draw.io pages (30 pages, uncompressed XML). Draw.io Desktop is not installed on this machine, so they were validated with the official draw.io viewer renderer in a browser (every page rendered) plus a script that checks well-formed XML, page bounds and that no element leaves its device frame. Opening them in Draw.io Desktop itself was not done.

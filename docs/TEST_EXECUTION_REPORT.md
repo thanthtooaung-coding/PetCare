@@ -26,3 +26,27 @@ Skipped: the 00:55 reminder notification delivery wait (requested to skip), shak
 - Rules in the console are the owner's simpler owner-only version, not `firestore.rules` from this repo.
 - Real accelerometer shake, delivered reminder notifications and a real SMS hand-off on a physical phone. Reminder scheduling math is unit-tested; the SMS screen was captured but no SMS app was driven.
 - Physical phones/tablets; release build and signing; Android versions other than 9.
+
+---
+
+# Material 3 Expressive redesign on `dev` (2026-12-20)
+
+Only what actually ran. Environment: Windows, JDK 21, BlueStacks (Android 9) as `emulator-5554`, Firebase Auth + Firestore emulators, Material Components 1.14.0.
+
+| Suite | Result |
+|---|---|
+| Unit tests (`testDebugUnitTest`) | **57 run, 0 failed** (55 existing + 2 new `CategoryStyleTest`) |
+| Espresso, phone layout (720x1440), `-e notClass ScreenshotTourTest` | **12 run, 0 failed** (auth, pet/task, shake) |
+| Espresso, tablet layout (1600x900, rail), same set | **12 run, 0 failed** |
+| Screenshot tour (phone, tablet, dark mode) | ran and produced screenshots for every tour screen; reviewed by eye |
+| Firestore rules (`npm test`) | **11 run, 11 passed** |
+| `assembleDebug` | succeeds |
+| Splash -> login on BlueStacks (screencap + `logcat -b crash`) | splash and login rendered, no crash entries |
+
+Test change: `ShakeResetTest.shakeAfterConfirmationMakesCompletedTasksPendingAgain` asserted "Overdue" for a task due 09:00 today, which only holds after 09:00; at 01:45 it failed. It now accepts Overdue or Pending (both mean "not Completed"). This is a pre-existing time-of-day dependency, not a redesign regression.
+
+## Not verified in this round
+- Real Firebase project: no login or data changes were made (CLAUDE.md forbids creating accounts there); the redesign was only exercised against the emulators.
+- No new automated tests for: Firestore offline synchronisation, delivered notifications, the SMS intent hand-off, local photo persistence after process death. Existing coverage is unchanged (see the sections above).
+- No UI test drives the new splash screen, notification-blocked banner, dark theme or the two-column tablet dashboard; they were checked by screenshot only. Espresso runs with animations off, so motion (springs, pop, window transitions) was not measured, only the splash handoff was seen with animations on.
+- Physical devices and Android versions other than 9.
