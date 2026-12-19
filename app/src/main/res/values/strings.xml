@@ -338,6 +338,7 @@
     <string name="not_now">Not now</string>
     <string name="notifications_denied">Notifications are off, so reminders will not appear. You can enable them in system settings.</string>
     <string name="progress_fmt">%1$d of %2$d tasks done today</string>
+    <string name="percent_fmt">%1$d%%</string>
     <string name="progress_none">No tasks scheduled today</string>
     <string name="reset">Reset</string>
     <string name="routine_daily_fmt">Every day at %1$s</string>
@@ -348,4 +349,7 @@
     <string name="task_subtitle_fmt">%1$s · %2$s</string>
     <string name="welcome_fmt">Hello, %1$s</string>
     <string name="welcome_generic">Hello</string>
+    <string name="splash_tagline">Every day, a little happier.</string>
+    <string name="notif_blocked_message">Notifications are turned off for PetCare, so reminders can\'t reach you.</string>
+    <string name="open_system_settings">Open system settings</string>
 </resources>

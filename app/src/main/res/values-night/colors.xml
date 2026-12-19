@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PetCare "Plum & Marigold" palette. Roles are documented in PetCare-Design/Redesign/color-system.md -->
+<resources>
+    <color name="primary">#C9BFFF</color>
+    <color name="on_primary">#2F1AA0</color>
+    <color name="primary_container">#4631BE</color>
+    <color name="on_primary_container">#E5DEFF</color>
+    <color name="secondary">#FFB868</color>
+    <color name="on_secondary">#4A2800</color>
+    <color name="secondary_container">#693C00</color>
+    <color name="on_secondary_container">#FFDDB5</color>
+    <color name="tertiary">#6FD8BA</color>
+    <color name="on_tertiary">#00382D</color>
+    <color name="tertiary_container">#00513F</color>
+    <color name="on_tertiary_container">#8CF5D6</color>
+    <color name="error">#FFB4AB</color>
+    <color name="on_error">#690005</color>
+    <color name="error_container">#93000A</color>
+    <color name="on_error_container">#FFDAD6</color>
+    <color name="success">#8DDB95</color>
+    <color name="on_success">#00390F</color>
+    <color name="success_container">#00531B</color>
+    <color name="on_success_container">#A8F5B0</color>
+    <color name="warning">#F2C14E</color>
+    <color name="on_warning">#3F2E00</color>
+    <color name="warning_container">#5C4300</color>
+    <color name="on_warning_container">#FFDF9E</color>
+    <color name="background">#141318</color>
+    <color name="on_background">#E5E1E9</color>
+    <color name="surface">#141318</color>
+    <color name="on_surface">#E5E1E9</color>
+    <color name="on_surface_variant">#CAC4D0</color>
+    <color name="surface_container_lowest">#0F0E13</color>
+    <color name="surface_container_low">#1C1B20</color>
+    <color name="surface_container">#201F25</color>
+    <color name="surface_container_high">#2B292F</color>
+    <color name="surface_container_highest">#36343A</color>
+    <color name="surface_variant">#48454F</color>
+    <color name="outline">#938F99</color>
+    <color name="outline_variant">#48454F</color>
+    <color name="inverse_surface">#E5E1E9</color>
+    <color name="inverse_on_surface">#313036</color>
+    <color name="inverse_primary">#5E4BD8</color>
+    <color name="white">#FFFFFF</color>
+</resources>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 Expressive type scale (PetCare-Design/Redesign/typography.md). System sans-serif; emphasis comes from weight and size. -->
+<resources>
+    <style name="PetCare.TextAppearance.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge">
+        <item name="android:textSize">57sp</item><item name="android:lineHeight">64sp</item><item name="android:letterSpacing">-0.004</item>
+        <item name="fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="PetCare.TextAppearance.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium">
+        <item name="android:textSize">45sp</item><item name="android:lineHeight">52sp</item><item name="fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="PetCare.TextAppearance.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textSize">36sp</item><item name="android:lineHeight">44sp</item><item name="fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="PetCare.TextAppearance.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textSize">32sp</item><item name="android:lineHeight">40sp</item><item name="fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="PetCare.TextAppearance.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">28sp</item><item name="android:lineHeight">36sp</item><item name="fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="PetCare.TextAppearance.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">24sp</item><item name="android:lineHeight">32sp</item><item name="fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="PetCare.TextAppearance.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">22sp</item><item name="android:lineHeight">28sp</item><item name="fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="PetCare.TextAppearance.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">16sp</item><item name="android:lineHeight">24sp</item><item name="android:letterSpacing">0.009</item>
+        <item name="fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="PetCare.TextAppearance.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">14sp</item><item name="android:lineHeight">20sp</item><item name="android:letterSpacing">0.007</item>
+        <item name="fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="PetCare.TextAppearance.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item><item name="android:lineHeight">24sp</item><item name="android:letterSpacing">0.03</item>
+    </style>
+    <style name="PetCare.TextAppearance.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item><item name="android:lineHeight">20sp</item><item name="android:letterSpacing">0.018</item>
+    </style>
+    <style name="PetCare.TextAppearance.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">12sp</item><item name="android:lineHeight">16sp</item><item name="android:letterSpacing">0.033</item>
+    </style>
+    <style name="PetCare.TextAppearance.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">14sp</item><item name="android:lineHeight">20sp</item><item name="android:letterSpacing">0.007</item>
+        <item name="fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="PetCare.TextAppearance.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item><item name="android:lineHeight">16sp</item><item name="android:letterSpacing">0.042</item>
+        <item name="fontFamily">sans-serif</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="PetCare.TextAppearance.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">11sp</item><item name="android:lineHeight">16sp</item><item name="android:letterSpacing">0.045</item>
+        <item name="fontFamily">sans-serif-medium</item>
+    </style>
+</resources>

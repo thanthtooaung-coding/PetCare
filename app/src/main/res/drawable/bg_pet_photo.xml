@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@color/primary_container"/>
+<!-- Leaf-shaped placeholder behind pet photos (same corner radii as ShapeAppearance.PetCare.Leaf) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="?attr/colorSecondaryContainer" />
+    <corners android:topLeftRadius="40dp" android:bottomRightRadius="40dp" android:topRightRadius="12dp" android:bottomLeftRadius="12dp" />
 </shape>
