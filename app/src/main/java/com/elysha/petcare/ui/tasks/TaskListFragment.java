@@ -21,6 +21,7 @@ import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.data.model.TaskStatus;
 import com.elysha.petcare.ui.common.BaseFragment;
 import com.elysha.petcare.ui.common.EmptyView;
+import com.elysha.petcare.ui.common.Motion;
 import com.elysha.petcare.utils.ErrorMapper;
 import com.elysha.petcare.utils.UiUtils;
 import com.elysha.petcare.viewmodel.TaskViewModel;
@@ -149,6 +150,7 @@ public class TaskListFragment extends BaseFragment {
                 return;
             }
             if (!r.isSuccess()) return;
+            if (adapter.getItemCount() == 0 && !r.data.isEmpty()) Motion.staggerOnce(list);
             adapter.submitList(r.data);
             if (r.data.isEmpty()) {
                 empty.show(R.drawable.ic_tasks, R.string.empty_tasks_title, R.string.empty_tasks_message, R.string.add_task,

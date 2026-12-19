@@ -1,9 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Medium collapsing app bar: large title that shrinks into the toolbar as the settings scroll. -->
+    <com.google.android.material.appbar.AppBarLayout
+        style="@style/Widget.Material3Expressive.AppBarLayout"
+        android:background="@android:color/transparent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:liftOnScroll="false"
+        app:statusBarForeground="@null"
+        android:fitsSystemWindows="false">
+
+        <com.google.android.material.appbar.CollapsingToolbarLayout
+            style="@style/Widget.Material3Expressive.CollapsingToolbar.Medium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
+            app:statusBarScrim="@android:color/transparent"
+            app:title="@string/settings_title">
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="?attr/colorSurface"
+                app:layout_collapseMode="pin" />
+        </com.google.android.material.appbar.CollapsingToolbarLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+<androidx.core.widget.NestedScrollView
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -11,14 +42,6 @@
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/list_side_padding"
         android:paddingBottom="24dp">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:layout_width="match_parent"
-            android:layout_height="72dp"
-            app:titleTextAppearance="?attr/textAppearanceHeadlineMedium"
-            app:titleTextColor="?attr/colorOnSurface"
-            app:titleMarginStart="8dp"
-            app:title="@string/settings_title" />
 
         <TextView
             style="@style/PetCare.Section"
@@ -209,3 +232,4 @@
             app:icon="@drawable/ic_logout" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

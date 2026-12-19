@@ -111,7 +111,7 @@ public class SmsDelegationActivity extends BaseActivity {
 
     private void openSms() {
         errorBanner.setVisibility(View.GONE);
-        taskLayout.setError(selected() == null ? getString(R.string.error_task_required) : null);
+        UiUtils.showError(taskLayout, selected() == null ? getString(R.string.error_task_required) : null);
         String raw = phone.getText() == null ? "" : phone.getText().toString();
         int code = Validators.phone(raw);
         UiUtils.setFieldError(phoneLayout, code, R.string.error_phone_required, R.string.error_phone_invalid);

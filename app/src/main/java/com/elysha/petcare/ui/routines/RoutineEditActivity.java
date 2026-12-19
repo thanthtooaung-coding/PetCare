@@ -158,7 +158,7 @@ public class RoutineEditActivity extends BaseActivity {
                 if (editing != null || r == null || !r.isSuccess()) return;
                 CareRoutine x = vm.getRoutineById(routineId);
                 if (x == null) return;
-                editing = x;
+                editing = com.elysha.petcare.utils.ModelCopy.of(x);
                 selectedPetId = x.getPetId();
                 if (!loadedForm) fill(x);
             });
@@ -219,7 +219,7 @@ public class RoutineEditActivity extends BaseActivity {
         Pet pet = null;
         for (Pet p : pets) if (p.getId().equals(selectedPetId)) pet = p;
         if (pet == null) {
-            petLayout.setError(getString(R.string.error_pet_required));
+            UiUtils.showError(petLayout, getString(R.string.error_pet_required));
             return;
         }
         CareRoutine r = editing != null ? editing : new CareRoutine();

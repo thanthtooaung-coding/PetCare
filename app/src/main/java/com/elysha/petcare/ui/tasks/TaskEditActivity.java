@@ -167,7 +167,7 @@ public class TaskEditActivity extends BaseActivity {
                 if (editing != null || r == null || !r.isSuccess()) return;
                 CareTask t = vm.getTaskById(taskId);
                 if (t == null) return;
-                editing = t;
+                editing = com.elysha.petcare.utils.ModelCopy.of(t);
                 if (!loadedForm) fill(t);
             });
         }
@@ -225,7 +225,7 @@ public class TaskEditActivity extends BaseActivity {
         Pet pet = null;
         for (Pet p : pets) if (p.getId().equals(selectedPetId)) pet = p;
         if (pet == null) {
-            petLayout.setError(getString(R.string.error_pet_required));
+            UiUtils.showError(petLayout, getString(R.string.error_pet_required));
             return;
         }
         CareTask task = editing != null ? editing : new CareTask();

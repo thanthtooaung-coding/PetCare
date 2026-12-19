@@ -28,6 +28,14 @@ public class PetAdapter extends ListAdapter<Pet, PetAdapter.Holder> {
 
     private final Listener listener;
     private final ImageLoader images;
+    private String selectedId;
+
+    /** Highlights the row whose details are shown in the tablet detail pane. */
+    public void setSelectedId(String id) {
+        if (java.util.Objects.equals(id, selectedId)) return;
+        selectedId = id;
+        notifyDataSetChanged();
+    }
 
     public PetAdapter(ImageLoader images, Listener listener) {
         super(new DiffUtil.ItemCallback<Pet>() {
@@ -65,6 +73,12 @@ public class PetAdapter extends ListAdapter<Pet, PetAdapter.Holder> {
         h.photo.setImageResource(R.drawable.ic_pet_placeholder);
         images.load(h.photo, p.getPhotoPath(), 160);
         h.itemView.setOnClickListener(v -> listener.onOpen(p));
+        if (h.itemView instanceof com.google.android.material.card.MaterialCardView) {
+            com.google.android.material.card.MaterialCardView card = (com.google.android.material.card.MaterialCardView) h.itemView;
+            card.setCheckable(true);
+            card.setCheckedIcon(null);
+            card.setChecked(p.getId().equals(selectedId));
+        }
     }
 
     static class Holder extends RecyclerView.ViewHolder {

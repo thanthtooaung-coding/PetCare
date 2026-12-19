@@ -14,6 +14,7 @@ import com.elysha.petcare.R;
 import com.elysha.petcare.data.model.CareRoutine;
 import com.elysha.petcare.ui.common.BaseFragment;
 import com.elysha.petcare.ui.common.EmptyView;
+import com.elysha.petcare.ui.common.Motion;
 import com.elysha.petcare.utils.ErrorMapper;
 import com.elysha.petcare.utils.UiUtils;
 import com.elysha.petcare.viewmodel.RoutineViewModel;
@@ -64,6 +65,7 @@ public class RoutineListFragment extends BaseFragment {
                 return;
             }
             if (!r.isSuccess()) return;
+            if (adapter.getItemCount() == 0 && !r.data.isEmpty()) Motion.staggerOnce(list);
             adapter.submitList(r.data);
             if (r.data.isEmpty()) {
                 empty.show(R.drawable.ic_routines, R.string.empty_routines_title, R.string.empty_routines_message, R.string.add_routine,

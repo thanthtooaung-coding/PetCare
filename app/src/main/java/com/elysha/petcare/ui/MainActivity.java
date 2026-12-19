@@ -24,6 +24,7 @@ import com.elysha.petcare.notifications.NotificationHelper;
 import com.elysha.petcare.sensors.ShakeDetector;
 import com.elysha.petcare.ui.auth.LoginActivity;
 import com.elysha.petcare.ui.common.BaseActivity;
+import com.elysha.petcare.ui.common.Motion;
 import com.elysha.petcare.ui.dashboard.DashboardFragment;
 import com.elysha.petcare.ui.pets.PetListFragment;
 import com.elysha.petcare.ui.routines.RoutineListFragment;
@@ -117,6 +118,8 @@ public class MainActivity extends BaseActivity {
         askNotificationPermissionOnce();
     }
 
+    private boolean hasShownTab;
+
     private void show(int itemId) {
         currentItem = itemId;
         Fragment f;
@@ -125,7 +128,11 @@ public class MainActivity extends BaseActivity {
         else if (itemId == R.id.nav_routines) f = new RoutineListFragment();
         else if (itemId == R.id.nav_settings) f = new SettingsFragment();
         else f = new DashboardFragment();
-        getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, f).commit();
+        androidx.fragment.app.FragmentTransaction tx = getSupportFragmentManager().beginTransaction();
+        // Fade-through between tabs; skipped for the first screen and when system animations are off.
+        if (hasShownTab && Motion.enabled(this)) tx.setCustomAnimations(R.anim.fade_through_in, R.anim.fade_through_out);
+        hasShownTab = true;
+        tx.replace(R.id.fragment_container, f).commit();
     }
 
     /** Lets fragments switch tabs (for example the dashboard's quick actions). */

@@ -58,6 +58,13 @@ public final class UiUtils {
     }
 
     /** Shows or clears a field error depending on a {@link Validators} code. */
+    /** Shows a field error; a field that newly turns invalid also wiggles (skipped when animations are off). */
+    public static void showError(TextInputLayout layout, CharSequence message) {
+        boolean wasValid = layout.getError() == null;
+        layout.setError(message);
+        if (message != null && wasValid) com.elysha.petcare.ui.common.Motion.wiggle(layout);
+    }
+
     public static void setFieldError(TextInputLayout layout, int code, int emptyRes, int invalidRes) {
         Context c = layout.getContext();
         switch (code) {
@@ -65,19 +72,19 @@ public final class UiUtils {
                 layout.setError(null);
                 break;
             case Validators.EMPTY:
-                layout.setError(c.getString(emptyRes));
+                showError(layout, c.getString(emptyRes));
                 break;
             case Validators.TOO_SHORT:
-                layout.setError(c.getString(R.string.error_password_short));
+                showError(layout, c.getString(R.string.error_password_short));
                 break;
             case Validators.WEAK:
-                layout.setError(c.getString(R.string.error_password_weak));
+                showError(layout, c.getString(R.string.error_password_weak));
                 break;
             case Validators.MISMATCH:
-                layout.setError(c.getString(R.string.error_password_mismatch));
+                showError(layout, c.getString(R.string.error_password_mismatch));
                 break;
             default:
-                layout.setError(c.getString(invalidRes));
+                showError(layout, c.getString(invalidRes));
         }
     }
 

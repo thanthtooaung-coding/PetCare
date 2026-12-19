@@ -45,7 +45,7 @@ public class ProfileActivity extends BaseActivity {
         findViewById(R.id.save).setOnClickListener(v -> {
             UiUtils.hideKeyboard(v);
             String n = name.getText() == null ? "" : name.getText().toString().trim();
-            nameLayout.setError(Validators.name(n) == Validators.OK ? null : getString(R.string.error_name_required));
+            UiUtils.showError(nameLayout, Validators.name(n) == Validators.OK ? null : getString(R.string.error_name_required));
             if (Validators.name(n) != Validators.OK) return;
             pending = getString(R.string.profile_saved);
             vm.saveName(n);
@@ -92,7 +92,7 @@ public class ProfileActivity extends BaseActivity {
         dialog.setOnShowListener(d -> dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(b -> {
             String p = pw.getText() == null ? "" : pw.getText().toString();
             if (Validators.loginPassword(p) != Validators.OK) {
-                layout.setError(getString(R.string.error_password_required));
+                UiUtils.showError(layout, getString(R.string.error_password_required));
                 return;
             }
             deleting = true;

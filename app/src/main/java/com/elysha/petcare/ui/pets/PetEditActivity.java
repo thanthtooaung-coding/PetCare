@@ -23,6 +23,7 @@ import com.elysha.petcare.utils.Validators;
 import com.elysha.petcare.viewmodel.FormErrors;
 import com.elysha.petcare.viewmodel.PetViewModel;
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.imageview.ShapeableImageView;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
@@ -118,13 +119,9 @@ public class PetEditActivity extends BaseActivity {
         birthdayField.setOnClickListener(pickBirthday);
         birthdayLayout.setEndIconOnClickListener(pickBirthday);
 
-        findViewById(R.id.choose_photo).setOnClickListener(v -> picker.launch(new PickVisualMediaRequest.Builder()
-                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build()));
-        findViewById(R.id.remove_photo).setOnClickListener(v -> {
-            newPhoto = null;
-            removePhoto = true;
-            photo.setImageResource(R.drawable.ic_pet_placeholder);
-        });
+        View.OnClickListener photoOptions = v -> showPhotoSheet();
+        findViewById(R.id.choose_photo).setOnClickListener(photoOptions);
+        photo.setOnClickListener(photoOptions);
         saveButton.setOnClickListener(v -> save());
 
         if (id != null) {
@@ -133,7 +130,7 @@ public class PetEditActivity extends BaseActivity {
                 if (editing == null && r != null && r.isSuccess()) {
                     Pet p = vm.getPetById(id);
                     if (p != null) {
-                        editing = p;
+                        editing = com.elysha.petcare.utils.ModelCopy.of(p);
                         if (state == null) fill(p);
                     }
                 }
@@ -191,6 +188,31 @@ public class PetEditActivity extends BaseActivity {
 
     private String text(TextInputEditText t) {
         return t.getText() == null ? "" : t.getText().toString().trim();
+    }
+
+    /** Bottom sheet with the photo actions: pick from the system picker, remove, or cancel. */
+    private void showPhotoSheet() {
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        View content = getLayoutInflater().inflate(R.layout.sheet_photo, null);
+        boolean hasPhoto = newPhoto != null || (!removePhoto && editing != null && editing.getPhotoPath() != null);
+        content.findViewById(R.id.sheet_remove).setVisibility(hasPhoto ? View.VISIBLE : View.GONE);
+        content.findViewById(R.id.sheet_choose).setOnClickListener(v -> {
+            sheet.dismiss();
+            picker.launch(new PickVisualMediaRequest.Builder()
+                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
+        });
+        content.findViewById(R.id.sheet_remove).setOnClickListener(v -> {
+            sheet.dismiss();
+            newPhoto = null;
+            removePhoto = true;
+            photo.setImageResource(R.drawable.ic_pet_placeholder);
+        });
+        content.findViewById(R.id.sheet_cancel).setOnClickListener(v -> sheet.dismiss());
+        sheet.setContentView(content);
+        // Landscape tablets would otherwise open it half-collapsed with the actions off screen.
+        sheet.getBehavior().setSkipCollapsed(true);
+        sheet.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+        sheet.show();
     }
 
     private void save() {

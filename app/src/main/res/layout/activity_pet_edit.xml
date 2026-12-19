@@ -32,30 +32,19 @@
                 android:layout_height="120dp"
                 android:layout_gravity="center_horizontal"
                 android:background="@drawable/bg_pet_photo"
+                android:clickable="true"
                 android:contentDescription="@string/pet_photo"
+                android:focusable="true"
                 android:scaleType="centerCrop"
                 app:shapeAppearanceOverlay="@style/ShapeAppearance.PetCare.Leaf" />
 
-            <LinearLayout
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/choose_photo"
+                style="@style/Widget.Material3Expressive.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/choose_photo"
-                    style="@style/Widget.Material3Expressive.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/choose_photo" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/remove_photo"
-                    style="@style/Widget.Material3Expressive.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/remove_photo" />
-            </LinearLayout>
+                android:text="@string/photo_options" />
 
             <TextView
                 android:layout_width="match_parent"
