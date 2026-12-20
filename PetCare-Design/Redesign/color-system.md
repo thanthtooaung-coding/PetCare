@@ -32,6 +32,8 @@ Seed colors: Plum `#5E4BD8`, Marigold `#8A5100`, Mint `#006B58`. Roles follow th
 
 ## Dark theme
 
+The user picks System (default), Light or Dark in Settings > Appearance; System follows the device. The choice is stored in `AppPreferences` (`theme_mode`).
+
 | Role | Hex | On-color |
 |---|---|---|
 | primary | `#C9BFFF` | `#2F1AA0` |

@@ -678,6 +678,7 @@ Profile, notifications, gestures, storage, about, logout.
 **Components**
 - Collapsing medium app bar (title shrinks into a pinned toolbar when scrolling)
 - Profile card (petal shape) → Profile
+- Appearance card: segmented System / Light / Dark buttons (MaterialButtonToggleGroup)
 - Switch rows
 - Exposed dropdown
 - List items for storage and about
@@ -685,6 +686,7 @@ Profile, notifications, gestures, storage, about, logout.
 
 **Interactions**
 - Profile card → Profile (X02)
+- Appearance buttons → theme changes at once and is remembered (X05)
 - Clear photo cache → confirmation snackbar
 - About → About sheet (X03)
 - Log out → dialog (X04)
@@ -743,6 +745,32 @@ Confirmation dialogs for leaving the session or removing the account.
 - SettingsFragment logout; ProfileActivity delete_account
 - MaterialAlertDialogBuilder
 
+### X05 · Appearance (theme switch) — Compact
+
+Choose System, Light or Dark in Settings. The choice is saved on the device and applied immediately.
+
+**Components**
+- Section 'Appearance' with a three-segment toggle group: System (default), Light, Dark
+- Selected segment is a filled primary pill; the others are tonal
+- Dark frame shows the real dark palette (surface #141318, primary #C9BFFF)
+
+**Interactions**
+- Tap a segment → the setting is saved immediately and the screen recreates itself in the new theme (no restart, no Save button)
+- System → follows the device setting, also when it changes later
+- The choice survives closing and reopening the app and is applied again when the app process starts
+- It is a device preference: it is not stored in Firestore and not cleared at logout
+
+**States**
+- System (default)
+- Light
+- Dark
+
+**Android implementation**
+- fragment_settings.xml: MaterialButtonToggleGroup theme_group (theme_system / theme_light / theme_dark), singleSelection + selectionRequired
+- AppPreferences.themeMode / applyTheme (SharedPreferences, key theme_mode)
+- PetCareApp.onCreate applies it with AppCompatDelegate.setDefaultNightMode; values-night/colors.xml holds the dark palette
+- ThemeSwitchTest (instrumented)
+
 ## Tablet Layouts
 
 ### TB1 · Pets — Tablet (list-detail)
@@ -790,11 +818,11 @@ Routine cards in two columns.
 
 ### TB3 · Settings & forms — Tablet
 
-Centered settings and a centered form column.
+Settings beside the navigation rail.
 
 **Components**
-- Content max width 560 dp, centred
-- Same components as phone
+- Same layout file as phone (fragment_settings.xml); content fills the width next to the rail
+- Same components as phone, including the Appearance toggle
 
 **Interactions**
 - As X01
@@ -803,4 +831,4 @@ Centered settings and a centered form column.
 - As X01
 
 **Android implementation**
-- layout-sw600dp/fragment_settings.xml (ScrollView + centered LinearLayout with maxWidth via ConstraintLayout)
+- fragment_settings.xml (no sw600dp variant; NestedScrollView + collapsing app bar)

@@ -8,7 +8,7 @@
 | 2 | Pets | pets | `PetListFragment` |
 | 3 | Tasks | tasks | `TaskListFragment` (badge = pending today) |
 | 4 | Routines | routines | `RoutineListFragment` |
-| 5 | Settings | settings | `SettingsFragment` (profile, notifications, about, log out) |
+| 5 | Settings | settings | `SettingsFragment` (profile, notifications, appearance/theme, gestures, storage, about, log out) |
 
 The set is unchanged from the app that exists on `main`; only its look changes.
 
@@ -22,7 +22,7 @@ Home ─ quick add → Task edit            Pets ─ FAB → Add pet
 Tasks ─ row → Task edit/details ─ Share → SMS delegation (recipient → preview → system SMS app)
 Tasks ─ FAB → Add task                  Tasks ─ swipe/shake gestures
 Routines ─ FAB → Create routine, row → Edit routine, History
-Settings ─ Profile, Reminder settings, About, Log out (dialog)
+Settings ─ Profile, Reminder settings, Appearance (System/Light/Dark), About, Log out (dialog)
 ```
 
 ## Patterns
