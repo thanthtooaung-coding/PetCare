@@ -11,6 +11,7 @@ public class PetCareApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        new com.elysha.petcare.utils.AppPreferences(this).applyTheme();
         NotificationHelper.createChannels(this);
     }
 

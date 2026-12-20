@@ -354,4 +354,8 @@
     <string name="splash_tagline">Every day, a little happier.</string>
     <string name="notif_blocked_message">Notifications are turned off for PetCare, so reminders can\'t reach you.</string>
     <string name="open_system_settings">Open system settings</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>

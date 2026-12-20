@@ -68,6 +68,22 @@ public class SettingsFragment extends BaseFragment {
                 new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                         .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, requireContext().getPackageName())));
 
+        // Appearance: System / Light / Dark, saved on the device and applied at once (the activity recreates itself).
+        final com.elysha.petcare.utils.AppPreferences appPrefs = new com.elysha.petcare.utils.AppPreferences(requireContext());
+        com.google.android.material.button.MaterialButtonToggleGroup themeGroup = v.findViewById(R.id.theme_group);
+        int saved = appPrefs.themeMode();
+        themeGroup.check(saved == com.elysha.petcare.utils.AppPreferences.THEME_LIGHT ? R.id.theme_light
+                : saved == com.elysha.petcare.utils.AppPreferences.THEME_DARK ? R.id.theme_dark : R.id.theme_system);
+        themeGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) return;
+            int mode = checkedId == R.id.theme_light ? com.elysha.petcare.utils.AppPreferences.THEME_LIGHT
+                    : checkedId == R.id.theme_dark ? com.elysha.petcare.utils.AppPreferences.THEME_DARK
+                    : com.elysha.petcare.utils.AppPreferences.THEME_SYSTEM;
+            if (mode == appPrefs.themeMode()) return;
+            appPrefs.setThemeMode(mode);
+            appPrefs.applyTheme();
+        });
+
         MaterialSwitch shake = v.findViewById(R.id.switch_shake);
         shake.setChecked(vm.shakeEnabled());
         shake.setOnCheckedChangeListener((b, checked) -> vm.setShakeEnabled(checked));

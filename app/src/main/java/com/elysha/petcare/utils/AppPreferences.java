@@ -12,6 +12,8 @@ public class AppPreferences {
     private static final String KEY_REMINDERS = "reminders_enabled";
     private static final String KEY_LEAD = "reminder_lead_minutes";
     private static final String KEY_SHAKE = "shake_enabled";
+    private static final String KEY_THEME = "theme_mode";
+    public static final int THEME_SYSTEM = 0, THEME_LIGHT = 1, THEME_DARK = 2;
     private static final String KEY_NOTIF_ASKED = "notif_permission_asked";
     private static final String KEY_SCHEDULED = "scheduled_reminder_ids";
 
@@ -29,6 +31,22 @@ public class AppPreferences {
 
     public boolean shakeEnabled() { return prefs.getBoolean(KEY_SHAKE, true); }
     public void setShakeEnabled(boolean v) { prefs.edit().putBoolean(KEY_SHAKE, v).apply(); }
+
+    /** One of THEME_SYSTEM (default), THEME_LIGHT, THEME_DARK. */
+    public int themeMode() { return prefs.getInt(KEY_THEME, THEME_SYSTEM); }
+    public void setThemeMode(int mode) { prefs.edit().putInt(KEY_THEME, mode).apply(); }
+
+    /** Maps the stored choice to the AppCompat night mode constant. */
+    public static int nightModeFor(int themeMode) {
+        switch (themeMode) {
+            case THEME_LIGHT: return androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO;
+            case THEME_DARK: return androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
+            default: return androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+        }
+    }
+
+    /** Applies the saved theme; activities recreate themselves when the mode changes. */
+    public void applyTheme() { androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(nightModeFor(themeMode())); }
 
     public boolean notificationPermissionAsked() { return prefs.getBoolean(KEY_NOTIF_ASKED, false); }
     public void setNotificationPermissionAsked(boolean v) { prefs.edit().putBoolean(KEY_NOTIF_ASKED, v).apply(); }
