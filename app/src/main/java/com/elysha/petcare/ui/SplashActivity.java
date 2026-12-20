@@ -9,7 +9,10 @@ import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.elysha.petcare.AppContainer;
+import com.elysha.petcare.PetCareApp;
 import com.elysha.petcare.R;
+import com.elysha.petcare.ui.onboarding.OnboardingActivity;
 import com.elysha.petcare.ui.common.Motion;
 
 /**
@@ -20,10 +23,21 @@ import com.elysha.petcare.ui.common.Motion;
 public class SplashActivity extends AppCompatActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable proceed = () -> {
-        startActivity(new Intent(this, MainActivity.class));
+        startActivity(new Intent(this, nextScreen()));
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
         finish();
     };
+
+    /** First launch of a signed-out install goes to onboarding; everyone else to MainActivity (which routes to login or home). */
+    private Class<?> nextScreen() {
+        AppContainer c = PetCareApp.container(this);
+        if (c.prefs.onboardingDone()) return MainActivity.class;
+        if (c.authRepository.isSignedIn()) {
+            c.prefs.setOnboardingDone(true); // existing user from before onboarding existed
+            return MainActivity.class;
+        }
+        return OnboardingActivity.class;
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {

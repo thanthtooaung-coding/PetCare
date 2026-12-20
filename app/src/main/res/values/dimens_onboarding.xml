@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="onboarding_content_max_width">480dp</dimen>
+    <dimen name="onboarding_dot">10dp</dimen>
+    <dimen name="onboarding_dot_selected">28dp</dimen>
+</resources>

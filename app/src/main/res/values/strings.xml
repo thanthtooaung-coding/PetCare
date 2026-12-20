@@ -356,4 +356,19 @@
     <string name="delete_photos_confirm">Delete photos</string>
     <string name="photos_deleted">All your photos were deleted</string>
     <string name="error_photo_service">Could not reach the photo service. Check your connection and try again.</string>
+    <!-- Onboarding -->
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_get_started">Let\'s Get Started</string>
+    <string name="onboarding_have_account">Already have an account? Log in</string>
+    <string name="onboarding_page_of">Page %1$d of %2$d</string>
+    <string name="onboarding_1_title">Every Pet Deserves the Best Care</string>
+    <string name="onboarding_1_text">Your pet\'s happiness starts here. Keep everything about their care organized in one lovely place.</string>
+    <string name="onboarding_1_image">A happy golden puppy sitting down</string>
+    <string name="onboarding_2_title">Never Miss a Care Routine</string>
+    <string name="onboarding_2_text">Stay on top of feeding, grooming, medication, and daily activities with helpful reminders.</string>
+    <string name="onboarding_2_image">A dog holding a calendar page, with reminder notes around it</string>
+    <string name="onboarding_3_title">All Your Pets, One Happy Place</string>
+    <string name="onboarding_3_text">Manage your pets, organize their care tasks, and enjoy more meaningful moments together.</string>
+    <string name="onboarding_3_image">A dog and a cat sitting side by side</string>
 </resources>

@@ -29,6 +29,7 @@ public class NavigationAndSplashTest {
     }
 
     @Test public void splashRoutesSignedOutUsersToLogin() {
+        new com.elysha.petcare.utils.AppPreferences(androidx.test.core.app.ApplicationProvider.getApplicationContext()).setOnboardingDone(true);
         signOut();
         ActivityScenario<SplashActivity> s = ActivityScenario.launch(SplashActivity.class);
         try {
