@@ -1,3 +1,19 @@
+# Cloudinary photo storage round (2026-12-20)
+
+Pet photos moved from local storage to Cloudinary; the local `PhotoStorage` code and `PhotoPersistenceTest` were removed.
+
+| Suite | Result |
+|---|---|
+| Unit tests | **73 run, 0 failed** (new `CloudinaryClientTest`: signature vs the vector in Cloudinary's docs, public id / prefix scoping, thumbnail URL, sample size) |
+| Firestore rules | **22/22** (`photoUrl` must be an https `res.cloudinary.com` URL) |
+| `CloudinaryIntegrationTest` on BlueStacks, against the **real Cloudinary account** (Auth/Firestore on emulators) | **4/4**: upload + fetch (HTTP 200) + delete by prefix; replace one image and delete it; a 3000x2000 image is scaled below 2000 px before upload; Settings "delete all photos" removes every image of the test user, keeps the pet, and clears its `photoUrl`. A follow-up Admin API listing of `petcare/` showed **0 images left** in the account. |
+| Full Espresso suite, tablet layout | **`OK (43 tests)`** |
+| Release build | `assembleRelease` signed, `apksigner verify` OK |
+
+Not tested: picking a photo through the system picker in the UI (the picker is not automatable here; upload/delete are tested through the same `CloudinaryClient`/`PhotoCodec` code the screen uses); what the user sees offline (photos fall back to the paw placeholder; saving a changed photo shows an error); phone layout; a real Firebase project (the live project's rules were not redeployed in this round).
+
+---
+
 # Theme switch round (2026-12-20)
 
 Settings > Appearance (System / Light / Dark) was added. Results from this round only:

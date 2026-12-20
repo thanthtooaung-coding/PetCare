@@ -231,7 +231,7 @@ All pets with search; empty state.
 
 ### P02 · Add pet — Compact
 
-Add pet form; choosing a photo copies it to the device.
+Add pet form; the chosen photo is uploaded to Cloudinary when the pet is saved.
 
 **Components**
 - Small app bar with back
@@ -242,7 +242,7 @@ Add pet form; choosing a photo copies it to the device.
 - Filled pill 'Save' + wavy progress while saving
 
 **Interactions**
-- Photo options → bottom sheet (always expanded, also on landscape tablets); Choose photo → system picker, image copied to internal storage (never uploaded); Remove photo is hidden when no photo is set
+- Photo options → bottom sheet (always expanded, also on landscape tablets); Choose photo → system picker, image scaled down and uploaded to Cloudinary on Save (needs a connection); Remove photo deletes it from Cloudinary; Remove photo is hidden when no photo is set
 - Birthday → Material date picker
 - Save validates, then writes to Firestore
 - Back with edits is allowed (nothing is saved)
@@ -257,7 +257,7 @@ Add pet form; choosing a photo copies it to the device.
 **Android implementation**
 - PetEditActivity / activity_pet_edit.xml
 - PetEditActivity.showPhotoSheet() / layout/sheet_photo.xml (BottomSheetDialog)
-- PhotoStorage.save() → internal files/pet_photos
+- PetViewModel.savePet → PhotoCodec (scale to 1280 px JPEG) → CloudinaryClient.upload (petcare/<uid>/<petId>); Firestore stores photoUrl
 - MaterialDatePicker
 
 ### P03 · Edit pet & delete confirmation — Compact
@@ -270,7 +270,7 @@ Edit an existing pet; delete from the pet details screen.
 - Alert dialog (28 dp corners, icon, destructive text button in error color)
 
 **Interactions**
-- Delete pet → dialog → removes pet, its tasks/routines/reminders (batched) and the local photo
+- Delete pet → dialog → removes pet, its tasks/routines/reminders (batched) and its photo on Cloudinary
 - Cancel keeps data
 - Save updates updatedAt
 
@@ -283,7 +283,7 @@ Edit an existing pet; delete from the pet details screen.
 **Android implementation**
 - PetEditActivity (edit mode), PetDetailActivity delete_pet
 - MaterialAlertDialogBuilder with the Expressive dialog style
-- PetRepository.delete + PhotoStorage.delete
+- PetRepository.deletePet + CloudinaryClient.deleteImage
 
 ### P04 · Pet details — Compact
 
@@ -306,12 +306,12 @@ Pet profile with facts and the pet's tasks.
 - Loading
 - Populated
 - No tasks yet (inline text)
-- Photo missing (paw placeholder)
+- Photo missing or offline (paw placeholder)
 
 **Android implementation**
 - PetDetailActivity / activity_pet_detail.xml
 - menu_pet_detail.xml
-- ImageLoader loads the internal-storage photo
+- ImageLoader downloads a small CDN rendition of photoUrl (memory + HTTP disk cache)
 
 ## Care Tasks
 
@@ -687,7 +687,7 @@ Profile, notifications, gestures, storage, about, logout.
 **Interactions**
 - Profile card → Profile (X02)
 - Appearance buttons → theme changes at once and is remembered (X05)
-- Clear photo cache → confirmation snackbar
+- Delete all my photos → confirmation dialog → deletes every photo of this user on Cloudinary, clears the photo of each pet, then a snackbar (needs a connection)
 - About → About sheet (X03)
 - Log out → dialog (X04)
 

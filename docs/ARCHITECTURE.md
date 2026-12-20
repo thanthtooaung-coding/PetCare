@@ -8,7 +8,7 @@ viewmodel/   AndroidX ViewModel + LiveData; one per feature area, built by ViewM
 data/model/       POJOs mapped by Firestore
 data/repository/  Auth/Pet/Task/Routine/Reminder repositories (business rules + Firestore access)
 data/firebase/    FirestoreRefs, QueryLiveData / DocumentLiveData (snapshot listeners), ChunkedBatch
-data/local/       PhotoStorage: pet photos in internal storage (files/pet_photos), path only in Firestore
+data/cloud/       CloudinaryClient (signed upload, Admin API delete), PhotoCodec (scale + JPEG), photoUrl only in Firestore
 notifications/    ReminderScheduler, ReminderReceiver, BootReceiver
 sensors/          ShakeDetector (accelerometer)
 utils/            DateUtils, Validators, Recurrence, ReminderCalculator, TaskLogic, UiUtils, ErrorSink
@@ -17,7 +17,7 @@ AppContainer      hand-written service locator (no DI framework), created lazily
 
 Key decisions
 - **Firestore is the primary database.** Pets, tasks, routines, completions and reminders live under `users/{uid}/...`.
-- **Pet photos never leave the device** (no Firebase Storage). Firestore holds only the relative path.
+- **Pet photos are stored on Cloudinary** (no Firebase Storage, no local copy). Firestore holds only the https `photoUrl`. The app signs requests with the API secret from `cloudinary.properties` (compiled into the APK, so it can be extracted from it: rotate the secret if an APK leaks). `ImageLoader` downloads a small CDN rendition and relies on memory + `HttpResponseCache`. Changing or deleting a photo needs a connection.
 - **Routines generate tasks** for a 7-day horizon with deterministic ids `routineId_yyyyMMdd`, so regeneration is idempotent. Deleting a single occurrence records the date in the routine's `skippedDates`.
 - **Writes are batched** with `ChunkedBatch` (400 operations per commit, under Firestore's 500 limit).
 - **Queries are single-field** with client-side sorting, so no composite indexes are needed.

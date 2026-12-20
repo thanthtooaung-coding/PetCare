@@ -28,7 +28,7 @@
 
 **Navigation:** 5 destinations (Dashboard, Pets, Tasks, Routines, Settings); child screens are activities.
 
-**Architecture:** Java + XML, ViewBinding, `ui → viewmodel → repository → Firestore`, hand-written `AppContainer`, photos in internal storage, Firestore under `users/{uid}/…`, owner-only rules.
+**Architecture:** Java + XML, ViewBinding, `ui → viewmodel → repository → Firestore`, hand-written `AppContainer`, pet photos on Cloudinary (URL in Firestore), Firestore under `users/{uid}/…`, owner-only rules.
 
 **Conflicts between old design docs and the implementation (not fixed here, recorded):**
 
