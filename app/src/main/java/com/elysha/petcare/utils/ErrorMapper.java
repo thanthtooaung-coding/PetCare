@@ -48,6 +48,9 @@ public final class ErrorMapper {
                     return R.string.error_generic;
             }
         }
+        if (e instanceof com.elysha.petcare.data.cloud.CloudinaryException || e instanceof java.io.IOException) {
+            return R.string.error_photo_service;
+        }
         return R.string.error_generic;
     }
 

@@ -6,7 +6,6 @@ import androidx.lifecycle.MutableLiveData;
 import com.elysha.petcare.data.firebase.ChunkedBatch;
 import com.elysha.petcare.data.firebase.FirestoreRefs;
 import com.elysha.petcare.data.firebase.QueryLiveData;
-import com.elysha.petcare.data.local.PhotoStorage;
 import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.utils.Resource;
 import com.google.android.gms.tasks.Task;
@@ -22,15 +21,13 @@ import java.util.List;
 public class PetRepository {
     private final FirebaseFirestore db;
     private final AuthRepository auth;
-    private final PhotoStorage photos;
     private final QueryLiveData.ErrorHook errorHook;
     private QueryLiveData<Pet> live;
     private String liveUid;
 
-    public PetRepository(FirebaseFirestore db, AuthRepository auth, PhotoStorage photos, QueryLiveData.ErrorHook errorHook) {
+    public PetRepository(FirebaseFirestore db, AuthRepository auth, QueryLiveData.ErrorHook errorHook) {
         this.db = db;
         this.auth = auth;
-        this.photos = photos;
         this.errorHook = errorHook;
     }
 
@@ -87,7 +84,7 @@ public class PetRepository {
 
     /**
      * Deletes the pet and everything that belongs to it (tasks, routines, completions, reminders),
-     * then its local photo.
+     * The photo on Cloudinary is deleted by the caller.
      */
     public Task<Void> deletePet(Pet pet) {
         String uid = auth.uid();
@@ -110,8 +107,20 @@ public class PetRepository {
             for (QueryDocumentSnapshot d : reads.get(2).getResult()) batch.next().delete(d.getReference());
             batch.next().delete(FirestoreRefs.sub(db, uid, FirestoreRefs.PETS).document(petId));
             return batch.commit();
-        }).addOnSuccessListener(v -> {
-            if (pet.getPhotoPath() != null) photos.delete(pet.getPhotoPath());
+        });
+    }
+
+    /** Pet photo URL -> null for every pet of this user (after their images were deleted from Cloudinary). */
+    public Task<Void> clearAllPhotoUrls() {
+        String uid = auth.uid();
+        if (uid == null) return Tasks.forException(new IllegalStateException("Not signed in"));
+        return FirestoreRefs.sub(db, uid, FirestoreRefs.PETS).get().continueWithTask(t -> {
+            if (!t.isSuccessful()) return Tasks.forException(t.getException());
+            ChunkedBatch batch = new ChunkedBatch(db);
+            for (QueryDocumentSnapshot d : t.getResult()) {
+                if (d.get("photoUrl") != null) batch.next().update(d.getReference(), "photoUrl", null);
+            }
+            return batch.commit();
         });
     }
 }

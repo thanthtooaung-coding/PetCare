@@ -134,7 +134,7 @@ public class PetDetailFragment extends BaseFragment {
         ((TextView) root.findViewById(R.id.summary)).setText((p.getSpecies() == null ? "" : p.getSpecies()) + breed);
         ImageView photo = root.findViewById(R.id.photo);
         photo.setImageResource(R.drawable.ic_pet_placeholder);
-        container().imageLoader.load(photo, p.getPhotoPath(), 560);
+        container().imageLoader.load(photo, p.getPhotoUrl(), 560);
 
         StringBuilder sb = new StringBuilder();
         String age = DateUtils.ageText(p.getBirthday(), LocalDate.now(), ZoneId.systemDefault());

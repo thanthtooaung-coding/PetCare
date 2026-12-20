@@ -5,6 +5,13 @@ plugins {
 
 // Release signing comes from a git-ignored keystore.properties in the repo root (storeFile, storePassword,
 // keyAlias, keyPassword). Without it the release build is produced unsigned.
+// Cloudinary credentials come from a git-ignored cloudinary.properties (cloudName, apiKey, apiSecret).
+def cloudinaryProps = new Properties()
+def cloudinaryFile = rootProject.file('cloudinary.properties')
+if (cloudinaryFile.exists()) {
+    cloudinaryFile.withInputStream { cloudinaryProps.load(it) }
+}
+
 def keystoreProps = new Properties()
 def keystoreFile = rootProject.file('keystore.properties')
 if (keystoreFile.exists()) {
@@ -22,6 +29,9 @@ android {
         versionCode 1
         versionName '1.0.0'
         testInstrumentationRunner 'com.elysha.petcare.PetCareTestRunner'
+        buildConfigField 'String', 'CLOUDINARY_CLOUD_NAME', "\"${cloudinaryProps.getProperty('cloudName', '')}\""
+        buildConfigField 'String', 'CLOUDINARY_API_KEY', "\"${cloudinaryProps.getProperty('apiKey', '')}\""
+        buildConfigField 'String', 'CLOUDINARY_API_SECRET', "\"${cloudinaryProps.getProperty('apiSecret', '')}\""
     }
 
     signingConfigs {

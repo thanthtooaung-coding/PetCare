@@ -27,7 +27,6 @@ import java.util.List;
 
 public class SettingsFragment extends BaseFragment {
     private SettingsViewModel vm;
-    private List<Pet> pets;
 
     @Nullable
     @Override
@@ -88,20 +87,16 @@ public class SettingsFragment extends BaseFragment {
         shake.setChecked(vm.shakeEnabled());
         shake.setOnCheckedChangeListener((b, checked) -> vm.setShakeEnabled(checked));
 
-        vm.getPets().observe(getViewLifecycleOwner(), r -> {
-            if (r != null && r.isSuccess()) pets = r.data;
-        });
         v.findViewById(R.id.clear_cache).setOnClickListener(x -> new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.clear_cache_title)
-                .setMessage(R.string.clear_cache_message)
-                .setPositiveButton(R.string.clear, (d, w) -> {
-                    if (pets == null) {
-                        Snackbar.make(v, R.string.cache_wait, Snackbar.LENGTH_SHORT).show();
-                        return;
-                    }
-                    vm.clearPhotoCache(pets, () -> requireActivity().runOnUiThread(() ->
-                            Snackbar.make(v, R.string.cache_cleared, Snackbar.LENGTH_SHORT).show()));
-                })
+                .setTitle(R.string.delete_photos_title)
+                .setMessage(R.string.delete_photos_message)
+                .setPositiveButton(R.string.delete_photos_confirm, (d, w) -> vm.deleteAllPhotos(error -> {
+                    if (!isAdded()) return;
+                    requireActivity().runOnUiThread(() -> {
+                        if (error == null) Snackbar.make(v, R.string.photos_deleted, Snackbar.LENGTH_SHORT).show();
+                        else Snackbar.make(v, com.elysha.petcare.utils.ErrorMapper.message(error), Snackbar.LENGTH_LONG).show();
+                    });
+                }))
                 .setNegativeButton(R.string.cancel, null)
                 .show());
 

@@ -48,7 +48,7 @@ public class PetAdapter extends ListAdapter<Pet, PetAdapter.Holder> {
             public boolean areContentsTheSame(@NonNull Pet a, @NonNull Pet b) {
                 return Objects.equals(a.getName(), b.getName()) && Objects.equals(a.getSpecies(), b.getSpecies())
                         && Objects.equals(a.getBreed(), b.getBreed()) && Objects.equals(a.getBirthday(), b.getBirthday())
-                        && Objects.equals(a.getPhotoPath(), b.getPhotoPath());
+                        && Objects.equals(a.getPhotoUrl(), b.getPhotoUrl());
             }
         });
         this.images = images;
@@ -71,7 +71,7 @@ public class PetAdapter extends ListAdapter<Pet, PetAdapter.Holder> {
         String age = DateUtils.ageText(p.getBirthday(), LocalDate.now(), ZoneId.systemDefault());
         h.age.setText(age == null || age.isEmpty() ? c.getString(R.string.age_unknown) : age);
         h.photo.setImageResource(R.drawable.ic_pet_placeholder);
-        images.load(h.photo, p.getPhotoPath(), 160);
+        images.load(h.photo, p.getPhotoUrl(), 160);
         h.itemView.setOnClickListener(v -> listener.onOpen(p));
         if (h.itemView instanceof com.google.android.material.card.MaterialCardView) {
             com.google.android.material.card.MaterialCardView card = (com.google.android.material.card.MaterialCardView) h.itemView;

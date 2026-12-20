@@ -18,7 +18,7 @@ public class Pet {
     private Double weight;
     private String description;
     /** Relative path inside the app's private storage. Device-specific, never synced. */
-    private String photoPath;
+    private String photoUrl;
     @ServerTimestamp
     private Date createdAt;
     @ServerTimestamp
@@ -45,8 +45,8 @@ public class Pet {
     public void setWeight(Double weight) { this.weight = weight; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
-    public String getPhotoPath() { return photoPath; }
-    public void setPhotoPath(String photoPath) { this.photoPath = photoPath; }
+    public String getPhotoUrl() { return photoUrl; }
+    public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
     public Date getCreatedAt() { return createdAt; }
     public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
     public Date getUpdatedAt() { return updatedAt; }

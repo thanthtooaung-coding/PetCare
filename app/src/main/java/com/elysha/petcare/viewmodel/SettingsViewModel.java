@@ -5,16 +5,14 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.elysha.petcare.AppContainer;
-import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.data.model.Reminder;
 import com.elysha.petcare.data.model.UserProfile;
 import com.elysha.petcare.utils.Resource;
 import com.elysha.petcare.utils.Validators;
+import com.elysha.petcare.data.cloud.CloudinaryClient;
 import com.google.android.gms.tasks.Tasks;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 public class SettingsViewModel extends ViewModel {
     private final AppContainer c;
@@ -26,7 +24,6 @@ public class SettingsViewModel extends ViewModel {
 
     public LiveData<Resource<UserProfile>> getProfile() { return c.userRepository.observeProfile(); }
     public LiveData<Resource<Boolean>> getAction() { return action; }
-    public LiveData<Resource<List<Pet>>> getPets() { return c.petRepository.observePets(); }
 
     public String email() {
         return c.authRepository.currentUser() == null ? "" : c.authRepository.currentUser().getEmail();
@@ -84,14 +81,20 @@ public class SettingsViewModel extends ViewModel {
     public void deleteAccount(String password) {
         if (Validators.loginPassword(password) != Validators.OK) return;
         action.setValue(Resource.loading());
+        final String uid = c.authRepository.uid();
         c.authRepository.reauthenticate(password)
+                // Photos first: once the account is gone the uid is lost and the images could never be found again.
+                .continueWithTask(t -> t.isSuccessful() ? Tasks.call(c.io, () -> {
+                    if (uid != null && c.cloudinary.isConfigured()) c.cloudinary.deleteByPrefix(CloudinaryClient.userPrefix(uid));
+                    return (Void) null;
+                }) : Tasks.<Void>forException(t.getException()))
                 .continueWithTask(t -> t.isSuccessful() ? c.userRepository.deleteAllUserData()
                         : Tasks.<Void>forException(t.getException()))
                 .continueWithTask(t -> t.isSuccessful() ? c.authRepository.deleteAuthUser()
                         : Tasks.<Void>forException(t.getException()))
                 .addOnCompleteListener(Runnable::run, t -> {
                     if (t.isSuccessful()) {
-                        c.io.execute(() -> c.photoStorage.clearCache(new HashSet<>()));
+                        c.imageLoader.clearMemory();
                         c.clearSession();
                         action.postValue(Resource.success(true));
                     } else {
@@ -100,14 +103,23 @@ public class SettingsViewModel extends ViewModel {
                 });
     }
 
-    /** Removes cached thumbnails and photos that no pet refers to. */
-    public void clearPhotoCache(List<Pet> pets, Runnable done) {
-        Set<String> referenced = new HashSet<>();
-        if (pets != null) for (Pet p : pets) if (p.getPhotoPath() != null) referenced.add(p.getPhotoPath());
+    /**
+     * Deletes every photo this user uploaded from Cloudinary, then clears the photo link on their pets.
+     * The pets themselves are kept. {@code done} gets null on success or the failure.
+     */
+    public void deleteAllPhotos(java.util.function.Consumer<Throwable> done) {
+        final String uid = c.authRepository.uid();
         c.io.execute(() -> {
-            c.photoStorage.clearCache(referenced);
-            c.imageLoader.clearMemory();
-            if (done != null) done.run();
+            try {
+                if (uid == null) throw new IllegalStateException("Not signed in");
+                c.cloudinary.deleteByPrefix(CloudinaryClient.userPrefix(uid));
+                Tasks.await(c.petRepository.clearAllPhotoUrls());
+                c.imageLoader.clearMemory();
+                done.accept(null);
+            } catch (Exception e) {
+                Throwable cause = e instanceof java.util.concurrent.ExecutionException && e.getCause() != null ? e.getCause() : e;
+                done.accept(cause);
+            }
         });
     }
 }

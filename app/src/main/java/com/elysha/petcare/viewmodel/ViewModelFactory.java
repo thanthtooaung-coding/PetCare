@@ -20,7 +20,7 @@ public class ViewModelFactory implements ViewModelProvider.Factory {
     public <T extends ViewModel> T create(@NonNull Class<T> cls) {
         if (cls.isAssignableFrom(AuthViewModel.class)) return (T) new AuthViewModel(c.authRepository);
         if (cls.isAssignableFrom(PetViewModel.class)) {
-            return (T) new PetViewModel(c.petRepository, c.authRepository, c.photoStorage, c.io, c::reportError);
+            return (T) new PetViewModel(c.petRepository, c.authRepository, c.cloudinary, c.appContext, c.io, c::reportError);
         }
         if (cls.isAssignableFrom(TaskViewModel.class)) {
             return (T) new TaskViewModel(c.taskRepository, c.petRepository, c.routineRepository, c.authRepository, c::reportError);

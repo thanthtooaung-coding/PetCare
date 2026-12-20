@@ -31,11 +31,12 @@ service cloud.firestore {
         allow create, update: if isOwner(uid)
           && str('name', 80)
           && request.resource.data.name.size() > 0
-          && (!('photoPath' in request.resource.data)
-              || request.resource.data.photoPath == null
-              || (request.resource.data.photoPath is string
-                  && !request.resource.data.photoPath.matches('.*\\.\\..*')
-                  && request.resource.data.photoPath.size() <= 200));
+          && (!('photoUrl' in request.resource.data)
+              || request.resource.data.photoUrl == null
+              || (request.resource.data.photoUrl is string
+                  && request.resource.data.photoUrl.matches('https://res\\.cloudinary\\.com/.*')
+                  && !request.resource.data.photoUrl.matches('.*\\.\\..*')
+                  && request.resource.data.photoUrl.size() <= 500));
       }
 
       match /careTasks/{taskId} {

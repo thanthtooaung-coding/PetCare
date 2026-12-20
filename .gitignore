@@ -21,3 +21,6 @@ keystore.properties
 *.jks
 *.keystore
 *.p12
+
+# Cloudinary credentials: never commit
+cloudinary.properties

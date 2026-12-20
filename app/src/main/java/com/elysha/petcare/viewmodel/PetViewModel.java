@@ -7,7 +7,8 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.elysha.petcare.data.local.PhotoStorage;
+import com.elysha.petcare.data.cloud.CloudinaryClient;
+import com.elysha.petcare.data.cloud.PhotoCodec;
 import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.data.repository.AuthRepository;
 import com.elysha.petcare.data.repository.PetRepository;
@@ -25,7 +26,9 @@ import java.util.concurrent.ExecutorService;
 
 public class PetViewModel extends ViewModel {
     private final PetRepository repo;
-    private final PhotoStorage photos;
+    private final AuthRepository auth;
+    private final CloudinaryClient cloud;
+    private final android.content.Context context;
     private final ExecutorService io;
     private final ErrorSink errors;
 
@@ -34,9 +37,11 @@ public class PetViewModel extends ViewModel {
     private final MediatorLiveData<Resource<List<Pet>>> filtered = new MediatorLiveData<>();
     private final MutableLiveData<Resource<Boolean>> saveState = new MutableLiveData<>();
 
-    public PetViewModel(PetRepository repo, AuthRepository auth, PhotoStorage photos, ExecutorService io, ErrorSink errors) {
+    public PetViewModel(PetRepository repo, AuthRepository auth, CloudinaryClient cloud, android.content.Context context, ExecutorService io, ErrorSink errors) {
         this.repo = repo;
-        this.photos = photos;
+        this.auth = auth;
+        this.cloud = cloud;
+        this.context = context;
         this.io = io;
         this.errors = errors;
         this.pets = repo.observePets();
@@ -79,22 +84,25 @@ public class PetViewModel extends ViewModel {
     }
 
     /**
-     * Saves the pet. A newly picked photo is first copied into private storage. The screen can
-     * close as soon as the write is queued; Firestore delivers it when the device is online.
+     * Saves the pet. A newly picked photo is scaled down and uploaded to Cloudinary first; the Firestore write
+     * only happens when that worked, so a pet never points at a photo that does not exist. Needs a connection
+     * when the photo changes.
      */
-    public void savePet(Pet pet, Uri newPhoto, boolean removePhoto, String oldPhotoPath) {
+    public void savePet(Pet pet, Uri newPhoto, boolean removePhoto, String oldPhotoUrl) {
         saveState.setValue(Resource.loading());
         io.execute(() -> {
             try {
-                String path = pet.getPhotoPath();
+                String uid = auth.uid();
+                if (uid == null) throw new IllegalStateException("Not signed in");
                 if (newPhoto != null) {
-                    path = photos.importPhoto(newPhoto);
+                    if (pet.getId() == null) pet.setId(repo.newId());
+                    byte[] jpeg = PhotoCodec.toUploadJpeg(context, newPhoto);
+                    pet.setPhotoUrl(cloud.upload(jpeg, CloudinaryClient.publicId(uid, pet.getId())));
                 } else if (removePhoto) {
-                    path = null;
+                    if (oldPhotoUrl != null && pet.getId() != null) cloud.deleteImage(CloudinaryClient.publicId(uid, pet.getId()));
+                    pet.setPhotoUrl(null);
                 }
-                pet.setPhotoPath(path);
                 repo.savePet(pet).addOnFailureListener(Runnable::run, errors::report);
-                if (oldPhotoPath != null && !oldPhotoPath.equals(path)) photos.delete(oldPhotoPath);
                 saveState.postValue(Resource.success(true));
             } catch (Exception e) {
                 saveState.postValue(Resource.error(e));
@@ -103,6 +111,16 @@ public class PetViewModel extends ViewModel {
     }
 
     public void deletePet(Pet pet) {
-        repo.deletePet(pet).addOnFailureListener(Runnable::run, errors::report);
+        String uid = auth.uid();
+        repo.deletePet(pet).addOnFailureListener(Runnable::run, errors::report).addOnSuccessListener(Runnable::run, v -> {
+            if (pet.getPhotoUrl() == null || uid == null || !cloud.isConfigured()) return;
+            io.execute(() -> {
+                try {
+                    cloud.deleteImage(CloudinaryClient.publicId(uid, pet.getId()));
+                } catch (java.io.IOException e) {
+                    errors.report(e);
+                }
+            });
+        });
     }
 }

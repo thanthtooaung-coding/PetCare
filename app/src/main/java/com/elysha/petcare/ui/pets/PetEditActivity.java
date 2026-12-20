@@ -175,7 +175,7 @@ public class PetEditActivity extends BaseActivity {
         }
         if (p.getWeight() != null) weight.setText(String.format(Locale.US, "%s", trim(p.getWeight())));
         notes.setText(p.getDescription());
-        if (p.getPhotoPath() != null) container.imageLoader.load(photo, p.getPhotoPath(), 480);
+        if (p.getPhotoUrl() != null) container.imageLoader.load(photo, p.getPhotoUrl(), 480);
     }
 
     private static String trim(double d) {
@@ -194,7 +194,7 @@ public class PetEditActivity extends BaseActivity {
     private void showPhotoSheet() {
         BottomSheetDialog sheet = new BottomSheetDialog(this);
         View content = getLayoutInflater().inflate(R.layout.sheet_photo, null);
-        boolean hasPhoto = newPhoto != null || (!removePhoto && editing != null && editing.getPhotoPath() != null);
+        boolean hasPhoto = newPhoto != null || (!removePhoto && editing != null && editing.getPhotoUrl() != null);
         content.findViewById(R.id.sheet_remove).setVisibility(hasPhoto ? View.VISIBLE : View.GONE);
         content.findViewById(R.id.sheet_choose).setOnClickListener(v -> {
             sheet.dismiss();
@@ -229,7 +229,7 @@ public class PetEditActivity extends BaseActivity {
         if (errs.hasErrors()) return;
 
         Pet p = editing != null ? editing : new Pet();
-        String oldPhoto = editing == null ? null : editing.getPhotoPath();
+        String oldPhoto = editing == null ? null : editing.getPhotoUrl();
         p.setName(n);
         p.setSpecies(sp);
         p.setBreed(text(breed));

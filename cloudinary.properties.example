@@ -1,0 +1,6 @@
+# Copy to cloudinary.properties (git-ignored). Values come from the Cloudinary console > Settings > API keys.
+# WARNING: these are compiled into the APK (BuildConfig), so anyone who unpacks the APK can read the secret.
+# Rotate the API secret in the console if an APK is ever shared outside the people you trust.
+cloudName=
+apiKey=
+apiSecret=

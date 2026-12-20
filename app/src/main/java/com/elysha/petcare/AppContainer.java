@@ -5,7 +5,7 @@ import android.content.Context;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import com.elysha.petcare.data.local.PhotoStorage;
+import com.elysha.petcare.data.cloud.CloudinaryClient;
 import com.elysha.petcare.data.repository.AuthRepository;
 import com.elysha.petcare.data.repository.PetRepository;
 import com.elysha.petcare.data.repository.ReminderRepository;
@@ -29,7 +29,8 @@ public class AppContainer {
     public final FirebaseFirestore firestore;
     public final ExecutorService io = Executors.newFixedThreadPool(2);
     public final AppPreferences prefs;
-    public final PhotoStorage photoStorage;
+    public final Context appContext;
+    public final CloudinaryClient cloudinary;
     public final ImageLoader imageLoader;
     public final AuthRepository authRepository;
     public final UserRepository userRepository;
@@ -47,12 +48,13 @@ public class AppContainer {
         auth = FirebaseAuth.getInstance();
         firestore = FirebaseFirestore.getInstance();
         prefs = new AppPreferences(app);
-        photoStorage = new PhotoStorage(app);
-        imageLoader = new ImageLoader(photoStorage, io);
+        appContext = app;
+        cloudinary = CloudinaryClient.fromBuildConfig();
+        imageLoader = new ImageLoader(io);
         authRepository = new AuthRepository(auth, firestore);
         userRepository = new UserRepository(firestore, authRepository);
         reminderRepository = new ReminderRepository(firestore, authRepository, prefs);
-        petRepository = new PetRepository(firestore, authRepository, photoStorage, this::onDataError);
+        petRepository = new PetRepository(firestore, authRepository, this::onDataError);
         taskRepository = new TaskRepository(firestore, authRepository, reminderRepository, this::onDataError);
         routineRepository = new RoutineRepository(firestore, authRepository, reminderRepository, this::onDataError);
         reminderScheduler = new ReminderScheduler(app, prefs);

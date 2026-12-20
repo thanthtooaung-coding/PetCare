@@ -107,7 +107,7 @@
     <string name="remove_photo">Remove photo</string>
     <string name="select_pet_hint">Select a pet to see its details</string>
     <string name="photo_options">Photo options</string>
-    <string name="photo_local_note">Photos are stored on this device only.</string>
+    <string name="photo_local_note">Photos are uploaded to Cloudinary and linked to your account.</string>
     <string name="photo_error">Couldn\'t use that photo. Try another one.</string>
     <string name="error_pet_name_required">Enter a name</string>
     <string name="error_pet_species_required">Choose a species</string>
@@ -246,8 +246,6 @@
     <string name="settings_gestures">Gestures</string>
     <string name="settings_shake_enabled">Shake to reset today\'s checklist</string>
     <string name="settings_storage">Storage</string>
-    <string name="settings_clear_cache">Clear local photo cache</string>
-    <string name="settings_clear_cache_message">Removes cached thumbnails and photos no longer used by any pet. Photos of your pets are kept.</string>
     <string name="settings_cache_cleared">Cache cleared</string>
     <string name="settings_about">About PetCare</string>
     <string name="settings_version">Version %1$s</string>
@@ -267,14 +265,13 @@
     <string name="lead_15">15 minutes</string>
     <string name="lead_30">30 minutes</string>
     <string name="lead_60">1 hour</string>
-    <string name="photo_note_settings">Pet photos stay on this device and are not synced.</string>
     <string name="confirm_password_title">Confirm your password</string>
     <string name="birthday">Birthday</string>
     <string name="breed">Breed (optional)</string>
     <string name="caretaker_phone">Caretaker phone number</string>
     <string name="category">Category</string>
     <string name="change_password">Change password (email link)</string>
-    <string name="clear_photo_cache">Clear photo cache</string>
+    <string name="clear_photo_cache">Delete all my photos</string>
     <string name="daily">Daily</string>
     <string name="delete_account">Delete account</string>
     <string name="delete_pet">Delete pet</string>
@@ -309,12 +306,8 @@
     <string name="weight_kg">Weight (kg, optional)</string>
     <string name="allow">Allow</string>
     <string name="app_info_fmt">PetCare version %1$s\nFor Elysha</string>
-    <string name="cache_cleared">Photo cache cleared.</string>
-    <string name="cache_wait">Still loading your pets, try again in a moment.</string>
     <string name="change_password_message">We will email a password reset link to %1$s.</string>
     <string name="clear">Clear</string>
-    <string name="clear_cache_message">This removes cached thumbnails and any photo files no pet uses. Photos that pets still use are kept.</string>
-    <string name="clear_cache_title">Clear photo cache?</string>
     <string name="completion_detail_fmt">%1$s · %2$s</string>
     <string name="detail_age">Age: %1$s</string>
     <string name="detail_birthday">Birthday: %1$s</string>
@@ -358,4 +351,9 @@
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="delete_photos_title">Delete all photos?</string>
+    <string name="delete_photos_message">This permanently deletes every pet photo you uploaded from Cloudinary. Your pets and tasks stay, but without photos. This can\'t be undone.</string>
+    <string name="delete_photos_confirm">Delete photos</string>
+    <string name="photos_deleted">All your photos were deleted</string>
+    <string name="error_photo_service">Could not reach the photo service. Check your connection and try again.</string>
 </resources>

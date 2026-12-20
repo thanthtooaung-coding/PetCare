@@ -22,7 +22,7 @@ const alice = () => env.authenticatedContext('alice').firestore();
 const bob = () => env.authenticatedContext('bob').firestore();
 const anon = () => env.unauthenticatedContext().firestore();
 
-const pet = { name: 'Milo', species: 'Cat', photoPath: 'pet_photos/abc.jpg' };
+const pet = { name: 'Milo', species: 'Cat', photoUrl: 'https://res.cloudinary.com/demo/image/upload/v1/petcare/alice/p1.jpg' };
 const task = { title: 'Feed Milo', completed: false };
 const routine = { title: 'Morning walk', frequency: 'DAILY' };
 
@@ -57,11 +57,18 @@ test('profile may not contain a password field', async () => {
   await assertFails(setDoc(ref, { name: 'Alice', email: 'a@example.com', password: 'hunter22' }));
 });
 
+test('pet photo must be an https Cloudinary URL', async () => {
+  await assertFails(setDoc(doc(alice(), 'users/alice/pets/p1'), { ...pet, photoUrl: 'http://res.cloudinary.com/x.jpg' }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/pets/p1'), { ...pet, photoUrl: 'https://evil.example.com/x.jpg' }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/pets/p1'), { ...pet, photoUrl: 'https://res.cloudinary.com/../x' }));
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/pets/p1'), pet));
+});
+
 test('pet validation: name required and photo path must not traverse directories', async () => {
   await assertFails(setDoc(doc(alice(), 'users/alice/pets/p1'), { name: '', species: 'Cat' }));
   await assertFails(setDoc(doc(alice(), 'users/alice/pets/p1'), { species: 'Cat' }));
-  await assertFails(setDoc(doc(alice(), 'users/alice/pets/p1'), { ...pet, photoPath: '../../secret' }));
-  await assertSucceeds(setDoc(doc(alice(), 'users/alice/pets/p1'), { name: 'Rex', photoPath: null }));
+  await assertFails(setDoc(doc(alice(), 'users/alice/pets/p1'), { ...pet, photoUrl: '../../secret' }));
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/pets/p1'), { name: 'Rex', photoUrl: null }));
 });
 
 test('task validation: title and boolean completed flag', async () => {
