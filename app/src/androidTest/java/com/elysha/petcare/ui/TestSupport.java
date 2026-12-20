@@ -88,6 +88,25 @@ final class TestSupport {
         }
     }
 
+    /**
+     * Clicks a view, retrying when the window has not got input focus yet. On BlueStacks the first touch after an
+     * activity switch is sometimes rejected ("Error performing 'click (after 3 attempts)'").
+     */
+    static void clickWithRetry(int viewId) {
+        androidx.test.espresso.PerformException last = null;
+        for (int i = 0; i < 4; i++) {
+            try {
+                androidx.test.espresso.Espresso.onView(androidx.test.espresso.matcher.ViewMatchers.withId(viewId))
+                        .perform(androidx.test.espresso.action.ViewActions.click());
+                return;
+            } catch (androidx.test.espresso.PerformException e) {
+                last = e;
+                android.os.SystemClock.sleep(1500);
+            }
+        }
+        throw last;
+    }
+
     static boolean isTablet() {
         return InstrumentationRegistry.getInstrumentation().getTargetContext().getResources()
                 .getConfiguration().smallestScreenWidthDp >= 600;

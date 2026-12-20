@@ -86,12 +86,16 @@ public class ScreenshotTourTest {
     private void runTour() throws Exception {
         android.os.Bundle args = InstrumentationRegistry.getArguments();
         prefix = args.getString("tourPrefix", "tour");
+        // -e night true renders the whole tour in the dark theme (the system setting does not reach the app on API 28).
+        final boolean night = "true".equals(args.getString("night"));
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+                night ? androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES : androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO));
         dir = new File(InstrumentationRegistry.getInstrumentation().getTargetContext().getExternalFilesDir(null), "tour");
         dir.mkdirs();
         signOut();
         ActivityScenario.launch(LoginActivity.class);
         shot("login");
-        onView(withId(R.id.go_register)).perform(click());
+        TestSupport.clickWithRetry(R.id.go_register);
         shot("register");
         onView(withId(R.id.go_login)).perform(click());
         registerThroughUi("Elysha Tan", uniqueEmail(), "Password123");

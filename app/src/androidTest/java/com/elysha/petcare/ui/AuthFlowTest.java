@@ -68,7 +68,7 @@ public class AuthFlowTest {
         typeInto(R.id.email, "nobody" + System.currentTimeMillis() + "@example.com");
         typeInto(R.id.password, "Password123");
         closeSoftKeyboard();
-        onView(withId(R.id.login_button)).perform(click());
+        clickWithRetry(R.id.login_button);
         waitFor(withId(R.id.error_banner), 15000);
     }
 
