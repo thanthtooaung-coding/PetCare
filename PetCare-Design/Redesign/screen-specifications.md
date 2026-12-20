@@ -204,7 +204,7 @@ Two-column dashboard with rail navigation.
 All pets with search; empty state.
 
 **Components**
-- Large collapsing app bar
+- Large headline title (fixed; only Settings collapses)
 - Pill search field
 - Pet rows: leaf-shaped photo, name, species · breed · age, chevron
 - Extended FAB 'Add pet'
@@ -235,26 +235,28 @@ Add pet form; choosing a photo copies it to the device.
 
 **Components**
 - Small app bar with back
-- Leaf-shaped photo frame (initial paw)
-- Text buttons 'Choose photo' / 'Remove photo'
+- Leaf-shaped photo frame (initial paw); tapping it also opens the sheet
+- Text button 'Photo options' opens a modal bottom sheet (Choose photo / Remove photo / Cancel)
 - Filled text fields; exposed dropdowns for species, breed and gender
 - Date picker field, notes field
 - Filled pill 'Save' + wavy progress while saving
 
 **Interactions**
-- Choose photo → system picker; image copied to internal storage (never uploaded)
+- Photo options → bottom sheet (always expanded, also on landscape tablets); Choose photo → system picker, image copied to internal storage (never uploaded); Remove photo is hidden when no photo is set
 - Birthday → Material date picker
 - Save validates, then writes to Firestore
 - Back with edits is allowed (nothing is saved)
 
 **States**
 - Empty
+- Photo sheet open
 - Photo chosen
-- Validation errors
+- Validation errors (field shakes once when it turns invalid)
 - Saving
 
 **Android implementation**
 - PetEditActivity / activity_pet_edit.xml
+- PetEditActivity.showPhotoSheet() / layout/sheet_photo.xml (BottomSheetDialog)
 - PhotoStorage.save() → internal files/pet_photos
 - MaterialDatePicker
 
@@ -674,7 +676,7 @@ Upcoming list on Home and the system notification a reminder produces.
 Profile, notifications, gestures, storage, about, logout.
 
 **Components**
-- Large app bar
+- Collapsing medium app bar (title shrinks into a pinned toolbar when scrolling)
 - Profile card (petal shape) → Profile
 - Switch rows
 - Exposed dropdown
@@ -693,7 +695,7 @@ Profile, notifications, gestures, storage, about, logout.
 - Offline
 
 **Android implementation**
-- SettingsFragment / fragment_settings.xml
+- SettingsFragment / fragment_settings.xml (CoordinatorLayout + AppBarLayout + CollapsingToolbarLayout)
 - AppPreferences (existing)
 
 ### X02 · Profile & account — Compact
@@ -743,23 +745,31 @@ Confirmation dialogs for leaving the session or removing the account.
 
 ## Tablet Layouts
 
-### TB1 · Pets — Tablet (2-column grid)
+### TB1 · Pets — Tablet (list-detail)
 
-Pet cards in two columns beside the navigation rail.
+Pet list on the left, details of the selected pet on the right, beside the navigation rail.
 
 **Components**
-- List pane becomes a 2-column grid (GridLayoutManager)
-- Same pet row component, leaf photo
-- Search and FAB as on phone
+- Two panes (list 2/5, details 3/5) in layout-sw600dp/fragment_pet_list.xml
+- Selected pet card is highlighted (checked state)
+- Details = PetDetailFragment embedded in the right pane, no back arrow
+- Before a pet is chosen the right pane shows 'Select a pet to see its details'
 
 **Interactions**
-- Tap card → Pet details (full screen)
+- Tap card → details appear on the right (no navigation)
+- Edit pencil → Edit pet screen; deleting the selected pet clears the pane
+- Selection survives rotation (saved in state)
 
 **States**
-- Empty / Loading / Populated
+- Nothing selected (hint)
+- Pet selected
+- Empty list
 
 **Android implementation**
-- integer pet_columns = 2 on sw600dp; PetListFragment uses GridLayoutManager
+- PetListFragment (twoPane flag, selectedId)
+- PetDetailFragment via child fragment manager
+- PetAdapter.setSelectedId
+- ModelCopy used by the edit screens so rows refresh
 
 ### TB2 · Routines — Tablet
 

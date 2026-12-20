@@ -48,7 +48,7 @@
 | Visual consistency | One palette, one shape vocabulary (leaf = pet identity, petal = hero, pill = action). Wireframes generated from shared components, so spacing and states are identical across pages. | none |
 | Usability | Every gesture has a button/checkbox equivalent; destructive actions always confirm and name the item; one primary action per screen. | none |
 | Accessibility | All role pairs measured ≥ 4.5:1 (see `accessibility.md`); category never relies on colour alone. | none |
-| Responsive behaviour | First draft promised list-detail panes on tablets; they were first dropped, then implemented for pets (list left, details right, `PetDetailFragment` embedded in `PetListFragment`, `layout-sw600dp/fragment_pet_list.xml`). | Pets use list-detail on `sw600dp`; routines keep a 2-column grid; the dashboard is two-column. The 30-page wireframe file still shows the earlier pets grid (not regenerated). |
+| Responsive behaviour | First draft promised list-detail panes on tablets; they were first dropped, then implemented for pets (list left, details right, `PetDetailFragment` embedded in `PetListFragment`, `layout-sw600dp/fragment_pet_list.xml`). | Pets use list-detail on `sw600dp`; routines keep a 2-column grid; the dashboard is two-column. The wireframes (TB1, P02, P03) were regenerated to show this. |
 | Component consistency | First draft used chips/toggle groups for category and priority; the app uses exposed dropdowns. | Wireframes changed to dropdowns (no behaviour change to the app). |
 | Navigation clarity | Five destinations unchanged from the app. | none |
 | Expressive alignment | Real 1.14.0 Expressive theme, wavy progress, LoadingIndicator, expressive nav bar/rail/FAB/buttons. Not available in Views: shape morphing between arbitrary polygons, collapsing large app bar (not adopted). | Documented in `design-system.md` and `components.md`. |
@@ -60,3 +60,7 @@ Implemented: theme/palette/type/shapes (light + dark), expressive dashboard, tas
 Implemented since: staggered list entrance (`Motion.staggerOnce`, runs once per list), fade-through between tabs (`MainActivity.show`), field shake on newly invalid fields (`UiUtils.showError`), a photo-options bottom sheet (`PetEditActivity`), a collapsing medium app bar (Settings only), and the tablet pets list-detail pane. All animations are skipped when the system animation scale is 0 (`Motion.enabled`). Still **not** implemented: collapsing app bars on other screens, badges, predictive-back custom animation.
 
 Wireframes are generated, editable Draw.io pages (30 pages, uncompressed XML). Draw.io Desktop is not installed on this machine, so they were validated with the official draw.io viewer renderer in a browser (every page rendered) plus a script that checks well-formed XML, page bounds and that no element leaves its device frame. Opening them in Draw.io Desktop itself was not done.
+
+
+## Verification status (2026-12-20)
+Verified by screenshots: phone and tablet in light theme, tablet in dark theme. Verified by tests only: dark phone (colour assertion), animation on/off logic. **Not visually verified:** the animations themselves, the Settings bar collapsing on scroll, dark theme on phone. Wireframes and flowcharts were checked with Draw.io Desktop's command-line renderer, not the GUI. See `docs/TEST_EXECUTION_REPORT.md`.
