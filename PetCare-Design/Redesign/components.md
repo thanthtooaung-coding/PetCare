@@ -37,3 +37,14 @@ Every component below is implemented with the **Views-based Material Components 
 - Compose `HorizontalFloatingToolbar` → not used; bottom navigation is retained.
 - `SearchBar`/`SearchView` full-screen transitions → a pill `TextInputLayout` is used (stable, testable).
 - Collapsing large app bar → implemented on Settings only; other top-level screens keep a fixed 72 dp toolbar with a Headline title (rewriting every screen to CoordinatorLayout was judged not worth the risk).
+
+## Onboarding components
+
+| Component | Implementation |
+|---|---|
+| Pager | `ViewPager2` with `OnboardingAdapter`; one `item_onboarding_page.xml` per page (`layout-land` variant: image left, text right) |
+| Illustration | `ImageView`, `fitCenter`, never cropped or distorted; decoded from `drawable-nodpi` at native size and wrapped in `RoundedBitmapDrawable` (corner radius 9 % of the width, so the square artwork gets soft corners; the circular artwork is unaffected) |
+| Title / description | Headline Medium bold, centred; Body Large in `onSurfaceVariant`, 1.15 line spacing; column capped at 480 dp (640 dp from 600 dp wide) |
+| Page indicator | Three `View`s in a `LinearLayout`: 10 dp dots, the current one a 28 dp pill (`bg_onboarding_dot`: `colorPrimary` selected, `colorOutlineVariant` otherwise); the container carries the content description "Page n of 3" |
+| Primary button | `PetCare.Button.Large`, fully rounded, 56 dp; "Next" / "Let's Get Started" |
+| Skip / login link | `Widget.Material3Expressive.Button.TextButton` |

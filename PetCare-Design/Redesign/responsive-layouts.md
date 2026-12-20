@@ -29,3 +29,9 @@ Material window size classes, using the resource qualifiers the app already has.
 ## Orientation
 
 Landscape phones use the compact layout with the nav rail when width ≥ 600 dp. Forms scroll; no content is clipped.
+
+## Onboarding
+
+- **Phone portrait:** illustration fills the space between Skip and the title (fitCenter, width capped at 420 dp), then title, description, indicator, button and login link.
+- **Landscape and tablets (`layout-land`):** illustration on the left, title and description on the right (scrollable column for short screens); the button and link stay in a centred column of at most 480 dp (640 dp from 600 dp wide), so they never stretch across a tablet.
+- System bars and display cutouts are handled with window insets.

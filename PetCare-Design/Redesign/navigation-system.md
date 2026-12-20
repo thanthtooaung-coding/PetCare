@@ -33,3 +33,21 @@ Settings ─ Profile, Reminder settings, Appearance (System/Light/Dark), About, 
 - **Back:** system back returns up the stack.
 - **Transitions:** shared-axis-style slide + fade between screens. See `motion-system.md`.
 - **Deep links:** tapping a reminder notification opens `MainActivity` on the Tasks tab (`EXTRA_OPEN_TAB` = `TAB_TASKS`).
+
+## Onboarding and first launch
+
+```
+App launch -> SplashActivity
+  onboarding_done = true                  -> MainActivity (Login or Home by Firebase session)
+  onboarding_done = false, signed in      -> set onboarding_done = true -> MainActivity
+  onboarding_done = false, signed out     -> OnboardingActivity
+OnboardingActivity (3 pages, ViewPager2)
+  Next            page n -> n + 1 (page 3: button reads "Let's Get Started" and finishes)
+  Skip (top right, every page) / "Already have an account? Log in" / Let's Get Started
+                  -> onboarding_done = true -> LoginActivity, onboarding finished (back from Login leaves the app)
+  Back            page 2 or 3 -> previous page; page 1 -> leaves the app; never counts as completion
+  Swipe           between pages; swiping past page 3 does nothing
+Logout          -> LoginActivity (never onboarding)
+Clear app data  -> onboarding shows again on the next launch
+```
+`onboarding_done` lives in `AppPreferences` (SharedPreferences `petcare_prefs`). It is a device flag: not stored in Firestore and not reset at logout (`clearSessionState` does not touch it).

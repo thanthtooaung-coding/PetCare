@@ -4,6 +4,101 @@
 
 Sample data used in the wireframes: user *Alex Morgan*; pets *Bella* (dog), *Milo* (cat), *Kiwi* (bird).
 
+## Onboarding
+
+### OB1 · Onboarding — Welcome — Compact + Tablet
+
+First-launch introduction, page 1 of 3. Phone portrait and tablet landscape.
+
+**Components**
+- Skip text button, top right (visible on every page)
+- Image 1: yellow puppy on lavender (packaged drawable, fitCenter, never cropped)
+- Title: Headline Medium, bold, centred (left-aligned beside the image in landscape)
+- Description: Body Large, onSurfaceVariant
+- Page indicator: 3 dots, the current one is a 28 dp primary pill
+- Fully rounded 56 dp primary button: 'Next'
+- Text link 'Already have an account? Log in'
+
+**Interactions**
+- Next → OB2
+- Swipe left/right changes page (cross-fade with a slight image parallax); swiping past the last page does nothing
+- Skip, the final button and the login link all mark onboarding complete and open Login (A02)
+- Back: returns to the previous page; on page 1 it leaves the app. Back never marks onboarding complete
+
+**States**
+- Page 1, 2, 3 (button label changes on page 3)
+- Dark theme uses the dark palette; illustrations are unchanged
+- Tablet/landscape: image left, text right; the controls keep a 480-640 dp column
+
+**Android implementation**
+- OnboardingActivity / activity_onboarding.xml (ViewPager2 + dots + buttons)
+- item_onboarding_page.xml (layout-land variant), OnboardingAdapter, OnboardingPage
+- res/drawable-nodpi/onboarding_welcome|daily_care|all_pets.webp
+- AppPreferences.onboardingDone (SharedPreferences key onboarding_done)
+- OnboardingTest (instrumented)
+
+### OB2 · Onboarding — Daily Care — Compact + Tablet
+
+First-launch introduction, page 2 of 3. Phone portrait and tablet landscape.
+
+**Components**
+- Skip text button, top right (visible on every page)
+- Image 2: dog with calendar and reminder notes (packaged drawable, fitCenter, never cropped)
+- Title: Headline Medium, bold, centred (left-aligned beside the image in landscape)
+- Description: Body Large, onSurfaceVariant
+- Page indicator: 3 dots, the current one is a 28 dp primary pill
+- Fully rounded 56 dp primary button: 'Next'
+- Text link 'Already have an account? Log in'
+
+**Interactions**
+- Next → OB3
+- Swipe left/right changes page (cross-fade with a slight image parallax); swiping past the last page does nothing
+- Skip, the final button and the login link all mark onboarding complete and open Login (A02)
+- Back: returns to the previous page; on page 1 it leaves the app. Back never marks onboarding complete
+
+**States**
+- Page 1, 2, 3 (button label changes on page 3)
+- Dark theme uses the dark palette; illustrations are unchanged
+- Tablet/landscape: image left, text right; the controls keep a 480-640 dp column
+
+**Android implementation**
+- OnboardingActivity / activity_onboarding.xml (ViewPager2 + dots + buttons)
+- item_onboarding_page.xml (layout-land variant), OnboardingAdapter, OnboardingPage
+- res/drawable-nodpi/onboarding_welcome|daily_care|all_pets.webp
+- AppPreferences.onboardingDone (SharedPreferences key onboarding_done)
+- OnboardingTest (instrumented)
+
+### OB3 · Onboarding — All Pets — Compact + Tablet
+
+First-launch introduction, page 3 of 3. Phone portrait and tablet landscape.
+
+**Components**
+- Skip text button, top right (visible on every page)
+- Image 3: dog and cat sitting together (packaged drawable, fitCenter, never cropped)
+- Title: Headline Medium, bold, centred (left-aligned beside the image in landscape)
+- Description: Body Large, onSurfaceVariant
+- Page indicator: 3 dots, the current one is a 28 dp primary pill
+- Fully rounded 56 dp primary button: 'Let's Get Started'
+- Text link 'Already have an account? Log in'
+
+**Interactions**
+- Let's Get Started → Login (A02)
+- Swipe left/right changes page (cross-fade with a slight image parallax); swiping past the last page does nothing
+- Skip, the final button and the login link all mark onboarding complete and open Login (A02)
+- Back: returns to the previous page; on page 1 it leaves the app. Back never marks onboarding complete
+
+**States**
+- Page 1, 2, 3 (button label changes on page 3)
+- Dark theme uses the dark palette; illustrations are unchanged
+- Tablet/landscape: image left, text right; the controls keep a 480-640 dp column
+
+**Android implementation**
+- OnboardingActivity / activity_onboarding.xml (ViewPager2 + dots + buttons)
+- item_onboarding_page.xml (layout-land variant), OnboardingAdapter, OnboardingPage
+- res/drawable-nodpi/onboarding_welcome|daily_care|all_pets.webp
+- AppPreferences.onboardingDone (SharedPreferences key onboarding_done)
+- OnboardingTest (instrumented)
+
 ## Authentication
 
 ### A01 · Splash — Compact
@@ -22,8 +117,9 @@ First frame while the session is restored. Logo springs in, then fade-through to
 - Logo scale 0.8 → 1 with overshoot, then fade-through (600 ms)
 
 **States**
-- Signed out → Login
-- Signed in → MainActivity (Home)
+- Signed out, first launch (onboarding not completed) → Onboarding (OB1)
+- Signed out, onboarding completed → Login
+- Signed in → MainActivity (Home); an existing user is marked as having completed onboarding
 - Offline: still advances (cached session)
 
 **Android implementation**

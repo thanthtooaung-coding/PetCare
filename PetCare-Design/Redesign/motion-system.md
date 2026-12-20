@@ -47,3 +47,9 @@ Implemented in the app: shared-axis-style screen transitions (window animations 
 2. Animations are skipped when `ANIMATOR_DURATION_SCALE == 0` (system "Remove animations").
 3. Lists keep RecyclerView's default item animator (swipe snap-back depends on it).
 4. No looping decoration; the only continuous animation is the loading indicator while loading.
+
+## Onboarding motion
+
+- Pages cross-fade (`PageTransformer`: alpha = 1 - |position|) while the illustration moves at 25 % of the page width in the opposite direction (small parallax).
+- The selected indicator dot grows from 10 to 28 dp in 220 ms; the button label switches to "Let's Get Started" on page 3.
+- When system animations are off (`Motion.enabled`), Next jumps to the next page without smooth scrolling and the dots resize instantly.

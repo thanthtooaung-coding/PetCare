@@ -64,3 +64,12 @@ Wireframes are generated, editable Draw.io pages (30 pages, uncompressed XML). D
 
 ## Verification status (2026-12-20)
 Verified by screenshots: phone and tablet in light theme, tablet in dark theme. Verified by tests only: dark phone (colour assertion), animation on/off logic. **Not visually verified:** the animations themselves, the Settings bar collapsing on scroll, dark theme on phone. Wireframes and flowcharts were checked with Draw.io Desktop's command-line renderer, not the GUI. See `docs/TEST_EXECUTION_REPORT.md`.
+
+## Onboarding (added 2026-12-20)
+
+A three-screen first-launch introduction (OB1 Welcome, OB2 Daily Care, OB3 All Pets) built natively with `ViewPager2`, Java and XML, using the three supplied illustrations as packaged drawables (`res/drawable-nodpi/onboarding_*.webp`, 1000 / 500 / 740 px, 40 / 130 / 78 KB, never loaded from the network).
+
+- **Wireframes:** pages OB1-OB3 (phone portrait + tablet landscape) at the start of `PetCare-Expressive-Wireframes.drawio`, which now has 34 pages. The wireframes embed downscaled copies of the same images.
+- **Flowcharts:** page F0 "First launch and onboarding flow" at the start of `PetCare-Expressive-Flowcharts.drawio`, which now has 8 pages; F1 and F2 were adjusted (launch with onboarding completed; Cloudinary photo upload).
+- **First-launch rule:** `SplashActivity` opens onboarding only when `onboarding_done` is false **and** nobody is signed in. Next, Next, Let's Get Started / Skip / the login link all set the flag and open Login. A signed-in user from before onboarding existed is marked done silently. Logout goes to Login; the flag is cleared only by clearing the app data.
+- Details: `navigation-system.md`, `components.md`, `motion-system.md`, `responsive-layouts.md`, `accessibility.md`, `screen-specifications.md` (OB1-OB3).

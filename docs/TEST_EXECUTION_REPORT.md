@@ -1,3 +1,23 @@
+# Onboarding round (2026-12-20)
+
+Three-page onboarding (OB1-OB3) with the supplied illustrations, first-launch flag in SharedPreferences, routing in `SplashActivity`.
+
+| Suite | Result |
+|---|---|
+| Unit tests (`testDebugUnitTest`, after `clean`) | **73 run, 0 failed** |
+| Firestore rules (`npm test`, own emulator) | **22/22** |
+| New `OnboardingTest` on BlueStacks, tablet layout (1600x900, landscape) and phone layout (720x1440) | **15/15 on each layout**: first launch shows OB1; Next x3 then Login; Skip; login link; swipe and no movement past page 3; page indicator (selected dot and "Page n of 3"); Back (previous page, then leaves, flag stays false); returning user straight to Login; relaunch after completion; completion survives logout; signed-in user from before onboarding skips it and is marked done; packaged images decode at 1000/500/740 px and the circle art has transparent corners; each page shows its own undistorted illustration (fitCenter, square); layout fits the screen and the tablet column is capped; dark theme (night mode forced, controls visible) |
+| Full Espresso suite (all classes except `ScreenshotTourTest`), tablet | **`OK (59 tests)`** |
+| Full Espresso suite, phone layout | **`OK (59 tests)`** |
+| Release APK | `assembleRelease` after `clean`: 11,447,911 bytes, version 1.0.0 (code 1), `apksigner verify` OK, signer SHA-256 `553184b1...a221` (the PetCare release key, unchanged) |
+| Release APK on BlueStacks (tablet size), fresh install | OB1 -> Next -> OB2 -> Next -> OB3 shows "Let's Get Started" -> tap -> Login; force-stop and relaunch goes straight to Login; no FATAL EXCEPTION in logcat (the only errors were BlueStacks' own `BstGCallService`). Phone-size fresh install: OB1 shown (screenshot checked). Screenshots: `PetCare-Design/Redesign/screenshots/` |
+
+Changes needed in existing tests: `NavigationAndSplashTest.splashRoutesSignedOutUsersToLogin` now marks onboarding as completed first (otherwise a fresh install correctly shows onboarding).
+
+Not verified: the dark-theme look of onboarding on screen (it is asserted by test, not screenshotted: BlueStacks cannot be switched to night mode from outside the app and `run-as` is blocked); page transition animation and indicator animation while playing (suite ran with animations off; only the final states are checked); Skip/Next with TalkBack.
+
+---
+
 # Cloudinary photo storage round (2026-12-20)
 
 Pet photos moved from local storage to Cloudinary; the local `PhotoStorage` code and `PhotoPersistenceTest` were removed.

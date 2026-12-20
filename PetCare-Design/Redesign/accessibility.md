@@ -32,3 +32,11 @@
 - **Errors**: field errors use the text field's helper-text error slot (read by TalkBack); banners use `accessibilityLiveRegion="polite"`.
 - **Dialogs**: destructive dialogs name the item and the consequence; the destructive button is a text button on the right, never the default focus.
 - **Dark theme** follows the system and meets the same ratios.
+
+## Onboarding
+
+- Each illustration has a content description ("A happy golden puppy sitting down", "A dog holding a calendar page, with reminder notes around it", "A dog and a cat sitting side by side").
+- The indicator is announced as one element, "Page n of 3"; the individual dots are hidden from accessibility.
+- All actions (Skip, Next / Let's Get Started, login link) are real buttons with 48 dp or larger touch targets and visible text; navigation does not depend on swiping.
+- Primary text is `onSurface` on the page background and the button is white on `colorPrimary`, the same colour pairs as the login screen; dark theme uses the dark palette with unchanged illustrations.
+- Back navigation is predictable: previous page, then leaving the app from the first page.
