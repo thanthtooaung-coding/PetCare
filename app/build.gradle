@@ -3,6 +3,14 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
+// Release signing comes from a git-ignored keystore.properties in the repo root (storeFile, storePassword,
+// keyAlias, keyPassword). Without it the release build is produced unsigned.
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystoreProps.load(it) }
+}
+
 android {
     namespace 'com.elysha.petcare'
     compileSdk 36
@@ -16,9 +24,23 @@ android {
         testInstrumentationRunner 'com.elysha.petcare.PetCareTestRunner'
     }
 
+    signingConfigs {
+        if (keystoreFile.exists()) {
+            release {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (keystoreFile.exists()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

@@ -15,3 +15,9 @@ emulator.log
 *-debug.log
 rules-test/node_modules/
 app/google-services.json
+
+# Release signing: never commit
+keystore.properties
+*.jks
+*.keystore
+*.p12
