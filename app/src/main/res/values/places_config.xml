@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Map and list side by side on wide screens. -->
+    <bool name="places_two_pane">false</bool>
+    <!-- First camera when there are no saved places and no location yet. Change for another region. -->
+    <string name="places_default_lat" translatable="false">16.8409</string>
+    <string name="places_default_lng" translatable="false">96.1735</string>
+    <dimen name="places_list_pane_width">380dp</dimen>
+</resources>

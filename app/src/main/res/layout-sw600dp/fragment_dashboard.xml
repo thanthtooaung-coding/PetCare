@@ -194,6 +194,15 @@
                     app:chipIcon="@drawable/ic_routines" />
 
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/action_places"
+                    style="@style/Widget.Material3.Chip.Assist"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/quick_places"
+                    app:chipIcon="@drawable/ic_place" />
+
+                <com.google.android.material.chip.Chip
                     android:id="@+id/action_share"
                     style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"

@@ -146,3 +146,29 @@ Test change: `ShakeResetTest.shakeAfterConfirmationMakesCompletedTasksPendingAga
 - No new automated tests for: Firestore offline synchronisation, delivered notifications, the SMS intent hand-off, local photo persistence after process death. Existing coverage is unchanged (see the sections above).
 - No UI test drives the new splash screen, notification-blocked banner, dark theme or the two-column tablet dashboard; they were checked by screenshot only. Espresso runs with animations off, so motion (springs, pop, window transitions) was not measured, only the splash handoff was seen with animations on.
 - Physical devices and Android versions other than 9.
+
+---
+
+# Places (geotagging) on `dev` (2026-12-20)
+
+Only what actually ran. Environment as above, plus real internet on the emulator for OSM tiles and Nominatim.
+
+| Suite | Result |
+|---|---|
+| Unit tests (`testDebugUnitTest`) | **127 run, 0 failed** (73 existing + 54 new Places/geocoding/location/map-config tests) |
+| Firestore rules (`npm test`) | **30 run, 30 passed** (22 + 8 places/`placeId`) |
+| Espresso, whole suite incl. 14 new `PlacesTest`, phone layout (720x1440) | **OK (73 tests)** |
+| Espresso, whole suite incl. 14 new `PlacesTest`, tablet layout (1600x900) | **OK (73 tests)** |
+| `PlacesScreenshotTour` (phone, tablet, light, dark) | ran; screenshots reviewed by eye |
+| Wireframes 34 -> 44 pages, flowcharts 8 -> 15 pages | rebuilt; original pages byte-identical; new pages exported with Draw.io Desktop and inspected |
+
+Notes: location permissions were revoked from the host before each run (BlueStacks auto-grants them at install). `PlacesTest` was first verified test by test on the tablet layout; a combined run is in the whole-suite rows.
+
+## Not verified
+- A real GPS fix on a physical device; only the permission, denial and manual flows ran.
+- The new Firestore rules on the live project (owner deploys them).
+- Physical devices, Android versions other than 9, TalkBack, large font scale.
+- Public OSM tile/Nominatim servers under real load.
+
+## Release build (Places)
+Clean `assembleRelease` after `clean testDebugUnitTest` (127 tests, 0 failed): `app/build/outputs/apk/release/app-release.apk`, 62,229,395 bytes (MapLibre native libraries for several ABIs; an ABI split or app bundle would shrink the per-device download). `apksigner verify` passes, signer SHA-256 `553184b1a88674c18a529bf2832345e463d57a2d384276313e4e59907ff2a221` (unchanged release keystore). Installed on BlueStacks and launched: onboarding rendered, no crash entries in `logcat -b crash`. The Places screens were **not** opened in the release build (that needs a login, which is not created on the real Firebase project), so R8/minification effects on MapLibre or Places are unverified.

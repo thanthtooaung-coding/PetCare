@@ -31,6 +31,9 @@ public class ViewModelFactory implements ViewModelProvider.Factory {
         if (cls.isAssignableFrom(DashboardViewModel.class)) {
             return (T) new DashboardViewModel(c.taskRepository, c.petRepository, c.authRepository);
         }
+        if (cls.isAssignableFrom(PlacePickerViewModel.class)) return (T) new PlacePickerViewModel(c.geocoder, c.io);
+        if (cls.isAssignableFrom(PlaceViewModel.class)) return (T) new PlaceViewModel(c.placeRepository, c.petRepository, c::reportError);
+        if (cls.isAssignableFrom(PlaceFormViewModel.class)) return (T) new PlaceFormViewModel(c.placeRepository, c.petRepository, c.geocoder, c.io);
         if (cls.isAssignableFrom(SettingsViewModel.class)) return (T) new SettingsViewModel(c);
         throw new IllegalArgumentException("Unknown ViewModel " + cls);
     }

@@ -18,6 +18,13 @@ service cloud.firestore {
       return request.resource.data[field] is string && request.resource.data[field].size() <= maxLen;
     }
 
+    // Optional string: absent, null or a string of at most maxLen characters.
+    function optStr(field, maxLen) {
+      return !(field in request.resource.data)
+        || request.resource.data[field] == null
+        || (request.resource.data[field] is string && request.resource.data[field].size() <= maxLen);
+    }
+
     // Profile document. Passwords are never stored here (Firebase Auth holds credentials).
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
@@ -44,7 +51,27 @@ service cloud.firestore {
         allow create, update: if isOwner(uid)
           && str('title', 120)
           && request.resource.data.title.size() > 0
-          && request.resource.data.completed is bool;
+          && request.resource.data.completed is bool
+          && optStr('placeId', 100);
+      }
+
+      // Saved pet-friendly places. Coordinates must be real latitude/longitude values.
+      match /places/{placeId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && str('name', 80)
+          && request.resource.data.name.size() > 0
+          && request.resource.data.category in ['VETERINARY', 'GROOMING', 'DOG_PARK', 'PET_SHOP', 'SHELTER', 'OTHER']
+          && request.resource.data.latitude is number
+          && request.resource.data.latitude >= -90 && request.resource.data.latitude <= 90
+          && request.resource.data.longitude is number
+          && request.resource.data.longitude >= -180 && request.resource.data.longitude <= 180
+          && optStr('address', 300)
+          && optStr('phone', 30)
+          && optStr('notes', 1000)
+          && request.resource.data.associatedPetIds is list
+          && request.resource.data.associatedPetIds.size() <= 20
+          && request.resource.data.isFavorite is bool;
       }
 
       match /careRoutines/{routineId} {

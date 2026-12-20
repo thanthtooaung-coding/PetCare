@@ -19,9 +19,11 @@ users/{uid}                      name, email, createdAt, updatedAt   (never a pa
   pets/{petId}                   ownerUid, name, species, breed, gender, birthday, weight, description,
                                  photoUrl (https://res.cloudinary.com/..., see Cloudinary below), createdAt, updatedAt
   careTasks/{taskId}             ownerUid, petId, petName, title, description, category, priority, dueAt,
-                                 completed, completedAt, routineId, reminderEnabled, createdAt, updatedAt
+                                 completed, completedAt, routineId, placeId (optional), reminderEnabled, createdAt, updatedAt
   careRoutines/{routineId}       ownerUid, petId, petName, title, description, category, priority,
                                  frequency (DAILY|WEEKLY), daysOfWeek, hour, minute, active, reminderEnabled, skippedDates
+  places/{placeId}               ownerUid, name, category (VETERINARY|GROOMING|DOG_PARK|PET_SHOP|SHELTER|OTHER),
+                                 latitude, longitude, address, phone, notes, associatedPetIds, isFavorite, createdAt, updatedAt
   taskCompletions/{id}           ownerUid, taskId, routineId, petId, petName, title, dueAt, completedAt
   reminders/{taskId}             ownerUid, taskId, petName, title, dueAt, triggerAt, leadMinutes
 ```
@@ -31,7 +33,10 @@ users/{uid}                      name, email, createdAt, updatedAt   (never a pa
 - Profile may not contain a `password` field; pet name required; `photoUrl` must be an `https://res.cloudinary.com/` URL without `..` (max 500 chars).
 - Task needs a non-empty `title` and boolean `completed`; routine frequency must be DAILY or WEEKLY.
 
-Verified by `rules-test` (11 tests, see TESTING.md).
+- Place needs `name` (1-80), a valid category, numeric `latitude` in -90..90 and `longitude` in -180..180; optional `address` (300), `phone` (30), `notes` (1000), `associatedPetIds` (list, 20), boolean `isFavorite`. A task may carry an optional `placeId` of up to 100 characters.
+- **Owner action:** the places rules are in `firestore.rules` but are not live until deployed: `cd rules-test && npx firebase deploy --only firestore:rules --project may-thu-zin-amd --config ../firebase.json` (JDK 21 first on PATH).
+
+Verified by `rules-test` (30 tests, see TESTING.md).
 
 ## Cloudinary (pet photos)
 - Cloud name `mbyzaojr`. Put `cloudName`, `apiKey`, `apiSecret` in the git-ignored `cloudinary.properties` (template: `cloudinary.properties.example`); Gradle turns them into `BuildConfig` fields. Without the file the app builds, but photo upload and delete report an error.

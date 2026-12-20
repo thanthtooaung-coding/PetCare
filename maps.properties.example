@@ -1,0 +1,10 @@
+# Optional. Copy to maps.properties (git-ignored) to change the map or geocoder without touching code.
+# Defaults (when this file is absent) use the public OpenStreetMap tile server and public Nominatim, which are
+# for development and light use only (see PetCare-Design/Redesign/Geotagging/MAP-PROVIDER-CONFIGURATION.md).
+# styleUrl: a MapLibre style JSON URL of a production tile provider. If it contains an API key the key is compiled into the APK.
+styleUrl=
+tileUrl=https://tile.openstreetmap.org/{z}/{x}/{y}.png
+attribution=© OpenStreetMap contributors
+geocoderUrl=https://nominatim.openstreetmap.org
+# Contact (email or URL) sent in the User-Agent so the Nominatim operators can reach you. Never commit your own.
+geocoderContact=

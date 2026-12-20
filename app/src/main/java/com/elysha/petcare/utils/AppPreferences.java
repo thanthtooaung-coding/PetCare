@@ -16,6 +16,7 @@ public class AppPreferences {
     public static final int THEME_SYSTEM = 0, THEME_LIGHT = 1, THEME_DARK = 2;
     private static final String KEY_NOTIF_ASKED = "notif_permission_asked";
     private static final String KEY_ONBOARDING = "onboarding_done";
+    private static final String KEY_LOCATION_ASKED = "location_permission_asked";
     private static final String KEY_SCHEDULED = "scheduled_reminder_ids";
 
     private final SharedPreferences prefs;
@@ -52,6 +53,10 @@ public class AppPreferences {
     /** True once the user has finished or skipped onboarding. Survives logout; cleared only with the app data. */
     public boolean onboardingDone() { return prefs.getBoolean(KEY_ONBOARDING, false); }
     public void setOnboardingDone(boolean v) { prefs.edit().putBoolean(KEY_ONBOARDING, v).apply(); }
+
+    /** True once the system location prompt has been shown. After a refusal PetCare never prompts again by itself. */
+    public boolean locationPermissionAsked() { return prefs.getBoolean(KEY_LOCATION_ASKED, false); }
+    public void setLocationPermissionAsked(boolean v) { prefs.edit().putBoolean(KEY_LOCATION_ASKED, v).apply(); }
 
     public boolean notificationPermissionAsked() { return prefs.getBoolean(KEY_NOTIF_ASKED, false); }
     public void setNotificationPermissionAsked(boolean v) { prefs.edit().putBoolean(KEY_NOTIF_ASKED, v).apply(); }

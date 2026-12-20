@@ -24,6 +24,7 @@ const anon = () => env.unauthenticatedContext().firestore();
 
 const pet = { name: 'Milo', species: 'Cat', photoUrl: 'https://res.cloudinary.com/demo/image/upload/v1/petcare/alice/p1.jpg' };
 const task = { title: 'Feed Milo', completed: false };
+const place = { placeId: 'x1', ownerUid: 'alice', name: 'Happy Paws Vet', category: 'VETERINARY', address: '1 Main St', latitude: 16.84, longitude: 96.17, phone: '+95 9 123 456', notes: null, associatedPetIds: ['p1'], isFavorite: false, createdAt: new Date(), updatedAt: new Date() };
 const routine = { title: 'Morning walk', frequency: 'DAILY' };
 
 test('anonymous users are denied everywhere', async () => {
@@ -127,6 +128,7 @@ const COLLECTIONS = {
   careRoutines: routine,
   taskCompletions: { taskId: 't1', completedAt: new Date() },
   reminders: { taskId: 't1', title: 'Feed Milo' },
+  places: place,
 };
 
 for (const [name, data] of Object.entries(COLLECTIONS)) {
@@ -148,3 +150,59 @@ for (const [name, data] of Object.entries(COLLECTIONS)) {
     await assertFails(setDoc(doc(anon(), `users/alice/${name}/x1`), data));
   });
 }
+
+// ---- Places ----------------------------------------------------------------------------------------------------
+test('places: owner can create, read, update (favourite) and delete', async () => {
+  const ref = doc(alice(), 'users/alice/places/pl1');
+  await assertSucceeds(setDoc(ref, place));
+  await assertSucceeds(getDoc(ref));
+  await assertSucceeds(setDoc(ref, { ...place, isFavorite: true, updatedAt: serverTimestamp() }));
+  await assertSucceeds(deleteDoc(ref));
+});
+
+test('places: optional text fields may be null or absent', async () => {
+  const { address, phone, notes, ...bare } = place;
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/places/pl2'), bare));
+  await assertSucceeds(setDoc(doc(alice(), 'users/alice/places/pl3'), { ...place, address: null, phone: null, notes: null }));
+});
+
+test('places: coordinates must be real latitude/longitude numbers', async () => {
+  const ref = doc(alice(), 'users/alice/places/pl4');
+  await assertFails(setDoc(ref, { ...place, latitude: 91 }));
+  await assertFails(setDoc(ref, { ...place, latitude: -90.5 }));
+  await assertFails(setDoc(ref, { ...place, longitude: 181 }));
+  await assertFails(setDoc(ref, { ...place, longitude: -180.01 }));
+  await assertFails(setDoc(ref, { ...place, latitude: '16.84' }));
+  await assertFails(setDoc(ref, { ...place, longitude: null }));
+  const { latitude, ...noLat } = place;
+  await assertFails(setDoc(ref, noLat));
+  await assertSucceeds(setDoc(ref, { ...place, latitude: 90, longitude: -180 }));
+});
+
+test('places: name, category, favourite flag and pet list are validated', async () => {
+  const ref = doc(alice(), 'users/alice/places/pl5');
+  await assertFails(setDoc(ref, { ...place, name: '' }));
+  await assertFails(setDoc(ref, { ...place, name: 'x'.repeat(81) }));
+  await assertFails(setDoc(ref, { ...place, category: 'CASINO' }));
+  await assertFails(setDoc(ref, { ...place, category: null }));
+  await assertFails(setDoc(ref, { ...place, isFavorite: 'yes' }));
+  await assertFails(setDoc(ref, { ...place, associatedPetIds: 'p1' }));
+  await assertFails(setDoc(ref, { ...place, associatedPetIds: Array.from({ length: 21 }, (_, i) => 'p' + i) }));
+  await assertFails(setDoc(ref, { ...place, notes: 'n'.repeat(1001) }));
+  await assertFails(setDoc(ref, { ...place, address: 'a'.repeat(301) }));
+  await assertFails(setDoc(ref, { ...place, phone: 'p'.repeat(31) }));
+});
+
+test('careTasks: optional placeId must be a short string or null', async () => {
+  const ref = doc(alice(), 'users/alice/careTasks/t9');
+  await assertSucceeds(setDoc(ref, { ...task, placeId: 'pl1' }));
+  await assertSucceeds(setDoc(ref, { ...task, placeId: null }));
+  await assertSucceeds(setDoc(ref, task));
+  await assertFails(setDoc(ref, { ...task, placeId: 42 }));
+  await assertFails(setDoc(ref, { ...task, placeId: 'x'.repeat(101) }));
+});
+
+test('places: nothing is readable or writable outside the owner path', async () => {
+  await assertFails(setDoc(doc(alice(), 'places/pl1'), place));
+  await assertFails(setDoc(doc(alice(), 'users/bob/places/pl1'), place));
+});

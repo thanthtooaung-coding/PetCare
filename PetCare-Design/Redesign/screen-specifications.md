@@ -928,3 +928,266 @@ Settings beside the navigation rail.
 
 **Android implementation**
 - fragment_settings.xml (no sw600dp variant; NestedScrollView + collapsing app bar)
+
+## Places (Geotagging)
+
+### PL1 · Places Home — Map
+
+Places opens on the map: category chips, search, custom pins, a selected-place preview card, a current-location button and an Add FAB. Phone and tablet.
+
+**Components**
+- Top bar: back, 'Places', Map | List segmented toggle (phone only)
+- Search field (PetCare.SearchField) and a horizontally scrolling category chip row: All, Veterinary, Grooming, Dog Parks, Pet Shops, Animal Shelters, Other
+- MapLibre MapView, full width and height; custom category pins (white ring, white icon, category colour); the selected pin is larger
+- Preview card for the selected place: icon, name, category, address, pets, favourite, 'Directions'
+- Small FAB: current location. Extended FAB: Add place
+- Text credit '© OpenStreetMap contributors' (always visible, opens the copyright page)
+- Blue dot + halo = the user's location (only after they asked for it)
+
+**Interactions**
+- Tap a pin: select it and show the preview card; tap the map: deselect
+- Tap the preview card: Place Details (PL5); 'Directions' opens a navigation app
+- Category chip / search filter pins and list together
+- Current-location button: explanation → one system prompt → map centres on the fix (PL8, PL9)
+- Tablet: tapping a list row selects its pin; tapping the preview card opens details
+
+**States**
+- Selected / none selected
+- Filtered to nothing (list shows 'No matching places', map keeps its position)
+- Map failed to load (PL10)
+- Location not yet requested: no blue dot
+
+**Android implementation**
+- PlacesActivity + activity_places.xml (layout-sw600dp variant is two-pane)
+- PlaceMapController (MapView lifecycle, GeoJSON source + SymbolLayer pins, circle layers for the user dot)
+- PlaceViewModel (filter, sort, selection shared by map and list)
+- MapStyleProvider (tile source from maps.properties), MapAttribution
+
+### PL2 · Places Home — List
+
+The same data as a list: search, filters, sort and favourites. Switching between Map and List keeps the filter and the selection.
+
+**Components**
+- Same app bar, search, category chips and Map | List toggle as PL1
+- Sort chip (assist chip with a menu): Name (A to Z), Newest first, Favourites first
+- Place cards: category icon on a category-coloured disc, name, category, address, pets that use it, favourite heart
+- Add place extended FAB
+
+**Interactions**
+- Tap a card: Place Details (PL5) on phones; on tablets it selects the pin and shows the preview card
+- Tap the heart: toggle favourite (written immediately)
+- Map | List: swaps the panes, filter/search/sort/selection are unchanged
+
+**States**
+- Populated
+- Empty (no places) and empty-filtered: see PL10
+- Loading (first snapshot): loading indicator
+
+**Android implementation**
+- activity_places.xml / item_place.xml
+- PlaceAdapter (ListAdapter + DiffUtil; the same item layout is the map preview card)
+- PlaceFilter (pure Java: search, category, sort)
+
+### PL3 · Add Place
+
+Add a place by address search, 'use my location' or 'pick on map'. Nothing needs location permission; the draft survives rotation.
+
+**Components**
+- App bar with back arrow (asks 'Discard changes?' when the draft differs)
+- Place name, Category dropdown (Veterinary, Grooming, Dog Parks, Pet Shops, Animal Shelters, Other)
+- Address search field + results list (debounced, min 3 letters, at least 1.1 s between requests)
+- Location card: 160 dp non-interactive map preview, coordinates, inline error, 'Use my location', 'Pick on map'
+- Address, Phone, Notes fields; Pets that use this place (filter chips); Favourite switch; Save
+
+**Interactions**
+- Search address: pick a result and the pin, coordinates and address are filled
+- Use my location: explanation, system prompt, fix, then pin and address (PL8/PL9)
+- Pick on map: opens Select Location (PL4); the result returns here
+- Save: validates name, category, location, phone; on success the form closes
+- Back with changes: 'Discard changes?' dialog
+
+**States**
+- Empty / validation errors / filled
+- Searching, no results, search error, rate limited (status line under the search field)
+- Saving (linear progress, Save disabled)
+- Rotation: draft kept in PlaceFormViewModel
+
+**Android implementation**
+- PlaceEditActivity + activity_place_edit.xml
+- PlaceFormViewModel + PlaceFormState (pure Java validation)
+- GeocodingService / NominatimGeocoder (rate limited, cached)
+- LocationAccess (permission flow)
+- PlaceRepository.savePlace writes users/{uid}/places/{placeId}
+
+### PL4 · Select Location on Map
+
+Move the map under a fixed centre pin. The address is looked up once the map settles. Works without any permission.
+
+**Components**
+- Full-screen MapView with a fixed centre pin (the map moves, not the pin)
+- Back button and hint pill on top, current-location FAB, OSM credit
+- Bottom card: looked-up address, coordinates, 'Use this location'
+
+**Interactions**
+- Pan/zoom: coordinates update continuously; the address is looked up 0.7 s after the map stops
+- Current-location button: permission flow, then the map centres on the fix
+- Use this location: returns latitude, longitude and the address (if found) to the form
+- Back: returns nothing
+
+**States**
+- Looking up address ('Finding address')
+- Address not available: 'Address not available. You can type it on the form.'
+- Map failed to load: message in the card
+- No permission: fully usable
+
+**Android implementation**
+- PlacePickerActivity + activity_place_picker.xml
+- PlacePickerViewModel (settled reverse geocoding, drops stale lookups)
+- NominatimGeocoder.reverse (cached, rate limited)
+- PlaceMapController
+
+### PL5 · Place Details
+
+Everything about one place and the actions that matter: directions, call, open in a map app, edit, delete.
+
+**Components**
+- Toolbar: back, Edit, Delete
+- Non-interactive 200 dp map preview with the category pin and OSM credit
+- Category chip, favourite mark, name (Headline Medium), rows: address, coordinates, phone, created date, notes, pets
+- Get directions (filled), Call (tonal), Open in map (outlined)
+
+**Interactions**
+- Get directions / Open in map: ACTION_VIEW geo: URI with the coordinates; falls back to the OpenStreetMap directions page in a browser; otherwise a Snackbar explains. No routing is done inside the app
+- Call: opens the dialler with the number (the user presses call); hidden when there is no valid number
+- Edit: PL6. Delete: confirmation dialog, then the place is removed and appointments keep working without a location
+
+**States**
+- No phone: Call hidden
+- Invalid or missing coordinates: directions disabled, the coordinates row says so
+- Place deleted elsewhere: screen closes
+- Map unavailable: grey placeholder with a message
+
+**Android implementation**
+- PlaceDetailActivity + activity_place_detail.xml + menu_place_detail.xml
+- DirectionsLauncher (geo: URI, web fallback, no-app result)
+- PlaceRepository.deletePlace (clears placeId on referencing appointments in the same batch)
+
+### PL6 · Edit Place
+
+Edit uses the Add Place form filled from the stored place. Cancel never changes the stored document.
+
+**Components**
+- Identical form to PL3, title 'Edit place', every field pre-filled
+- Pin shown in the 160 dp preview; coordinates under it
+- 'Discard changes?' dialog: Keep editing | Discard
+
+**Interactions**
+- Save: validates again and writes updatedAt with a server timestamp
+- Back/up with changes: confirmation; without changes: closes at once
+- Cancel/discard: the stored place (and the list behind it) is untouched, because edits live only in the ViewModel draft
+
+**States**
+- Loading the stored place (form briefly empty)
+- Unsaved changes / no changes
+- Validation errors as PL3
+
+**Android implementation**
+- PlaceEditActivity (same screen, placeId extra)
+- PlaceFormViewModel.onPlaceLoaded + PlaceFormState.differsFrom
+- PlaceRepository.savePlace keeps createdAt and refreshes updatedAt
+
+### PL7 · Appointment Location Selection
+
+An appointment (care task) can point at a saved place. The field is optional and old appointments keep working.
+
+**Components**
+- Add/Edit task form gains a 'Location (optional)' dropdown below Pet (pin icon)
+- Items: 'No location' + the user's saved places (name); nothing else about the form changes
+
+**Interactions**
+- Choose a place: the task stores placeId; choose 'No location': placeId is cleared
+- Old tasks without placeId open exactly as before
+- Deleting a place clears placeId on every appointment that used it (same batch)
+
+**States**
+- No places yet: only 'No location'
+- Selected place deleted: shows 'No location'
+- Rotation: selection kept in saved state
+
+**Android implementation**
+- TaskEditActivity + activity_task_edit.xml (place_layout / place)
+- CareTask.placeId (optional string), PlaceLinks (pure lookup), PlaceViewModel.getAllPlaces()
+- firestore.rules careTasks: optional placeId of at most 100 characters
+
+### PL8 · Location Permission Explanation
+
+PetCare explains why it wants the location before the system prompt, once, and only when the user asks for 'my location'.
+
+**Components**
+- Dialog with a location icon, title 'Use your location?', plain explanation, 'Choose on map' and 'Continue'
+- Then the real Android permission sheet (precise / approximate; while using / once / don't allow)
+
+**Interactions**
+- Continue: system prompt; granted: one fix is requested and the map/pin moves there
+- Choose on map (or tapping outside): Select Location on Map (PL4), no permission asked
+- PetCare never asks at app start and never repeats the system prompt after a refusal (PL9)
+
+**States**
+- Not requested yet (this page)
+- Granted precise / granted approximate (a Snackbar says an approximate location is used)
+- Denied / permanently denied / services off: PL9
+
+**Android implementation**
+- LocationAccess (ActivityResult RequestMultiplePermissions)
+- LocationPermissionState.of(fine, coarse, askedBefore, rationale)
+- AppPreferences.locationPermissionAsked
+- ACCESS_FINE_LOCATION + ACCESS_COARSE_LOCATION only; foreground, one-shot, never background
+
+### PL9 · Permission Denied and Manual Selection
+
+If location is refused or off, nothing is lost: the user is offered the map, the app settings, or typing an address.
+
+**Components**
+- Denied dialog: 'Location is off for PetCare' with 'Choose on map' and 'Open settings'
+- Services-off dialog: 'Location services are off' with 'Choose on map' and 'Location settings'
+- Snackbars for timeout, unavailable and error; manual map picker (PL4)
+
+**Interactions**
+- Choose on map: opens PL4 (works with no permission)
+- Open settings: the app's system settings page (the only way to grant after a refusal)
+- The address search and the Address field remain available at all times
+
+**States**
+- Not requested / granted precise / granted approximate
+- Denied once, permanently denied, services disabled
+- Timeout (12 s), unavailable (no fix or no Google Play services), error
+
+**Android implementation**
+- LocationAccess dialogs and snackbars
+- LocationProvider.requestOnce(): FusedLocationProviderClient, 12 s timeout, falls back to the last known location, cancellable, nothing is stored
+
+### PL10 · Empty, Loading and Error States
+
+The non-happy states of the Places home. The same components fill the list pane and the map pane on tablets.
+
+**Components**
+- Empty: illustration tile, 'No places yet', one sentence, 'Add place' button
+- Loading: loading indicator over the map area
+- Map error: 'The map couldn't load', explanation, 'Try again'; the list keeps working
+- Empty-filtered list: 'No matching places / Try another search or category.'
+- Firestore error: Snackbar through ErrorSink (as everywhere else)
+
+**Interactions**
+- Add place: opens PL3
+- Try again: reloads the map style; places data is unaffected
+- Search/category with no hit: empty-filtered state, filters stay editable
+
+**States**
+- No places / filtered to nothing / loading / map failed / offline
+- The map never blocks the list: if tiles fail, saved places, add, edit, delete and directions still work
+- Tablet: the same cards appear in the list pane and over the map pane
+
+**Android implementation**
+- layout_empty.xml via EmptyView (list_empty, map_error)
+- LoadingIndicator (map_loading, list_loading)
+- PlaceMapController.Listener.onMapFailed shows map_error

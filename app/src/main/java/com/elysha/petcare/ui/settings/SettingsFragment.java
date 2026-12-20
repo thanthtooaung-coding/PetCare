@@ -87,6 +87,7 @@ public class SettingsFragment extends BaseFragment {
         shake.setChecked(vm.shakeEnabled());
         shake.setOnCheckedChangeListener((b, checked) -> vm.setShakeEnabled(checked));
 
+        v.findViewById(R.id.open_places).setOnClickListener(x -> startActivity(com.elysha.petcare.ui.places.PlacesActivity.intent(requireContext())));
         v.findViewById(R.id.clear_cache).setOnClickListener(x -> new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.delete_photos_title)
                 .setMessage(R.string.delete_photos_message)

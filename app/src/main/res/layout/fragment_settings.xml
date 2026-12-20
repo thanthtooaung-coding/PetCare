@@ -245,6 +245,23 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/page_padding"
+            android:text="@string/section_places" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/open_places"
+            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/page_padding"
+            android:contentDescription="@string/settings_places_sub"
+            android:text="@string/settings_places"
+            app:icon="@drawable/ic_place" />
+
+        <TextView
+            style="@style/PetCare.Section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/page_padding"
             android:text="@string/section_storage" />
 
         <com.google.android.material.button.MaterialButton

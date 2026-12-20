@@ -84,6 +84,7 @@ public class DashboardFragment extends BaseFragment {
 
         v.findViewById(R.id.action_add_pet).setOnClickListener(x -> startActivity(PetEditActivity.intent(requireContext(), null)));
         v.findViewById(R.id.action_add_task).setOnClickListener(x -> startActivity(TaskEditActivity.intent(requireContext(), null, null)));
+        v.findViewById(R.id.action_places).setOnClickListener(x -> startActivity(com.elysha.petcare.ui.places.PlacesActivity.intent(requireContext())));
         v.findViewById(R.id.action_add_routine).setOnClickListener(x -> startActivity(RoutineEditActivity.intent(requireContext(), null)));
         v.findViewById(R.id.action_share).setOnClickListener(x -> startActivity(new android.content.Intent(requireContext(), SmsDelegationActivity.class)));
 

@@ -42,4 +42,11 @@
     <color name="inverse_on_surface">#F4EFF7</color>
     <color name="inverse_primary">#C9BFFF</color>
     <color name="white">#FFFFFF</color>
+    <!-- Places: category colours. White icons sit on these in both themes, so they are not themed. -->
+    <color name="place_vet">#5E4BD8</color>
+    <color name="place_grooming">#B0307A</color>
+    <color name="place_park">#00796B</color>
+    <color name="place_shop">#9A5B00</color>
+    <color name="place_shelter">#1F6FB2</color>
+    <color name="place_other">#5F6368</color>
 </resources>

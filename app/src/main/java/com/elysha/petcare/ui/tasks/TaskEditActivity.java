@@ -49,6 +49,11 @@ public class TaskEditActivity extends BaseActivity {
     private final List<Pet> pets = new ArrayList<>();
     private String selectedPetId;
     private boolean loadedForm;
+    private com.elysha.petcare.viewmodel.PlaceViewModel placeVm;
+    private AutoCompleteTextView placeField;
+    private final List<com.elysha.petcare.data.model.Place> places = new ArrayList<>();
+    private String selectedPlaceId;
+    private static final String STATE_PLACE = "place";
 
     private TextInputLayout titleLayout;
     private TextInputLayout petLayout;
@@ -86,6 +91,9 @@ public class TaskEditActivity extends BaseActivity {
         category = findViewById(R.id.category);
         priority = findViewById(R.id.priority);
         reminder = findViewById(R.id.reminder_switch);
+        placeField = findViewById(R.id.place);
+        placeVm = viewModel(com.elysha.petcare.viewmodel.PlaceViewModel.class);
+        if (state != null) selectedPlaceId = state.getString(STATE_PLACE);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
@@ -162,6 +170,20 @@ public class TaskEditActivity extends BaseActivity {
             petField.setOnItemClickListener((parent, view, pos, id) -> selectedPetId = pets.get(pos).getId());
             if (pets.isEmpty()) petLayout.setHelperText(getString(R.string.add_pet_first));
         });
+        placeVm.getAllPlaces().observe(this, r -> {
+            if (r == null || !r.isSuccess()) return;
+            places.clear();
+            places.addAll(r.data);
+            String none = getString(R.string.task_place_none);
+            String[] names = new String[places.size() + 1];
+            names[0] = none;
+            for (int i = 0; i < places.size(); i++) names[i + 1] = places.get(i).getName();
+            UiUtils.setupDropdown(placeField, names);
+            int idx = com.elysha.petcare.places.PlaceLinks.indexOf(places, selectedPlaceId);
+            // A place that was deleted leaves a dangling id: show "No location" and drop it on the next save.
+            UiUtils.select(placeField, idx < 0 ? none : places.get(idx).getName());
+            placeField.setOnItemClickListener((parent, view, pos, id) -> selectedPlaceId = pos == 0 ? null : places.get(pos - 1).getId());
+        });
         if (taskId != null) {
             vm.getTasks().observe(this, r -> {
                 if (editing != null || r == null || !r.isSuccess()) return;
@@ -184,6 +206,9 @@ public class TaskEditActivity extends BaseActivity {
         title.setText(t.getTitle());
         notes.setText(t.getDescription());
         selectedPetId = t.getPetId();
+        selectedPlaceId = t.getPlaceId();
+        int placeIdx = com.elysha.petcare.places.PlaceLinks.indexOf(places, selectedPlaceId);
+        UiUtils.select(placeField, placeIdx < 0 ? getString(R.string.task_place_none) : places.get(placeIdx).getName());
         UiUtils.select(petField, t.getPetName() == null ? "" : t.getPetName());
         int ci = Choices.indexOf(Choices.CATEGORIES, t.getCategory());
         UiUtils.select(category, categoryLabels[ci < 0 ? Choices.CATEGORIES.length - 1 : ci]);
@@ -234,6 +259,7 @@ public class TaskEditActivity extends BaseActivity {
         task.setDescription(text(notes));
         task.setPetId(pet.getId());
         task.setPetName(pet.getName());
+        task.setPlaceId(selectedPlaceId);
         int ci = UiUtils.selectedIndex(category, categoryLabels);
         task.setCategory(Choices.CATEGORIES[ci < 0 ? Choices.CATEGORIES.length - 1 : ci]);
         int pi = UiUtils.selectedIndex(priority, priorityLabels);
@@ -247,6 +273,7 @@ public class TaskEditActivity extends BaseActivity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        if (selectedPlaceId != null) out.putString(STATE_PLACE, selectedPlaceId);
         if (date != null) out.putString(STATE_DATE, date.toString());
         if (hour != null) out.putInt(STATE_HOUR, hour);
         if (minute != null) out.putInt(STATE_MIN, minute);

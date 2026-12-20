@@ -8,6 +8,9 @@ import androidx.lifecycle.MutableLiveData;
 import com.elysha.petcare.data.cloud.CloudinaryClient;
 import com.elysha.petcare.data.repository.AuthRepository;
 import com.elysha.petcare.data.repository.PetRepository;
+import com.elysha.petcare.data.repository.PlaceRepository;
+import com.elysha.petcare.geo.GeocodingService;
+import com.elysha.petcare.geo.NominatimGeocoder;
 import com.elysha.petcare.data.repository.ReminderRepository;
 import com.elysha.petcare.data.repository.RoutineRepository;
 import com.elysha.petcare.data.repository.TaskRepository;
@@ -36,6 +39,9 @@ public class AppContainer {
     public final UserRepository userRepository;
     public final ReminderRepository reminderRepository;
     public final PetRepository petRepository;
+    public final PlaceRepository placeRepository;
+    /** Address search / reverse geocoding. Swap the implementation here to change provider. */
+    public final GeocodingService geocoder;
     public final TaskRepository taskRepository;
     public final RoutineRepository routineRepository;
     public final ReminderScheduler reminderScheduler;
@@ -55,6 +61,8 @@ public class AppContainer {
         userRepository = new UserRepository(firestore, authRepository);
         reminderRepository = new ReminderRepository(firestore, authRepository, prefs);
         petRepository = new PetRepository(firestore, authRepository, this::onDataError);
+        placeRepository = new PlaceRepository(firestore, authRepository, this::onDataError);
+        geocoder = new NominatimGeocoder(com.elysha.petcare.BuildConfig.GEOCODER_URL, com.elysha.petcare.BuildConfig.GEOCODER_CONTACT);
         taskRepository = new TaskRepository(firestore, authRepository, reminderRepository, this::onDataError);
         routineRepository = new RoutineRepository(firestore, authRepository, reminderRepository, this::onDataError);
         reminderScheduler = new ReminderScheduler(app, prefs);
@@ -66,6 +74,11 @@ public class AppContainer {
     public LiveData<Event<Integer>> errors() { return errors; }
 
     /** Central handler for background failures. */
+    /** A fresh one-shot location helper per screen (it holds that screen's pending callback). */
+    public com.elysha.petcare.geo.LocationProvider newLocationProvider() {
+        return new com.elysha.petcare.geo.LocationProvider(appContext);
+    }
+
     public void reportError(Exception e) {
         android.util.Log.w("PetCare", "Background operation failed", e);
         if (ErrorMapper.isSessionExpired(e)) {
@@ -87,6 +100,7 @@ public class AppContainer {
 
     public void clearSession() {
         petRepository.resetSession();
+        placeRepository.resetSession();
         taskRepository.resetSession();
         routineRepository.resetSession();
         reminderRepository.resetSession();

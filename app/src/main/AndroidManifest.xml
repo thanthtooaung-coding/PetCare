@@ -6,12 +6,28 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Foreground location only, requested when the user taps "Use my location". No background location. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- No SEND_SMS: the SMS app opens pre-filled and the user presses send. -->
 
     <uses-feature android:name="android.hardware.sensor.accelerometer" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.SENDTO" />
             <data android:scheme="smsto" />
@@ -55,6 +71,10 @@
         <activity android:name=".ui.tasks.SmsDelegationActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.routines.RoutineEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.routines.RoutineHistoryActivity" android:exported="false" />
+        <activity android:name=".ui.places.PlacesActivity" android:exported="false" android:windowSoftInputMode="adjustPan" />
+        <activity android:name=".ui.places.PlaceDetailActivity" android:exported="false" />
+        <activity android:name=".ui.places.PlaceEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.places.PlacePickerActivity" android:exported="false" />
         <activity android:name=".ui.settings.ProfileActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
 
         <receiver android:name=".notifications.ReminderReceiver" android:exported="false" />

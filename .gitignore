@@ -24,3 +24,4 @@ keystore.properties
 
 # Cloudinary credentials: never commit
 cloudinary.properties
+maps.properties

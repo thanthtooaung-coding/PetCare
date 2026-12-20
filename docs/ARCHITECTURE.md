@@ -9,6 +9,9 @@ data/model/       POJOs mapped by Firestore
 data/repository/  Auth/Pet/Task/Routine/Reminder repositories (business rules + Firestore access)
 data/firebase/    FirestoreRefs, QueryLiveData / DocumentLiveData (snapshot listeners), ChunkedBatch
 data/cloud/       CloudinaryClient (signed upload, Admin API delete), PhotoCodec (scale + JPEG), photoUrl only in Firestore
+map/             MapLibre setup, MapStyleProvider (tile source from maps.properties), PlaceMapController, MapAttribution
+geo/             GeocodingService + NominatimGeocoder (rate limited), LocationProvider (one-shot fused fix), LocationPermissionState
+places/          Pure-Java place logic: PlaceValidator, PlaceFilter, PlaceFormState, PlaceLinks, DirectionsLauncher
 notifications/    ReminderScheduler, ReminderReceiver, BootReceiver
 sensors/          ShakeDetector (accelerometer)
 utils/            DateUtils, Validators, Recurrence, ReminderCalculator, TaskLogic, UiUtils, ErrorSink
@@ -26,6 +29,7 @@ Key decisions
 - **SMS delegation** opens the user's SMS app via an `ACTION_SENDTO smsto:` intent. The app does **not** hold `SEND_SMS`.
 - **Reminders** use `AlarmManager.setAndAllowWhileIdle` (inexact, so no exact-alarm permission) and are rebuilt after boot / app update.
 - **Look and feel (dev)**: Material 3 Expressive via `Theme.Material3Expressive.DayNight.NoActionBar` (Material Components 1.14.0, Views only), tokens in `values/{colors,type,shapes,themes}.xml` + `values-night/colors.xml`, `SplashActivity` is the launcher: first launch of a signed-out install goes to `ui/onboarding/OnboardingActivity` (3 pages, flag `onboarding_done` in `AppPreferences`), otherwise it hands over to `MainActivity`. Theme choice (System / Light / Dark, Settings > Appearance) is a device preference in `AppPreferences` (`theme_mode`), applied by `PetCareApp.onCreate` and on change through `AppCompatDelegate.setDefaultNightMode`; it is not stored in Firestore. See `PetCare-Design/Redesign/`.
+- **Places (geotagging)**: saved places live in `users/{uid}/places`; the map is MapLibre Native with OpenStreetMap raster tiles (no Google Maps SDK, no API key), geocoding is Nominatim behind the `GeocodingService` interface, current location is a foreground one-shot fused fix requested only after a user tap and an explanation. Appointments link to a place through the optional `CareTask.placeId`; directions are an `ACTION_VIEW geo:` intent. Tile/geocoder endpoints come from the optional git-ignored `maps.properties` (BuildConfig). `MapSetup.init(context)` must run before a MapView is inflated. Details: `PetCare-Design/Redesign/Geotagging/`.
 - **Layouts**: bottom navigation on phones, `NavigationRailView` from `sw600dp`; dimens scale at `sw600dp` and `sw840dp`.
 
-Permissions: INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED.
+Permissions: INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION (foreground only, requested on a user tap; `uses-feature gps` is not required).
