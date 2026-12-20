@@ -41,10 +41,10 @@ cd rules-test && npm test                           # 11 Firestore rules tests (
 
 ## Testing gotchas
 - `PetCareTestRunner` points Auth/Firestore at the emulator (`emulatorHost` instrumentation arg), so Espresso tests never touch real data. Test accounts are throwaway `ui<timestamp>@example.com` users.
-- `firebase.json` sets `singleProjectMode:false`; otherwise the emulator silently drops writes for project `petcare-409aa`.
+- `firebase.json` sets `singleProjectMode:false`; otherwise the emulator silently drops writes for the project id from `google-services.json`.
 - On BlueStacks, Espresso's failure screenshot crashes the process ("UiAutomation not connected") and hides the real assertion error. Reproduce the failing step with logging. `ScreenshotTourTest` draws the window itself for that reason.
 - Real accelerometer shakes can't be produced from Espresso; `ShakeResetTest` calls `MainActivity.simulateShake()`.
-- Never create accounts or type passwords on the real Firebase project (`petcare-409aa`); the user logs in themselves. Test data created there must be deleted afterwards. The Firestore rules in the console may differ from `firestore.rules`, which is deployed by the user (`firebase deploy --only firestore:rules`), not by the build.
+- Never create accounts or type passwords on the real Firebase project (`may-thu-zin-amd`); the user logs in themselves. Test data created there must be deleted afterwards. The Firestore rules in the console may differ from `firestore.rules`, which is deployed by the user (`firebase deploy --only firestore:rules`), not by the build.
 
 ## Docs
 `docs/` holds ARCHITECTURE, FIREBASE (schema + console steps), BUILD_AND_BLUESTACKS, TESTING, TEST_EXECUTION_REPORT (only tests that really ran; never claim an unexecuted test passed) and KNOWN_ISSUES_AND_TROUBLESHOOTING. On branch `dev` the design standard is **Material 3 Expressive** (Material Components 1.14.0, `Theme.Material3Expressive`, "Plum & Marigold" palette; docs in `PetCare-Design/Redesign/`). `main` still has the older Material 3 teal/cream/orange look.

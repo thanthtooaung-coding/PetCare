@@ -25,7 +25,7 @@ Key decisions
 - **Gestures**: swipe right completes, swipe left asks for confirmation and deletes (`TaskSwipeCallback`, `ItemTouchHelper`); shake asks for confirmation and resets today's checklist (`ShakeDetector`).
 - **SMS delegation** opens the user's SMS app via an `ACTION_SENDTO smsto:` intent. The app does **not** hold `SEND_SMS`.
 - **Reminders** use `AlarmManager.setAndAllowWhileIdle` (inexact, so no exact-alarm permission) and are rebuilt after boot / app update.
-- **Look and feel (dev)**: Material 3 Expressive via `Theme.Material3Expressive.DayNight.NoActionBar` (Material Components 1.14.0, Views only), tokens in `values/{colors,type,shapes,themes}.xml` + `values-night/colors.xml`, `SplashActivity` is the launcher and hands over to `MainActivity`. See `PetCare-Design/Redesign/`.
+- **Look and feel (dev)**: Material 3 Expressive via `Theme.Material3Expressive.DayNight.NoActionBar` (Material Components 1.14.0, Views only), tokens in `values/{colors,type,shapes,themes}.xml` + `values-night/colors.xml`, `SplashActivity` is the launcher and hands over to `MainActivity`. Theme choice (System / Light / Dark, Settings > Appearance) is a device preference in `AppPreferences` (`theme_mode`), applied by `PetCareApp.onCreate` and on change through `AppCompatDelegate.setDefaultNightMode`; it is not stored in Firestore. See `PetCare-Design/Redesign/`.
 - **Layouts**: bottom navigation on phones, `NavigationRailView` from `sw600dp`; dimens scale at `sw600dp` and `sw840dp`.
 
 Permissions: INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED.

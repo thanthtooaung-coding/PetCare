@@ -1,3 +1,20 @@
+# Theme switch round (2026-12-20)
+
+Settings > Appearance (System / Light / Dark) was added. Results from this round only:
+
+| Suite | Result |
+|---|---|
+| Unit tests | 68 run, 0 failed |
+| Espresso, BlueStacks tablet layout, full suite incl. new `ThemeSwitchTest` | **`OK (45 tests)`** |
+| `ThemeSwitchTest` | System is the default selection; choosing Dark then Light switches the resumed activity's night flag and saves the choice; the recreated Settings screen still shows the choice; System saves. |
+| Screenshots (tablet) | Settings in light and in dark show the Appearance section (top of it only; the toggle row itself is below the fold in both captures). |
+| Not done | Full phone-layout re-run after this change; visual check of the theme switch on phone; survival across a real process kill is implied by SharedPreferences + `PetCareApp.onCreate` but was not tested. |
+| Release APK | Rebuilt, still verifies with the same certificate (SHA-256 `553184b1...a221`). |
+
+Environment note: BlueStacks had stopped; it was restarted and is reachable as `127.0.0.1:5555` (not `emulator-5554`) in this round.
+
+---
+
 # Final acceptance round (2026-12-20, later)
 
 | Suite | Result |

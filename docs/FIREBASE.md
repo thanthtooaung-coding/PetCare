@@ -1,6 +1,6 @@
 # Firebase configuration
 
-Project id: `petcare-409aa` (`app/google-services.json`, an Android client config that is safe to ship; it holds no service-account secret).
+Project id: `may-thu-zin-amd` (Firebase console name "May Thu Zin AMD"; the app switched to it from the earlier project `petcare-409aa` on 2026-12-20). `app/google-services.json` is git-ignored: download it from the console (Project settings -> Your apps -> `com.elysha.petcare`) and place it in `app/`.
 
 ## One-time console steps (must be done by the project owner)
 1. Authentication -> Sign-in method -> enable **Email/Password**.
@@ -9,9 +9,9 @@ Project id: `petcare-409aa` (`app/google-services.json`, an Android client confi
    ```powershell
    npm install -g firebase-tools
    firebase login
-   firebase deploy --only firestore:rules,firestore:indexes --project petcare-409aa
+   firebase deploy --only firestore:rules,firestore:indexes --project may-thu-zin-amd
    ```
-Status when this was written: these three steps were **not verified or performed** by the developer tooling.
+Status (2026-12-20): Email/Password sign-in and the Firestore database were enabled by the project owner; `firestore.rules` was deployed to `may-thu-zin-amd` with the Firebase CLI and released without errors. No indexes are deployed because the app uses none. No account was created or logged in on this project by the developer tooling.
 
 ## Firestore structure
 ```
