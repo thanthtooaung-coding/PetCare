@@ -1,3 +1,28 @@
+# Final acceptance round (2026-12-20, later)
+
+| Suite | Result |
+|---|---|
+| Espresso on BlueStacks, **phone layout** (`wm size 720x1440`), animations off, vs Firebase emulators | Full suite: first pass 43 run, **1 failed** (`wrongCredentialsShowFriendlyError`: first touch after an activity switch rejected, "Error performing 'click (after 3 attempts)'"). Fixed with `TestSupport.clickWithRetry`; the two affected classes passed twice (10/10 each time), then the **complete suite passed: `OK (43 tests)`**. |
+| Espresso, **tablet layout**, final build | Passed in the previous round (42 tests, 10 classes). `AuthFlowTest` was run once more on the tablet after the test helper change and showed the same first-touch flake once (`wrongCredentialsShowFriendlyError`); that single run was not repeated afterwards, so the tablet suite was **not fully re-run after the helper change**. |
+| Firestore rules | 21/21 (unchanged from the previous round) |
+| Wireframes | All 30 pages exported with Draw.io Desktop's CLI renderer; pages P02, P03, TB1 inspected by eye. |
+
+Visual review (screenshots from `ScreenshotTourTest`, which draws the window itself because BlueStacks screencap shows the launcher):
+
+| Item | Status |
+|---|---|
+| Phone layout, light (login, register, pets, pet edit/detail, routines, tasks, SMS, dashboard, settings) | **Verified** by screenshots |
+| Tablet layout, light (rail, pets list-detail, dashboard two columns, settings) | **Verified** by screenshots |
+| Dark theme, tablet (login, pets list-detail, pet detail, dashboard) | **Verified** by screenshots (`-e night true` forces `MODE_NIGHT_YES`) |
+| Dark theme, phone | **Not verified visually**: three tour attempts failed to complete because the emulator stopped giving the app input focus after display-size changes. Covered only by `DarkThemeTest` (colour assertion). The system night setting does not reach the app on API 28, so it was not used. |
+| Settings collapsing bar | Expanded state verified (the grey band bug was found and fixed). The **collapse on scroll was not exercised or screenshotted**. |
+| Animations (stagger, tab fade-through, field shake, sheet) | **Not verified visually.** Only the on/off logic is tested (`MotionAndFormTest`: animation scale 0 vs 1). Nobody watched them play. |
+| Photo bottom sheet | Opens and shows all three actions (test `PetAndTaskEditTest`); no screenshot of the open sheet. |
+
+Release build: `assembleRelease` works. **Signing is configured but no release keystore exists**, so the APK is unsigned (see below). The signing check: `apksigner verify` reports "DOES NOT VERIFY / Missing META-INF/MANIFEST.MF" for `app-release-unsigned.apk` (11,154,492 bytes, `com.elysha.petcare`, versionCode 1, versionName 1.0.0, targetSdk 36, permissions INTERNET, ACCESS_NETWORK_STATE, POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED; no SEND_SMS).
+
+---
+
 # Redesign completion round (2026-12-20)
 
 | Suite | Result |

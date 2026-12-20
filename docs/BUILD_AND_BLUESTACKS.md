@@ -9,7 +9,9 @@
 ```powershell
 .\gradlew.bat assembleDebug
 ```
-APK: `app\build\outputs\apk\debug\app-debug.apk` (debug-signed; no release build was made).
+APK: `app\build\outputs\apk\debug\app-debug.apk` (debug-signed).
+
+**Release:** `.\gradlew.bat assembleRelease` writes `app\build\outputs\apk\release\app-release-unsigned.apk` until a release keystore is configured. Copy `keystore.properties.example` to `keystore.properties` (git-ignored; also `*.jks`/`*.keystore` are ignored) and point it at a keystore stored outside the repo; the build then signs the release APK automatically. Back the keystore up: losing it means installed copies can no longer be updated.
 
 ## BlueStacks
 1. Settings -> Advanced -> enable **Android Debug Bridge (ADB)**. (This was done by setting `bst.enable_adb_access="1"` in `C:\ProgramData\BlueStacks_nxt\bluestacks.conf`.)
