@@ -3,6 +3,7 @@ package com.elysha.petcare.data.repository;
 import com.elysha.petcare.data.model.CareRoutine;
 import com.elysha.petcare.data.model.CareTask;
 import com.elysha.petcare.utils.RecurrenceCalculator;
+import com.elysha.petcare.utils.Validators;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -15,6 +16,13 @@ public final class RoutineGenerator {
     public static final int HORIZON_DAYS = 7;
 
     private RoutineGenerator() {
+    }
+
+    /** The notes of a generated task: the routine's supplies on the first line, then its notes. */
+    static String taskNotes(CareRoutine r) {
+        String supplies = Validators.isBlank(r.getSupplies()) ? "" : "Supplies: " + r.getSupplies().trim();
+        String notes = Validators.isBlank(r.getDescription()) ? "" : r.getDescription().trim();
+        return supplies + (supplies.isEmpty() || notes.isEmpty() ? "" : "\n") + notes;
     }
 
     /** Returns only the tasks whose deterministic id is not in {@code existingIds}. */
@@ -32,7 +40,7 @@ public final class RoutineGenerator {
                 t.setPetId(r.getPetId());
                 t.setPetName(r.getPetName());
                 t.setTitle(r.getTitle());
-                t.setDescription(r.getDescription());
+                t.setDescription(taskNotes(r));
                 t.setCategory(r.getCategory());
                 t.setPriority(r.getPriority());
                 t.setDueAt(RecurrenceCalculator.dueAt(r, day, zone));

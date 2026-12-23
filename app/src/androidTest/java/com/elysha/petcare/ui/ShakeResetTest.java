@@ -35,7 +35,7 @@ public class ShakeResetTest {
         signOut();
         ActivityScenario.launch(LoginActivity.class);
         registerThroughUi("Elysha Test", uniqueEmail(), "Password123");
-        onView(withId(R.id.nav_pets)).perform(click());
+        openTab(R.id.nav_pets);
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         typeInto(R.id.name, "Milo");
@@ -43,7 +43,7 @@ public class ShakeResetTest {
         closeSoftKeyboard();
         onView(withId(R.id.save)).perform(scrollTo(), click());
         waitFor(allOf(withId(R.id.pet_name), withText("Milo")), 15000);
-        onView(withId(R.id.nav_tasks)).perform(click());
+        openTab(R.id.nav_tasks);
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         typeInto(R.id.title, "Evening feed");
@@ -66,7 +66,7 @@ public class ShakeResetTest {
         onView(withText(R.string.reset)).inRoot(isDialog()).perform(click());
         // Back to open: the task was due at 09:00 today, so it is Overdue after 09:00 and Pending before it.
         // Either way it must no longer be Completed (the test must not depend on the time of day).
-        onView(withId(R.id.nav_tasks)).perform(click());
+        openTab(R.id.nav_tasks);
         waitFor(allOf(withId(R.id.task_status), org.hamcrest.Matchers.anyOf(
                 withText(R.string.status_overdue), withText(R.string.status_pending))), 15000);
     }
@@ -77,7 +77,7 @@ public class ShakeResetTest {
         main.onActivity(MainActivity::simulateShake);
         waitFor(withText(R.string.reset_title), 5000);
         onView(withText(R.string.cancel)).inRoot(isDialog()).perform(click());
-        onView(withId(R.id.nav_tasks)).perform(click());
+        openTab(R.id.nav_tasks);
         waitFor(allOf(withId(R.id.task_status), withText(R.string.status_completed)), 5000);
     }
 }

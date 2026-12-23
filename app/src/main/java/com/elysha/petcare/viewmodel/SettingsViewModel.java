@@ -104,8 +104,8 @@ public class SettingsViewModel extends ViewModel {
     }
 
     /**
-     * Deletes every photo this user uploaded from Cloudinary, then clears the photo link on their pets.
-     * The pets themselves are kept. {@code done} gets null on success or the failure.
+     * Deletes every photo this user uploaded from Cloudinary, then clears the photo link on their pets
+     * and routines. The pets and routines themselves are kept. {@code done} gets null on success or the failure.
      */
     public void deleteAllPhotos(java.util.function.Consumer<Throwable> done) {
         final String uid = c.authRepository.uid();
@@ -114,6 +114,7 @@ public class SettingsViewModel extends ViewModel {
                 if (uid == null) throw new IllegalStateException("Not signed in");
                 c.cloudinary.deleteByPrefix(CloudinaryClient.userPrefix(uid));
                 Tasks.await(c.petRepository.clearAllPhotoUrls());
+                Tasks.await(c.routineRepository.clearAllImageUrls());
                 c.imageLoader.clearMemory();
                 done.accept(null);
             } catch (Exception e) {

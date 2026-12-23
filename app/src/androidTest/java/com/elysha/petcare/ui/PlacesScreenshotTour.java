@@ -74,7 +74,7 @@ public class PlacesScreenshotTour {
         registerThroughUi("Elysha Tour", uniqueEmail(), "Password123");
         waitFor(withId(R.id.nav_bar), 15000);
         addPet("Milo", "Cat");
-        onView(withId(R.id.nav_dashboard)).perform(click());
+        openTab(R.id.nav_dashboard);
         ActivityScenario<PlacesActivity> places = ActivityScenario.launch(PlacesActivity.class);
         waitFor(withId(R.id.search), 10000);
         shot("01-places-empty");

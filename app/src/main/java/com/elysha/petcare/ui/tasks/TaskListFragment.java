@@ -11,7 +11,6 @@ import android.widget.AutoCompleteTextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -66,7 +65,7 @@ public class TaskListFragment extends BaseFragment {
         });
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
-        new ItemTouchHelper(new TaskSwipeCallback(requireContext(), new TaskSwipeCallback.Actions() {
+        TaskSwipeCallback.attach(list, new TaskSwipeCallback.Actions() {
             @Override
             public CareTask taskAt(int position) {
                 return position >= 0 && position < adapter.getItemCount() ? adapter.taskAt(position) : null;
@@ -86,7 +85,7 @@ public class TaskListFragment extends BaseFragment {
                         .setNegativeButton(R.string.cancel, null)
                         .show();
             }
-        })).attachToRecyclerView(list);
+        });
 
         MaterialToolbar toolbar = v.findViewById(R.id.toolbar);
         toolbar.setOnMenuItemClickListener(item -> {

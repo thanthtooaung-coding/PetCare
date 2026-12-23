@@ -1,13 +1,19 @@
 package com.elysha.petcare.viewmodel;
 
+import android.net.Uri;
+
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.elysha.petcare.data.cloud.CloudinaryClient;
+import com.elysha.petcare.data.cloud.PhotoCodec;
 import com.elysha.petcare.data.model.CareRoutine;
 import com.elysha.petcare.data.model.CareTask;
 import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.data.model.TaskCompletion;
+import com.elysha.petcare.data.repository.AuthRepository;
 import com.elysha.petcare.data.repository.PetRepository;
 import com.elysha.petcare.data.repository.RoutineGenerator;
 import com.elysha.petcare.data.repository.RoutineRepository;
@@ -22,6 +28,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
 
 public class RoutineViewModel extends ViewModel {
     private final RoutineRepository repo;
@@ -31,8 +38,18 @@ public class RoutineViewModel extends ViewModel {
     private final LiveData<Resource<List<Pet>>> pets;
     private final MediatorLiveData<Boolean> generation = new MediatorLiveData<>();
     private final ErrorSink errors;
+    private final AuthRepository auth;
+    private final CloudinaryClient cloud;
+    private final android.content.Context context;
+    private final ExecutorService io;
+    private final MutableLiveData<Resource<Boolean>> saveState = new MutableLiveData<>();
 
-    public RoutineViewModel(RoutineRepository repo, TaskRepository taskRepo, PetRepository petRepo, ErrorSink errors) {
+    public RoutineViewModel(RoutineRepository repo, TaskRepository taskRepo, PetRepository petRepo, AuthRepository auth,
+                            CloudinaryClient cloud, android.content.Context context, ExecutorService io, ErrorSink errors) {
+        this.auth = auth;
+        this.cloud = cloud;
+        this.context = context;
+        this.io = io;
         this.repo = repo;
         this.taskRepo = taskRepo;
         this.errors = errors;
@@ -57,10 +74,15 @@ public class RoutineViewModel extends ViewModel {
         Set<String> ids = new HashSet<>();
         for (CareTask task : t.data) ids.add(task.getId());
         ZoneId zone = ZoneId.systemDefault();
-        List<CareTask> missing = RoutineGenerator.missingTasks(r.data, ids, LocalDate.now(zone), RoutineGenerator.HORIZON_DAYS, zone);
-        if (missing.isEmpty()) return;
-        taskRepo.saveGenerated(missing).addOnFailureListener(Runnable::run, errors::report);
-        generation.setValue(true);
+        if (RoutineGenerator.missingTasks(r.data, ids, LocalDate.now(zone), RoutineGenerator.HORIZON_DAYS, zone).isEmpty()) return;
+        // The two lists arrive separately. After a delete the routine list can still be the old one, and its tasks
+        // would be written again, so the routines are read once more before anything is saved.
+        repo.currentRoutines().addOnFailureListener(errors::report).addOnSuccessListener(now -> {
+            List<CareTask> missing = RoutineGenerator.missingTasks(now, ids, LocalDate.now(zone), RoutineGenerator.HORIZON_DAYS, zone);
+            if (missing.isEmpty()) return;
+            taskRepo.saveGenerated(missing).addOnFailureListener(Runnable::run, errors::report);
+            generation.setValue(true);
+        });
     }
 
     public LiveData<Resource<List<CareRoutine>>> getRoutines() { return routines; }
@@ -87,8 +109,43 @@ public class RoutineViewModel extends ViewModel {
         return e;
     }
 
-    public void save(CareRoutine routine) {
-        repo.saveRoutine(routine).addOnFailureListener(Runnable::run, errors::report);
+    public LiveData<Resource<Boolean>> getSaveState() { return saveState; }
+
+    /**
+     * Saves the routine. A new image is uploaded first, as for pet photos, so a routine never points at an image
+     * that does not exist. Only an image change needs a connection; anything else is saved at once.
+     */
+    public void save(CareRoutine routine, Uri newImage, boolean removeImage) {
+        boolean isNew = routine.getId() == null;
+        if (newImage == null && !(removeImage && routine.getImageUrl() != null)) {
+            write(routine, isNew);
+            saveState.setValue(Resource.success(true));
+            return;
+        }
+        saveState.setValue(Resource.loading());
+        io.execute(() -> {
+            try {
+                String uid = auth.uid();
+                if (uid == null) throw new IllegalStateException("Not signed in");
+                String id = isNew ? repo.newId() : routine.getId();
+                if (newImage != null) {
+                    byte[] jpeg = PhotoCodec.toUploadJpeg(context, newImage);
+                    routine.setImageUrl(cloud.upload(jpeg, CloudinaryClient.routinePublicId(uid, id)));
+                } else {
+                    cloud.deleteImage(CloudinaryClient.routinePublicId(uid, id));
+                    routine.setImageUrl(null);
+                }
+                routine.setId(id);
+                write(routine, isNew);
+                saveState.postValue(Resource.success(true));
+            } catch (Exception e) {
+                saveState.postValue(Resource.error(e));
+            }
+        });
+    }
+
+    private void write(CareRoutine routine, boolean isNew) {
+        repo.saveRoutine(routine, isNew).addOnFailureListener(Runnable::run, errors::report);
     }
 
     public void setActive(CareRoutine routine, boolean active) {
@@ -96,6 +153,16 @@ public class RoutineViewModel extends ViewModel {
     }
 
     public void delete(CareRoutine routine) {
-        repo.deleteRoutine(routine).addOnFailureListener(Runnable::run, errors::report);
+        String uid = auth.uid();
+        repo.deleteRoutine(routine).addOnFailureListener(Runnable::run, errors::report).addOnSuccessListener(Runnable::run, v -> {
+            if (routine.getImageUrl() == null || uid == null || !cloud.isConfigured()) return;
+            io.execute(() -> {
+                try {
+                    cloud.deleteImage(CloudinaryClient.routinePublicId(uid, routine.getId()));
+                } catch (java.io.IOException e) {
+                    errors.report(e);
+                }
+            });
+        });
     }
 }

@@ -189,7 +189,7 @@ public class OnboardingTest {
         waitFor(withId(R.id.login_button), 8000);
         registerThroughUi("Elysha Test", uniqueEmail(), "Password123");
         waitFor(withText("Hello, Elysha"), 10000);
-        onView(withId(R.id.nav_settings)).perform(click());
+        openTab(R.id.nav_settings);
         onView(withId(R.id.logout)).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
         onView(withText(R.string.logout)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
         waitFor(withId(R.id.login_button), 10000); // login, not onboarding

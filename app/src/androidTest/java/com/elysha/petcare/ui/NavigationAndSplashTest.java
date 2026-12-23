@@ -57,15 +57,15 @@ public class NavigationAndSplashTest {
         ActivityScenario.launch(LoginActivity.class);
         registerThroughUi("Elysha Test", uniqueEmail(), "Password123");
         waitFor(withId(R.id.progress_label), 10000);          // Dashboard
-        onView(withId(R.id.nav_pets)).perform(click());
+        openTab(R.id.nav_pets);
         waitFor(withId(R.id.search), 5000);                    // Pets has the search field
-        onView(withId(R.id.nav_tasks)).perform(click());
+        openTab(R.id.nav_tasks);
         waitFor(withText(R.string.tasks_title), 5000);
-        onView(withId(R.id.nav_routines)).perform(click());
+        openTab(R.id.nav_routines);
         waitFor(withText(R.string.routines_title), 5000);
-        onView(withId(R.id.nav_settings)).perform(click());
+        openTab(R.id.nav_settings);
         waitFor(withId(R.id.switch_reminders), 5000);
-        onView(withId(R.id.nav_dashboard)).perform(click());
+        openTab(R.id.nav_dashboard);
         waitFor(withId(R.id.progress_label), 5000);
     }
 

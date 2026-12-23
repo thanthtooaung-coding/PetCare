@@ -140,8 +140,35 @@ final class TestSupport {
         }
     }
 
+    /**
+     * Opens a tab of the main screen. A tap sent while the screen is still opening is lost, so the tab bar is
+     * checked and the tap repeated.
+     */
+    static void openTab(int itemId) {
+        for (int i = 0; i < 5; i++) {
+            onView(withId(itemId)).perform(click());
+            for (int k = 0; k < 5; k++) {
+                if (selectedTab() == itemId) return;
+                android.os.SystemClock.sleep(200);
+            }
+        }
+        throw new AssertionError("the tab did not open");
+    }
+
+    private static int selectedTab() {
+        int[] id = {0};
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            for (android.app.Activity a : androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)) {
+                com.google.android.material.navigation.NavigationBarView bar = a.findViewById(R.id.nav_bar);
+                if (bar != null) id[0] = bar.getSelectedItemId();
+            }
+        });
+        return id[0];
+    }
+
     static void addPet(String name, String species) {
-        onView(withId(R.id.nav_pets)).perform(click());
+        openTab(R.id.nav_pets);
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         typeInto(R.id.name, name);
@@ -152,7 +179,7 @@ final class TestSupport {
     }
 
     static void addTask(String title, String petName) {
-        onView(withId(R.id.nav_tasks)).perform(click());
+        openTab(R.id.nav_tasks);
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         typeInto(R.id.title, title);

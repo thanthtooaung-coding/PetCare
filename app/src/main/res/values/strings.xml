@@ -109,7 +109,7 @@
     <string name="photo_options">Photo options</string>
     <string name="photo_local_note">Photos are uploaded to Cloudinary and linked to your account.</string>
     <string name="photo_error">Couldn\'t use that photo. Try another one.</string>
-    <string name="error_pet_name_required">Enter a name</string>
+    <string name="error_pet_name_required">Enter your pet\'s name</string>
     <string name="error_pet_species_required">Choose a species</string>
     <string name="error_weight_invalid">Enter a weight between 0 and 500</string>
     <string name="error_birthday_future">Birthday can\'t be in the future</string>
@@ -193,6 +193,9 @@
     <string name="routine_weekly_summary">Weekly · %1$s</string>
     <string name="routine_daily_summary">Daily</string>
     <string name="routine_at">%1$s · at %2$s</string>
+    <string name="supplies">Supplies (optional)</string>
+    <string name="routine_image">Routine image</string>
+    <string name="routine_image_optional">Image (optional)</string>
     <string name="error_routine_title_required">Enter a routine name</string>
     <string name="error_routine_days_required">Choose at least one day</string>
     <string name="delete_routine_title">Delete routine?</string>
@@ -352,7 +355,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="delete_photos_title">Delete all photos?</string>
-    <string name="delete_photos_message">This permanently deletes every pet photo you uploaded from Cloudinary. Your pets and tasks stay, but without photos. This can\'t be undone.</string>
+    <string name="delete_photos_message">This permanently deletes every pet and routine photo you uploaded from Cloudinary. Your pets, routines and tasks stay, but without photos. This can\'t be undone.</string>
     <string name="delete_photos_confirm">Delete photos</string>
     <string name="photos_deleted">All your photos were deleted</string>
     <string name="error_photo_service">Could not reach the photo service. Check your connection and try again.</string>

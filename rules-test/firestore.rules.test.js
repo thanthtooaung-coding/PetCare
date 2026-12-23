@@ -84,6 +84,17 @@ test('routine frequency must be DAILY or WEEKLY', async () => {
   await assertFails(setDoc(doc(alice(), 'users/alice/careRoutines/r3'), { ...routine, frequency: 'HOURLY' }));
 });
 
+test('routine supplies, notes and image are optional and checked', async () => {
+  const ref = doc(alice(), 'users/alice/careRoutines/r4');
+  await assertSucceeds(setDoc(ref, { ...routine, supplies: null, description: null, imageUrl: null }));
+  await assertSucceeds(setDoc(ref, { ...routine, supplies: 'Lead, bags', description: 'Use the park gate',
+    imageUrl: 'https://res.cloudinary.com/demo/image/upload/v1/petcare/alice/routine_r4.jpg' }));
+  await assertFails(setDoc(ref, { ...routine, supplies: 'x'.repeat(301) }));
+  await assertFails(setDoc(ref, { ...routine, description: 'x'.repeat(1001) }));
+  await assertFails(setDoc(ref, { ...routine, imageUrl: 'http://evil.example/x.jpg' }));
+  await assertFails(setDoc(ref, { ...routine, imageUrl: 42 }));
+});
+
 test('completions and reminders are owner-only', async () => {
   await assertSucceeds(setDoc(doc(alice(), 'users/alice/taskCompletions/t1'), { title: 'Feed Milo' }));
   await assertSucceeds(setDoc(doc(alice(), 'users/alice/reminders/t1'), { title: 'Feed Milo' }));

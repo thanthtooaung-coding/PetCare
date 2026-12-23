@@ -34,7 +34,7 @@ public class ThemeSwitchTest {
         signOut();
         scenario = ActivityScenario.launch(LoginActivity.class);
         registerThroughUi("Theme Tester", uniqueEmail(), "Password123");
-        onView(withId(R.id.nav_settings)).perform(click());
+        openTab(R.id.nav_settings);
         waitFor(withId(R.id.theme_group), 10000);
     }
 

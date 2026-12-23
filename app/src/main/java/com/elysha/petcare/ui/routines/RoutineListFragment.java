@@ -35,7 +35,7 @@ public class RoutineListFragment extends BaseFragment {
         EmptyView empty = new EmptyView(v.findViewById(R.id.empty));
         View loading = v.findViewById(R.id.loading);
 
-        RoutineAdapter adapter = new RoutineAdapter(new RoutineAdapter.Listener() {
+        RoutineAdapter adapter = new RoutineAdapter(container().imageLoader, new RoutineAdapter.Listener() {
             @Override
             public void onOpen(CareRoutine r) {
                 startActivity(RoutineEditActivity.intent(requireContext(), r.getId()));

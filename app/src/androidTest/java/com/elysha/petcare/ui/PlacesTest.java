@@ -294,7 +294,7 @@ public class PlacesTest {
         addPlace("Happy Paws Vet", "Veterinary");
         androidx.test.espresso.Espresso.pressBack();
         addPet("Milo", "Cat");
-        onView(withId(R.id.nav_tasks)).perform(click());
+        openTab(R.id.nav_tasks);
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         typeInto(R.id.title, "Vaccination");

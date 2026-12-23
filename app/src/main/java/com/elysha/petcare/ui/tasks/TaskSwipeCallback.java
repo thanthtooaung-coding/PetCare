@@ -26,12 +26,20 @@ public class TaskSwipeCallback extends ItemTouchHelper.SimpleCallback {
     }
 
     private final Actions actions;
+    private ItemTouchHelper helper;
     private final ColorDrawable bgComplete;
     private final ColorDrawable bgDelete;
     private final Drawable iconComplete;
     private final Drawable iconDelete;
 
-    public TaskSwipeCallback(android.content.Context c, Actions actions) {
+    /** Adds the swipe gestures to a task list. */
+    public static void attach(RecyclerView list, Actions actions) {
+        TaskSwipeCallback callback = new TaskSwipeCallback(list.getContext(), actions);
+        callback.helper = new ItemTouchHelper(callback);
+        callback.helper.attachToRecyclerView(list);
+    }
+
+    private TaskSwipeCallback(android.content.Context c, Actions actions) {
         super(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT);
         this.actions = actions;
         bgComplete = new ColorDrawable(ContextCompat.getColor(c, R.color.success));
@@ -58,11 +66,10 @@ public class TaskSwipeCallback extends ItemTouchHelper.SimpleCallback {
         if (pos == RecyclerView.NO_POSITION) return;
         CareTask task = actions.taskAt(pos);
         // Snap the row back first: the list updates itself once Firestore confirms the change.
-        // Lists without an item animator never reset the swiped-out translation on their own.
-        vh.itemView.setTranslationX(0f);
-        vh.itemView.setAlpha(1f);
-        RecyclerView.Adapter<?> adapter = vh.getBindingAdapter();
-        if (adapter != null) adapter.notifyItemChanged(pos);
+        // ItemTouchHelper keeps drawing a swiped row off screen until its view leaves the list. RecyclerView can
+        // reuse that same view for the task update, so it would never leave. Ending the swipe here resets it.
+        helper.onChildViewDetachedFromWindow(vh.itemView);
+        ((android.view.View) vh.itemView.getParent()).invalidate(); // wipes the coloured background off the list
         if (task == null) return;
         if (direction == ItemTouchHelper.RIGHT) actions.onSwipeComplete(task);
         else actions.onSwipeDelete(task);

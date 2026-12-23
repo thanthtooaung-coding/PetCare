@@ -3,6 +3,8 @@
     <dimen name="page_padding">16dp</dimen>
     <dimen name="form_side_padding">0dp</dimen>
     <dimen name="list_side_padding">0dp</dimen>
+    <!-- Pet details: on tablets it shares the screen with the pet list, so it gets less side space than a full-screen form. -->
+    <dimen name="detail_side_padding">0dp</dimen>
     <dimen name="touch_target">48dp</dimen>
     <integer name="pet_columns">1</integer>
 </resources>

@@ -44,7 +44,7 @@ public class PetAndTaskFlowTest {
     }
 
     private void addPet(String name) {
-        onView(withId(R.id.nav_pets)).perform(click());
+        openTab(R.id.nav_pets);
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         typeInto(R.id.name, name);
@@ -75,7 +75,7 @@ public class PetAndTaskFlowTest {
     }
 
     private void addTask(String title, String petName) {
-        onView(withId(R.id.nav_tasks)).perform(click());
+        openTab(R.id.nav_tasks);
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         typeInto(R.id.title, title);
@@ -95,20 +95,20 @@ public class PetAndTaskFlowTest {
     }
 
     @Test public void emptyStatesAreShownForNewAccount() {
-        onView(withId(R.id.nav_pets)).perform(click());
+        openTab(R.id.nav_pets);
         waitFor(withText(R.string.empty_pets_title), 10000);
-        onView(withId(R.id.nav_tasks)).perform(click());
+        openTab(R.id.nav_tasks);
         waitFor(withText(R.string.empty_tasks_title), 10000);
-        onView(withId(R.id.nav_routines)).perform(click());
+        openTab(R.id.nav_routines);
         waitFor(withText(R.string.empty_routines_title), 10000);
     }
 
     @Test public void petFormRequiresNameAndSpecies() {
-        onView(withId(R.id.nav_pets)).perform(click());
+        openTab(R.id.nav_pets);
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         onView(withId(R.id.save)).perform(scrollTo(), click());
-        onView(withText(R.string.error_name_required)).check(matches(isDisplayed()));
+        onView(withText(R.string.error_pet_name_required)).check(matches(isDisplayed()));
         onView(withText(R.string.error_species_required)).check(matches(isDisplayed()));
     }
 

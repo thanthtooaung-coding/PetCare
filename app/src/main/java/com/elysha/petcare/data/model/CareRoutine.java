@@ -18,7 +18,11 @@ public class CareRoutine {
     private String petId;
     private String petName;
     private String title;
+    /** What is needed for the activity, for example "Lead, bags, treats". */
+    private String supplies;
+    /** Notes. */
     private String description;
+    private String imageUrl;
     private String category;
     private String priority;
     private String frequency = DAILY;
@@ -48,6 +52,10 @@ public class CareRoutine {
     public void setPetName(String petName) { this.petName = petName; }
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
+    public String getSupplies() { return supplies; }
+    public void setSupplies(String supplies) { this.supplies = supplies; }
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
     public String getCategory() { return category; }

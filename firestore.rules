@@ -25,6 +25,16 @@ service cloud.firestore {
         || (request.resource.data[field] is string && request.resource.data[field].size() <= maxLen);
     }
 
+    // Optional photo link: absent, null or an https Cloudinary URL.
+    function optPhoto(field) {
+      return !(field in request.resource.data)
+        || request.resource.data[field] == null
+        || (request.resource.data[field] is string
+            && request.resource.data[field].matches('https://res\\.cloudinary\\.com/.*')
+            && !request.resource.data[field].matches('.*\\.\\..*')
+            && request.resource.data[field].size() <= 500);
+    }
+
     // Profile document. Passwords are never stored here (Firebase Auth holds credentials).
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
@@ -38,12 +48,7 @@ service cloud.firestore {
         allow create, update: if isOwner(uid)
           && str('name', 80)
           && request.resource.data.name.size() > 0
-          && (!('photoUrl' in request.resource.data)
-              || request.resource.data.photoUrl == null
-              || (request.resource.data.photoUrl is string
-                  && request.resource.data.photoUrl.matches('https://res\\.cloudinary\\.com/.*')
-                  && !request.resource.data.photoUrl.matches('.*\\.\\..*')
-                  && request.resource.data.photoUrl.size() <= 500));
+          && optPhoto('photoUrl');
       }
 
       match /careTasks/{taskId} {
@@ -79,7 +84,10 @@ service cloud.firestore {
         allow create, update: if isOwner(uid)
           && str('title', 120)
           && request.resource.data.title.size() > 0
-          && request.resource.data.frequency in ['DAILY', 'WEEKLY'];
+          && request.resource.data.frequency in ['DAILY', 'WEEKLY']
+          && optStr('supplies', 300)
+          && optStr('description', 1000)
+          && optPhoto('imageUrl');
       }
 
       match /taskCompletions/{completionId} {

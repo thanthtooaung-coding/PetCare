@@ -24,7 +24,7 @@ import java.util.UUID;
 
 /**
  * Minimal Cloudinary client over HttpURLConnection (no SDK). Pet photos live at
- * {@code petcare/<uid>/<petId>}, so one prefix delete removes everything a user uploaded.
+ * {@code petcare/<uid>/<petId>} and routine images at {@code petcare/<uid>/routine_<routineId>}, so one prefix delete removes everything a user uploaded.
  *
  * <p>Uploads use the signed Upload API; deletes use the Admin API with Basic auth. Both need the API secret,
  * which is compiled into the app from the git-ignored {@code cloudinary.properties}. All methods block:
@@ -59,6 +59,11 @@ public class CloudinaryClient {
 
     public static String publicId(String uid, String petId) {
         return ROOT + "/" + uid + "/" + petId;
+    }
+
+    /** Routine images share the user's folder, so "delete all my photos" and account deletion remove them too. */
+    public static String routinePublicId(String uid, String routineId) {
+        return userPrefix(uid) + "routine_" + routineId;
     }
 
     public static String userPrefix(String uid) {

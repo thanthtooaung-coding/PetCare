@@ -26,7 +26,8 @@ public class ViewModelFactory implements ViewModelProvider.Factory {
             return (T) new TaskViewModel(c.taskRepository, c.petRepository, c.routineRepository, c.authRepository, c::reportError);
         }
         if (cls.isAssignableFrom(RoutineViewModel.class)) {
-            return (T) new RoutineViewModel(c.routineRepository, c.taskRepository, c.petRepository, c::reportError);
+            return (T) new RoutineViewModel(c.routineRepository, c.taskRepository, c.petRepository, c.authRepository,
+                    c.cloudinary, c.appContext, c.io, c::reportError);
         }
         if (cls.isAssignableFrom(DashboardViewModel.class)) {
             return (T) new DashboardViewModel(c.taskRepository, c.petRepository, c.authRepository);

@@ -8,7 +8,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -78,7 +77,7 @@ public class DashboardFragment extends BaseFragment {
         setupList(v.findViewById(R.id.today_list), todayAdapter);
         setupList(v.findViewById(R.id.upcoming_list), upcomingAdapter);
         setupList(v.findViewById(R.id.recent_list), recentAdapter);
-        // The swipe list keeps RecyclerView's default animator: ItemTouchHelper relies on it to reset swiped rows.
+        // The swipe list animates its rows when a task changes.
         ((RecyclerView) v.findViewById(R.id.today_list)).setItemAnimator(new androidx.recyclerview.widget.DefaultItemAnimator());
         attachSwipe(v.findViewById(R.id.today_list), todayAdapter);
 
@@ -98,7 +97,7 @@ public class DashboardFragment extends BaseFragment {
     }
 
     private void attachSwipe(RecyclerView list, TaskAdapter adapter) {
-        new ItemTouchHelper(new TaskSwipeCallback(requireContext(), new TaskSwipeCallback.Actions() {
+        TaskSwipeCallback.attach(list, new TaskSwipeCallback.Actions() {
             @Override
             public CareTask taskAt(int position) {
                 return position >= 0 && position < adapter.getItemCount() ? adapter.taskAt(position) : null;
@@ -113,7 +112,7 @@ public class DashboardFragment extends BaseFragment {
             public void onSwipeDelete(CareTask task) {
                 confirmDelete(task);
             }
-        })).attachToRecyclerView(list);
+        });
     }
 
     private void confirmDelete(CareTask task) {

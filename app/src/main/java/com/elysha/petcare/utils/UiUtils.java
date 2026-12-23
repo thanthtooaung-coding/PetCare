@@ -1,6 +1,8 @@
 package com.elysha.petcare.utils;
 
 import android.content.Context;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
@@ -57,14 +59,37 @@ public final class UiUtils {
         if (imm != null) imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
     }
 
-    /** Shows or clears a field error depending on a {@link Validators} code. */
-    /** Shows a field error; a field that newly turns invalid also wiggles (skipped when animations are off). */
+    /**
+     * Shows a field error; a field that newly turns invalid also wiggles (skipped when animations are off).
+     * The error goes away as soon as the field's content changes.
+     */
     public static void showError(TextInputLayout layout, CharSequence message) {
         boolean wasValid = layout.getError() == null;
         layout.setError(message);
+        if (message != null) clearErrorOnChange(layout);
         if (message != null && wasValid) com.elysha.petcare.ui.common.Motion.wiggle(layout);
     }
 
+    private static void clearErrorOnChange(TextInputLayout layout) {
+        if (layout.getEditText() == null || layout.getTag(R.id.clears_error) != null) return;
+        layout.setTag(R.id.clears_error, Boolean.TRUE);
+        layout.getEditText().addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                layout.setError(null);
+            }
+        });
+    }
+
+    /** Shows or clears a field error depending on a {@link Validators} code. */
     public static void setFieldError(TextInputLayout layout, int code, int emptyRes, int invalidRes) {
         Context c = layout.getContext();
         switch (code) {

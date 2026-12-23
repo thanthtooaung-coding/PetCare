@@ -14,6 +14,7 @@ import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.firestore.Source;
 
 import java.util.Date;
 import java.util.List;
@@ -48,29 +49,60 @@ public class RoutineRepository {
         return live;
     }
 
+    /**
+     * The routines as they are on this device right now, including changes that are not sent yet.
+     * The observed list can be older for a moment, for example when a screen comes back.
+     */
+    public Task<List<CareRoutine>> currentRoutines() {
+        String uid = auth.uid();
+        if (uid == null) return Tasks.forResult(new java.util.ArrayList<>());
+        return col(uid).get(Source.CACHE).onSuccessTask(s -> Tasks.forResult(s.toObjects(CareRoutine.class)));
+    }
+
     private CollectionReference col(String uid) { return FirestoreRefs.sub(db, uid, FirestoreRefs.ROUTINES); }
 
     /**
      * Saves the routine and removes its upcoming, unfinished generated tasks so they are rebuilt
      * from the new schedule. Completed tasks and history are kept.
      */
-    public Task<Void> saveRoutine(CareRoutine routine) {
+    public Task<Void> saveRoutine(CareRoutine routine, boolean isNew) {
         String uid = auth.uid();
         if (uid == null) return Tasks.forException(new IllegalStateException("Not signed in"));
-        boolean isNew = routine.getId() == null;
-        DocumentReference ref = isNew ? col(uid).document() : col(uid).document(routine.getId());
+        DocumentReference ref = routine.getId() == null ? col(uid).document() : col(uid).document(routine.getId());
         routine.setOwnerUid(uid);
         routine.setUpdatedAt(null);
         Task<Void> write = ref.set(routine);
         if (isNew) return write;
-        return write.continueWithTask(t -> removeUpcomingTasks(uid, ref.getId()));
+        return write.continueWithTask(t -> removeUpcomingTasks(uid, ref.getId(), false));
     }
 
-    private Task<Void> removeUpcomingTasks(String uid, String routineId) {
+    /** An id for a new routine whose image must be uploaded before the routine is saved. */
+    public String newId() {
+        String uid = auth.uid();
+        return uid == null ? null : col(uid).document().getId();
+    }
+
+    /** Image URL -> null for every routine of this user (after their images were deleted from Cloudinary). */
+    public Task<Void> clearAllImageUrls() {
+        String uid = auth.uid();
+        if (uid == null) return Tasks.forException(new IllegalStateException("Not signed in"));
+        return col(uid).get().continueWithTask(t -> {
+            if (!t.isSuccessful()) return Tasks.forException(t.getException());
+            ChunkedBatch batch = new ChunkedBatch(db);
+            for (QueryDocumentSnapshot d : t.getResult()) {
+                if (d.get("imageUrl") != null) batch.next().update(d.getReference(), "imageUrl", null);
+            }
+            return batch.commit();
+        });
+    }
+
+    /** With {@code andRoutine} the routine goes in the same batch, so its tasks are never missing while it still exists. */
+    private Task<Void> removeUpcomingTasks(String uid, String routineId, boolean andRoutine) {
         Date now = new Date();
         return FirestoreRefs.sub(db, uid, FirestoreRefs.TASKS).whereEqualTo("routineId", routineId).get().continueWithTask(t -> {
             if (!t.isSuccessful()) return Tasks.forException(t.getException());
             ChunkedBatch batch = new ChunkedBatch(db);
+            if (andRoutine) batch.next().delete(col(uid).document(routineId));
             for (QueryDocumentSnapshot d : t.getResult()) {
                 Boolean completed = d.getBoolean("completed");
                 Date due = d.getDate("dueAt");
@@ -89,13 +121,12 @@ public class RoutineRepository {
         Task<Void> write = col(uid).document(routine.getId()).update("active", active,
                 "updatedAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
         if (active) return write;
-        return write.continueWithTask(t -> removeUpcomingTasks(uid, routine.getId()));
+        return write.continueWithTask(t -> removeUpcomingTasks(uid, routine.getId(), false));
     }
 
     public Task<Void> deleteRoutine(CareRoutine routine) {
         String uid = auth.uid();
         if (uid == null || routine.getId() == null) return Tasks.forException(new IllegalStateException("Not signed in"));
-        return removeUpcomingTasks(uid, routine.getId())
-                .continueWithTask(t -> col(uid).document(routine.getId()).delete());
+        return removeUpcomingTasks(uid, routine.getId(), true);
     }
 }

@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.elysha.petcare.R;
 import com.elysha.petcare.data.model.CareRoutine;
+import com.elysha.petcare.utils.ImageLoader;
 import com.elysha.petcare.utils.UiUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -32,8 +33,9 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
     }
 
     private final Listener listener;
+    private final ImageLoader images;
 
-    public RoutineAdapter(Listener listener) {
+    public RoutineAdapter(ImageLoader images, Listener listener) {
         super(new DiffUtil.ItemCallback<CareRoutine>() {
             @Override
             public boolean areItemsTheSame(@NonNull CareRoutine a, @NonNull CareRoutine b) {
@@ -46,9 +48,12 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
                         && Objects.equals(a.getPetName(), b.getPetName())
                         && Objects.equals(a.getFrequency(), b.getFrequency())
                         && Objects.equals(a.getDaysOfWeek(), b.getDaysOfWeek())
+                        && Objects.equals(a.getCategory(), b.getCategory())
+                        && Objects.equals(a.getImageUrl(), b.getImageUrl())
                         && a.getHour() == b.getHour() && a.getMinute() == b.getMinute();
             }
         });
+        this.images = images;
         this.listener = listener;
     }
 
@@ -80,6 +85,10 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
         Context c = h.itemView.getContext();
         h.title.setText(r.getTitle());
         com.elysha.petcare.ui.common.CategoryStyle.apply(h.icon, r.getCategory());
+        boolean hasImage = r.getImageUrl() != null;
+        h.icon.setVisibility(hasImage ? View.GONE : View.VISIBLE);
+        h.image.setVisibility(hasImage ? View.VISIBLE : View.GONE);
+        if (hasImage) images.load(h.image, r.getImageUrl(), 160);
         h.summary.setText(summary(c, r));
         h.pet.setText(r.getPetName());
         h.active.setOnCheckedChangeListener(null);
@@ -94,6 +103,7 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
         final TextView summary;
         final TextView pet;
         final android.widget.ImageView icon;
+        final android.widget.ImageView image;
         final MaterialSwitch active;
         final MaterialButton history;
 
@@ -103,6 +113,7 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
             summary = v.findViewById(R.id.routine_summary);
             pet = v.findViewById(R.id.routine_pet);
             icon = v.findViewById(R.id.routine_icon);
+            image = v.findViewById(R.id.routine_image);
             active = v.findViewById(R.id.routine_active);
             history = v.findViewById(R.id.routine_history);
         }

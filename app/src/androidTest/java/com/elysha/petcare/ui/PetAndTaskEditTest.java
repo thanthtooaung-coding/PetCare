@@ -39,7 +39,7 @@ public class PetAndTaskEditTest {
     }
 
     private void openPet(String name) {
-        onView(withId(R.id.nav_pets)).perform(click());
+        openTab(R.id.nav_pets);
         waitFor(allOf(withId(R.id.pet_name), withText(name)), 10000);
         onView(allOf(withId(R.id.pet_name), withText(name))).perform(click());
         waitFor(withId(R.id.delete_pet), 5000);
@@ -74,7 +74,7 @@ public class PetAndTaskEditTest {
     }
 
     @Test public void photoSheetOffersChooseAndCancelAndHidesRemoveWithoutAPhoto() {
-        onView(withId(R.id.nav_pets)).perform(click());
+        openTab(R.id.nav_pets);
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         onView(withId(R.id.choose_photo)).perform(scrollTo(), click());

@@ -94,4 +94,19 @@ public class RecurrenceTest {
         assertFalse(t.isCompleted());
         assertEquals(DateUtils.toDate(MON, 8, 30, ZONE), t.getDueAt());
     }
+
+    private static String notesOfGeneratedTask(CareRoutine r) {
+        return RoutineGenerator.missingTasks(Collections.singletonList(r), new HashSet<>(), MON, 1, ZONE).get(0).getDescription();
+    }
+
+    @Test public void generatedTaskShowsTheRoutinesSuppliesAndNotes() {
+        CareRoutine r = daily();
+        assertEquals("", notesOfGeneratedTask(r));
+        r.setSupplies("Lead, bags");
+        assertEquals("Supplies: Lead, bags", notesOfGeneratedTask(r));
+        r.setDescription("Use the park gate");
+        assertEquals("Supplies: Lead, bags\nUse the park gate", notesOfGeneratedTask(r));
+        r.setSupplies("  ");
+        assertEquals("Use the park gate", notesOfGeneratedTask(r));
+    }
 }

@@ -112,11 +112,12 @@ public class PetViewModel extends ViewModel {
 
     public void deletePet(Pet pet) {
         String uid = auth.uid();
-        repo.deletePet(pet).addOnFailureListener(Runnable::run, errors::report).addOnSuccessListener(Runnable::run, v -> {
-            if (pet.getPhotoUrl() == null || uid == null || !cloud.isConfigured()) return;
+        repo.deletePet(pet).addOnFailureListener(Runnable::run, errors::report).addOnSuccessListener(Runnable::run, routinesWithImage -> {
+            if (uid == null || !cloud.isConfigured()) return;
             io.execute(() -> {
                 try {
-                    cloud.deleteImage(CloudinaryClient.publicId(uid, pet.getId()));
+                    if (pet.getPhotoUrl() != null) cloud.deleteImage(CloudinaryClient.publicId(uid, pet.getId()));
+                    for (String id : routinesWithImage) cloud.deleteImage(CloudinaryClient.routinePublicId(uid, id));
                 } catch (java.io.IOException e) {
                     errors.report(e);
                 }

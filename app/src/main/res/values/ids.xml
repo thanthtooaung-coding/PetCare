@@ -2,4 +2,5 @@
 <resources>
     <item name="image_loader_tag" type="id"/>
     <item name="stagger_done" type="id"/>
+    <item name="clears_error" type="id"/>
 </resources>

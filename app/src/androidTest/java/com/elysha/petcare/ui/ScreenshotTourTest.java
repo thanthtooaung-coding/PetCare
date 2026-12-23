@@ -101,7 +101,7 @@ public class ScreenshotTourTest {
         registerThroughUi("Elysha Tan", uniqueEmail(), "Password123");
 
         // pets
-        onView(withId(R.id.nav_pets)).perform(click());
+        openTab(R.id.nav_pets);
         waitFor(withId(R.id.fab), 10000);
         shot("pets-empty");
         for (String[] p : new String[][]{{"Milo", "Cat"}, {"Biscuit", "Dog"}}) {
@@ -123,7 +123,7 @@ public class ScreenshotTourTest {
         if (!twoPane) onView(isRootWithId()).perform(pressBack());
 
         // routine -> generates upcoming tasks
-        onView(withId(R.id.nav_routines)).perform(click());
+        openTab(R.id.nav_routines);
         waitFor(withId(R.id.fab), 10000);
         shot("routines-empty");
         onView(withId(R.id.fab)).perform(click());
@@ -137,7 +137,7 @@ public class ScreenshotTourTest {
         shot("routines-list");
 
         // task
-        onView(withId(R.id.nav_tasks)).perform(click());
+        openTab(R.id.nav_tasks);
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         typeInto(R.id.title, "Evening walk");
@@ -156,10 +156,10 @@ public class ScreenshotTourTest {
         shot("sms-delegation");
         onView(isRootWithId()).perform(pressBack());
 
-        onView(withId(R.id.nav_dashboard)).perform(click());
+        openTab(R.id.nav_dashboard);
         Thread.sleep(1500);
         shot("dashboard");
-        onView(withId(R.id.nav_settings)).perform(click());
+        openTab(R.id.nav_settings);
         Thread.sleep(1500);
         shot("settings");
     }

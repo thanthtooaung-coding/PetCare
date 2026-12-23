@@ -2,6 +2,7 @@ package com.elysha.petcare.data;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
 import com.elysha.petcare.data.cloud.CloudinaryClient;
@@ -43,5 +44,12 @@ public class CloudinaryClientTest {
         assertEquals(1, PhotoCodec.sampleSize(1000, 800, 1280));
         assertEquals(2, PhotoCodec.sampleSize(3000, 2000, 1280));
         assertEquals(4, PhotoCodec.sampleSize(6000, 4000, 1280));
+    }
+
+    @Test public void routineImagesStayInsideTheUsersFolderAndNeverMatchAPetPhoto() {
+        String id = CloudinaryClient.routinePublicId("u1", "x");
+        assertEquals("petcare/u1/routine_x", id);
+        assertTrue(id.startsWith(CloudinaryClient.userPrefix("u1")));
+        assertNotEquals(CloudinaryClient.publicId("u1", "x"), id);
     }
 }

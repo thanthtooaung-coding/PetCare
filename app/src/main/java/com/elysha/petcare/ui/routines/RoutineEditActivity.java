@@ -2,10 +2,15 @@ package com.elysha.petcare.ui.routines;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.AutoCompleteTextView;
+import android.widget.ImageView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 
 import com.elysha.petcare.R;
@@ -13,6 +18,8 @@ import com.elysha.petcare.data.model.CareRoutine;
 import com.elysha.petcare.data.model.Choices;
 import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.ui.common.BaseActivity;
+import com.elysha.petcare.ui.common.PhotoSheet;
+import com.elysha.petcare.utils.ErrorMapper;
 import com.elysha.petcare.utils.UiUtils;
 import com.elysha.petcare.viewmodel.FormErrors;
 import com.elysha.petcare.viewmodel.RoutineViewModel;
@@ -21,7 +28,9 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.imageview.ShapeableImageView;
 import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -35,6 +44,8 @@ public class RoutineEditActivity extends BaseActivity {
     private static final String EXTRA_ID = "routine_id";
     private static final String STATE_HOUR = "hour";
     private static final String STATE_MIN = "min";
+    private static final String STATE_IMAGE = "image";
+    private static final String STATE_REMOVE_IMAGE = "remove_image";
 
     public static Intent intent(Context c, String routineId) {
         return new Intent(c, RoutineEditActivity.class).putExtra(EXTRA_ID, routineId);
@@ -47,12 +58,18 @@ public class RoutineEditActivity extends BaseActivity {
     private int hour = 8;
     private int minute = 0;
     private boolean loadedForm;
+    private Uri newImage;
+    private boolean removeImage;
+    private boolean saving;
     private final List<Pet> pets = new ArrayList<>();
 
     private TextInputLayout titleLayout;
     private TextInputLayout petLayout;
     private TextInputEditText title;
     private TextInputEditText timeField;
+    private TextInputEditText supplies;
+    private TextInputEditText notes;
+    private ShapeableImageView image;
     private AutoCompleteTextView petField;
     private AutoCompleteTextView category;
     private AutoCompleteTextView priority;
@@ -62,6 +79,14 @@ public class RoutineEditActivity extends BaseActivity {
     private MaterialSwitch reminder;
     private String[] categoryLabels;
     private String[] priorityLabels;
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> picker =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri == null) return;
+                newImage = uri;
+                removeImage = false;
+                showImage();
+            });
 
     @Override
     protected void onCreate(@Nullable Bundle state) {
@@ -75,6 +100,9 @@ public class RoutineEditActivity extends BaseActivity {
         petLayout = findViewById(R.id.pet_layout);
         title = findViewById(R.id.title);
         timeField = findViewById(R.id.time);
+        supplies = findViewById(R.id.supplies);
+        notes = findViewById(R.id.notes);
+        image = findViewById(R.id.image);
         petField = findViewById(R.id.pet);
         category = findViewById(R.id.category);
         priority = findViewById(R.id.priority);
@@ -103,6 +131,8 @@ public class RoutineEditActivity extends BaseActivity {
             daysError.setVisibility(View.GONE);
         });
 
+        days.setOnCheckedStateChangeListener((g, ids) -> daysError.setVisibility(View.GONE));
+
         View.OnClickListener pickTime = v -> UiUtils.pickTime(getSupportFragmentManager(), this, hour, minute, (h, m) -> {
             hour = h;
             minute = m;
@@ -113,6 +143,8 @@ public class RoutineEditActivity extends BaseActivity {
         if (state != null) {
             hour = state.getInt(STATE_HOUR, 8);
             minute = state.getInt(STATE_MIN, 0);
+            newImage = state.getParcelable(STATE_IMAGE);
+            removeImage = state.getBoolean(STATE_REMOVE_IMAGE);
             loadedForm = true;
         } else if (routineId == null) {
             frequency.check(R.id.freq_daily);
@@ -121,8 +153,23 @@ public class RoutineEditActivity extends BaseActivity {
             reminder.setChecked(true);
         }
         showTime();
+        showImage();
+        View.OnClickListener imageOptions = v -> showImageSheet();
+        image.setOnClickListener(imageOptions);
+        findViewById(R.id.choose_image).setOnClickListener(imageOptions);
 
         findViewById(R.id.save).setOnClickListener(v -> save());
+        vm.getSaveState().observe(this, r -> {
+            if (r == null || !saving) return;
+            findViewById(R.id.progress).setVisibility(r.isLoading() ? View.VISIBLE : View.INVISIBLE);
+            findViewById(R.id.save).setEnabled(!r.isLoading());
+            if (r.isSuccess()) {
+                finish();
+            } else if (r.isError()) {
+                saving = false;
+                Snackbar.make(findViewById(R.id.root), ErrorMapper.message(r.error), Snackbar.LENGTH_LONG).show();
+            }
+        });
         findViewById(R.id.delete).setOnClickListener(v -> {
             if (editing == null) return;
             new MaterialAlertDialogBuilder(this)
@@ -161,6 +208,7 @@ public class RoutineEditActivity extends BaseActivity {
                 editing = com.elysha.petcare.utils.ModelCopy.of(x);
                 selectedPetId = x.getPetId();
                 if (!loadedForm) fill(x);
+                showImage();
             });
         }
     }
@@ -174,6 +222,8 @@ public class RoutineEditActivity extends BaseActivity {
     private void fill(CareRoutine r) {
         loadedForm = true;
         title.setText(r.getTitle());
+        supplies.setText(r.getSupplies());
+        notes.setText(r.getDescription());
         UiUtils.select(petField, r.getPetName() == null ? "" : r.getPetName());
         int ci = Choices.indexOf(Choices.CATEGORIES, r.getCategory());
         UiUtils.select(category, categoryLabels[ci < 0 ? Choices.CATEGORIES.length - 1 : ci]);
@@ -195,6 +245,33 @@ public class RoutineEditActivity extends BaseActivity {
         timeField.setText(UiUtils.formatTime(this, hour, minute));
     }
 
+    private boolean hasImage() {
+        return newImage != null || (!removeImage && editing != null && editing.getImageUrl() != null);
+    }
+
+    private void showImage() {
+        image.setTag(R.id.image_loader_tag, null); // drops a download that is still running for the old image
+        image.setScaleType(hasImage() ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.CENTER);
+        if (newImage != null) image.setImageURI(newImage);
+        else if (hasImage()) container.imageLoader.load(image, editing.getImageUrl(), 240);
+        else image.setImageResource(R.drawable.ic_image);
+    }
+
+    private void showImageSheet() {
+        PhotoSheet.show(this, R.string.routine_image, hasImage(),
+                () -> picker.launch(new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build()),
+                () -> {
+                    newImage = null;
+                    removeImage = true;
+                    showImage();
+                });
+    }
+
+    private static String text(TextInputEditText t) {
+        return t.getText() == null ? "" : t.getText().toString().trim();
+    }
+
     private List<Long> selectedDays() {
         List<Long> out = new ArrayList<>();
         for (int i = 0; i < days.getChildCount(); i++) {
@@ -206,12 +283,12 @@ public class RoutineEditActivity extends BaseActivity {
 
     private void save() {
         UiUtils.hideKeyboard(titleLayout);
-        String t = title.getText() == null ? "" : title.getText().toString().trim();
+        String t = text(title);
         boolean weekly = frequency.getCheckedButtonId() == R.id.freq_weekly;
         String freq = weekly ? CareRoutine.WEEKLY : CareRoutine.DAILY;
         List<Long> chosen = selectedDays();
         FormErrors errs = vm.validate(t, selectedPetId, freq, chosen);
-        UiUtils.setFieldError(titleLayout, errs.title, R.string.error_title_required, R.string.error_title_required);
+        UiUtils.setFieldError(titleLayout, errs.title, R.string.error_routine_title_required, R.string.error_routine_title_required);
         UiUtils.setFieldError(petLayout, errs.pet, R.string.error_pet_required, R.string.error_pet_required);
         daysError.setVisibility(errs.days != 0 ? View.VISIBLE : View.GONE);
         if (errs.hasErrors()) return;
@@ -224,6 +301,8 @@ public class RoutineEditActivity extends BaseActivity {
         }
         CareRoutine r = editing != null ? editing : new CareRoutine();
         r.setTitle(t);
+        r.setSupplies(text(supplies));
+        r.setDescription(text(notes));
         r.setPetId(pet.getId());
         r.setPetName(pet.getName());
         int ci = UiUtils.selectedIndex(category, categoryLabels);
@@ -235,8 +314,8 @@ public class RoutineEditActivity extends BaseActivity {
         r.setHour(hour);
         r.setMinute(minute);
         r.setReminderEnabled(reminder.isChecked());
-        vm.save(r);
-        finish();
+        saving = true;
+        vm.save(r, newImage, removeImage);
     }
 
     @Override
@@ -244,5 +323,7 @@ public class RoutineEditActivity extends BaseActivity {
         super.onSaveInstanceState(out);
         out.putInt(STATE_HOUR, hour);
         out.putInt(STATE_MIN, minute);
+        out.putParcelable(STATE_IMAGE, newImage);
+        out.putBoolean(STATE_REMOVE_IMAGE, removeImage);
     }
 }

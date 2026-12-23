@@ -84,9 +84,9 @@ public class PetRepository {
 
     /**
      * Deletes the pet and everything that belongs to it (tasks, routines, completions, reminders),
-     * The photo on Cloudinary is deleted by the caller.
+     * The images on Cloudinary are deleted by the caller: the result lists the deleted routines that had one.
      */
-    public Task<Void> deletePet(Pet pet) {
+    public Task<List<String>> deletePet(Pet pet) {
         String uid = auth.uid();
         if (uid == null || pet.getId() == null) return Tasks.forException(new IllegalStateException("Not signed in"));
         String petId = pet.getId();
@@ -103,10 +103,14 @@ public class PetRepository {
                 batch.next().delete(d.getReference());
                 batch.next().delete(FirestoreRefs.sub(db, uid, FirestoreRefs.REMINDERS).document(d.getId()));
             }
-            for (QueryDocumentSnapshot d : reads.get(1).getResult()) batch.next().delete(d.getReference());
+            List<String> withImage = new ArrayList<>();
+            for (QueryDocumentSnapshot d : reads.get(1).getResult()) {
+                batch.next().delete(d.getReference());
+                if (d.get("imageUrl") != null) withImage.add(d.getId());
+            }
             for (QueryDocumentSnapshot d : reads.get(2).getResult()) batch.next().delete(d.getReference());
             batch.next().delete(FirestoreRefs.sub(db, uid, FirestoreRefs.PETS).document(petId));
-            return batch.commit();
+            return batch.commit().onSuccessTask(v -> Tasks.forResult(withImage));
         });
     }
 
