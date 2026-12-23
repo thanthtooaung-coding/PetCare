@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1 | Home | dashboard | `DashboardFragment` |
 | 2 | Pets | pets | `PetListFragment` |
-| 3 | Tasks | tasks | `TaskListFragment` (badge = pending today) |
+| 3 | Tasks | tasks | `TaskListFragment` (no badge) |
 | 4 | Routines | routines | `RoutineListFragment` |
 | 5 | Settings | settings | `SettingsFragment` (profile, notifications, appearance/theme, gestures, storage, about, log out) |
 

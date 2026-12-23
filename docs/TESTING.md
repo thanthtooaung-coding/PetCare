@@ -10,7 +10,8 @@
 
 Tips
 - Set `ANDROID_SERIAL=emulator-5554` so Gradle does not see BlueStacks twice.
-- Turn animations off on the device (`adb shell settings put global window_animation_scale 0`, also `transition_animation_scale`, `animator_duration_scale`). Without this the Espresso swipe/checkbox tests were flaky.
+- Turn animations off on the device (`adb shell settings put global window_animation_scale 0`, also `transition_animation_scale`, `animator_duration_scale`). Without this the Espresso swipe/checkbox tests were flaky. `SwipeWithAnimationsTest` turns animations on itself, because the swipe bug fixed on 2026-12-23 only appeared with them on.
+- Open a tab with `TestSupport.openTab(R.id.nav_...)`, not a plain click: a tap sent while the main screen is still opening is lost, and the test then works on the wrong screen. All three animation scales must be 0 (see above): with window or transition animations on, taps are lost in a different test each run.
 - On BlueStacks, Espresso's own failure screenshot crashes the process ("UiAutomation not connected") and hides the real assertion error. Reproduce the failing step with logging when you see that message.
 - `ScreenshotTourTest` is a helper that captures every screen into `docs/screenshots/` (`adb pull /sdcard/Android/data/com.elysha.petcare/files/tour`). Gradle uninstalls the app after a run, so run it with `adb shell am instrument` to keep the files.
 - Shake: a real accelerometer shake cannot be produced from Espresso, so `ShakeResetTest` calls the same `MainActivity` path the sensor triggers; the sensor maths is unit-tested in `ShakeDetectorTest`.

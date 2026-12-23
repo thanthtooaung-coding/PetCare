@@ -143,7 +143,7 @@ Email + password sign in with links to register and forgot password.
 - Sign up → Register
 - Forgot password → Forgot password
 - Eye icon toggles password visibility
-- Inline validation on submit
+- Inline validation on submit (valid email, password not empty)
 
 **States**
 - Default
@@ -189,7 +189,7 @@ Create an account with name, email and password.
 
 **Components**
 - Small top app bar with back
-- Four filled text fields (name, email, password, confirm)
+- Four filled text fields (name, email, password, confirm); helper text 'Use at least 8 characters'
 - Password end icons
 - Filled pill 'Create account'
 - Text link to Login
@@ -242,17 +242,17 @@ Personalised overview: day progress, stats, quick actions, today's checklist, up
 
 **Components**
 - Large headline greeting + date
-- Hero card (petal shape, wavy linear progress, % in Display Small)
+- Hero card (petal shape): 'x of y tasks done today', %, wavy progress and the gesture hint
 - 4 stat tiles with alternating shapes (Pets, Today, Done, Pending)
-- Quick-action assist chips
-- Today's checklist rows (checkbox, category icon, priority tag)
+- Quick-action chips in one sideways-scrolling row: Add pet, Add task, New routine, Places, Share task
+- Today's checklist rows (checkbox, category icon, title, pet · category, due time, status label)
 - Upcoming + Recent lists
 - Gesture hint
-- Expressive bottom navigation (Tasks badge = pending)
+- Expressive bottom navigation (no badge; selected tab uses secondaryContainer)
 
 **Interactions**
 - Tap a stat/hero → Tasks filtered
-- Chip actions → Add pet / Add task / Add routine / Delegate
+- Chip actions → Add pet / Add task / New routine / Places / Share task
 - Checkbox or swipe-right completes with animation
 - Swipe-left asks to delete; shake asks to reset
 - Pull to refresh not needed (live Firestore listeners)
@@ -260,7 +260,7 @@ Personalised overview: day progress, stats, quick actions, today's checklist, up
 **States**
 - Loading (LoadingIndicator)
 - Populated
-- First run / empty
+- First run / empty (zero counters and short empty texts)
 - Error banner + retry
 - Offline banner
 
@@ -275,7 +275,7 @@ Personalised overview: day progress, stats, quick actions, today's checklist, up
 Two-column dashboard with rail navigation.
 
 **Components**
-- Navigation rail with FAB slot
+- Navigation rail (no FAB slot)
 - Two content columns (left: hero + stats; right: checklist, upcoming, recent)
 - Same components as compact
 
@@ -302,7 +302,7 @@ All pets with search; empty state.
 **Components**
 - Large headline title (fixed; only Settings collapses)
 - Pill search field
-- Pet rows: leaf-shaped photo, name, species · breed · age, chevron
+- Pet rows: leaf-shaped photo, name, species · breed, age
 - Extended FAB 'Add pet'
 - Empty state with leaf frame
 
@@ -316,7 +316,7 @@ All pets with search; empty state.
 - Loading
 - Populated
 - Empty (no pets)
-- No search results
+- No search results ('No pets match your search')
 - Error
 - Offline
 
@@ -340,7 +340,7 @@ Add pet form; the chosen photo is uploaded to Cloudinary when the pet is saved.
 **Interactions**
 - Photo options → bottom sheet (always expanded, also on landscape tablets); Choose photo → system picker, image scaled down and uploaded to Cloudinary on Save (needs a connection); Remove photo deletes it from Cloudinary; Remove photo is hidden when no photo is set
 - Birthday → Material date picker
-- Save validates, then writes to Firestore
+- Save validates, then writes to Firestore. An empty name shows "Enter your pet's name"; each error goes away as soon as its field changes
 - Back with edits is allowed (nothing is saved)
 
 **States**
@@ -352,7 +352,7 @@ Add pet form; the chosen photo is uploaded to Cloudinary when the pet is saved.
 
 **Android implementation**
 - PetEditActivity / activity_pet_edit.xml
-- PetEditActivity.showPhotoSheet() / layout/sheet_photo.xml (BottomSheetDialog)
+- PhotoSheet.show() / layout/sheet_photo.xml (BottomSheetDialog, shared with the routine form)
 - PetViewModel.savePet → PhotoCodec (scale to 1280 px JPEG) → CloudinaryClient.upload (petcare/<uid>/<petId>); Firestore stores photoUrl
 - MaterialDatePicker
 
@@ -388,7 +388,7 @@ Pet profile with facts and the pet's tasks.
 **Components**
 - Small app bar with edit action
 - 140 dp leaf photo, centred name
-- Summary card (species, breed, gender, age, weight, notes)
+- Species · breed under the name; card with one labelled line each for age, gender, birthday, weight, notes
 - Task rows with checkboxes
 - Outlined 'Add task', text 'Delete pet'
 
@@ -420,7 +420,7 @@ All tasks with search, status chips, pet filter and FAB.
 - Pill search field
 - Status filter chips (All, Pending, Completed, Overdue)
 - Pet filter dropdown
-- Task rows: category badge, title, pet · category, due, status chip, checkbox
+- Task rows: checkbox, category badge, title, pet · category, due, status label
 - Extended FAB 'Add task'
 - Expressive bottom navigation
 
@@ -436,7 +436,7 @@ All tasks with search, status chips, pet filter and FAB.
 - Loading
 - Populated
 - Filtered
-- Empty / no match
+- Empty / no match (both show 'No tasks')
 - Error
 - Offline
 
@@ -452,13 +452,13 @@ Create a task and view/edit an existing one (same screen).
 
 **Components**
 - Small app bar with back (+ share action when editing)
-- Filled fields; exposed dropdowns (pet, category, priority)
-- Date and time picker fields
+- Filled fields; exposed dropdowns (pet, location, category, priority)
+- Due date and time picker fields side by side
 - Switch with check thumb (reminder)
 - Filled 'Save', tonal 'Share via SMS', text 'Delete'
 
 **Interactions**
-- Save → writes task + schedules reminder
+- Save → writes task + schedules reminder; each field error goes away as soon as that field is filled in
 - Pickers: MaterialDatePicker / MaterialTimePicker
 - Share → SMS delegation with this task preselected
 - Delete → confirmation dialog (T03)
@@ -481,7 +481,7 @@ Completion feedback and delete confirmation.
 **Components**
 - Row cross-fades to tertiaryContainer, tick draws, title strikes through
 - Snackbar with Undo
-- Progress/badge updates
+- Progress updates
 - Delete dialog names the task
 
 **Interactions**
@@ -518,7 +518,7 @@ Tasks on tablets: rail navigation and a wide, centred list; forms open as full s
 **States**
 - Loading
 - Populated
-- Empty / no match
+- Empty / no match (both show 'No tasks')
 - Error
 
 **Android implementation**
@@ -532,14 +532,14 @@ Recurring care templates; each generates 7 days of tasks.
 
 **Components**
 - Headline title
-- Routine cards: category badge, title, schedule · pet, Active switch, 'View history' text button
+- Routine cards: category badge (or the routine's image), title, schedule, pet, Active switch and 'History' text button on one line
 - Extended FAB 'New routine'
 - Empty state with leaf frame
 
 **Interactions**
 - Tap card → Edit routine
 - Switch pauses/resumes a routine
-- View history → Routine history
+- History → Routine history
 - FAB → Create routine
 
 **States**
@@ -561,15 +561,19 @@ Create a routine with a daily or weekly schedule.
 **Components**
 - Small app bar
 - Filled fields; exposed dropdowns (pet, category, priority)
-- Connected 'Daily / Weekly' buttons (selected = filled pill)
+- Connected 'Daily / Weekly' buttons (selected = dark pill)
 - Day-of-week filter chips (weekly)
 - Time picker field
+- Supplies and notes fields (optional)
+- Image row: thumbnail and text button 'Photo options' (optional)
 - Switch
 - Filled 'Save'
 
 **Interactions**
 - Save → routine + generated 7-day tasks (ids routineId_yyyyMMdd) via ChunkedBatch
-- Weekly needs ≥ 1 day (inline error)
+- Supplies and notes are copied into the notes of every task the routine creates
+- Photo options → the same sheet as for pets (Choose / Remove / Cancel); the image is uploaded on Save
+- Weekly needs ≥ 1 day (inline error); errors go away when the field changes
 - Time → MaterialTimePicker
 
 **States**
@@ -580,7 +584,7 @@ Create a routine with a daily or weekly schedule.
 
 **Android implementation**
 - RoutineEditActivity / activity_routine_edit.xml
-- RoutineGenerator (existing)
+- RoutineGenerator.taskNotes(); RoutineViewModel.save() → CloudinaryClient (petcare/<uid>/routine_<id>)
 - MaterialButtonToggleGroup (frequency), Chip.Filter group (days)
 
 ### R03 · Edit routine & history — Compact
@@ -588,12 +592,12 @@ Create a routine with a daily or weekly schedule.
 Edit or delete an existing routine; see what was completed.
 
 **Components**
-- Editable routine form
+- Editable routine form (same fields as R02, with supplies, notes and image)
 - Text 'Delete routine' button (confirmation dialog)
 - History list: completion records
 
 **Interactions**
-- Delete → dialog; removes the routine and its future tasks
+- Delete → dialog; removes the routine, its image and its future tasks
 - History opens from the routine card
 
 **States**
@@ -641,13 +645,13 @@ Swipe a task row right to complete it.
 
 **Components**
 - Row follows finger
-- tertiaryContainer reveal with check icon (scales up past 40 %)
-- On release: row pops 1→1.03→1, tick draws, strikethrough fades
+- Green reveal with check icon
+- On release: the row returns to its place, ticked and with its title struck through
 - Snackbar with Undo
 
 **Interactions**
-- Swipe right ≥ 40 % → complete
-- Swipe < 40 % → springs back
+- Swipe right ≥ 50 % → complete
+- Swipe < 50 % → springs back
 - Equivalent: checkbox, Mark done button (accessibility)
 
 **States**
@@ -658,7 +662,7 @@ Swipe a task row right to complete it.
 
 **Android implementation**
 - TaskSwipeCallback (ItemTouchHelper) — onChildDraw paints the reveal
-- RecyclerView default item animator must stay
+- onSwiped ends the swipe first (row back in place), then the task is saved
 
 ### G02 · Swipe left to delete — Compact
 
@@ -671,7 +675,7 @@ Swipe a task row left; confirm before deleting.
 - Snackbar 'Task deleted'
 
 **Interactions**
-- Swipe left ≥ 40 % → dialog
+- Swipe left ≥ 50 % → dialog
 - Cancel → row stays
 - Delete → Firestore batch deletes task (+ reminder; routine tasks add skippedDates)
 - Equivalent: delete icon in task details
@@ -773,18 +777,18 @@ Profile, notifications, gestures, storage, about, logout.
 
 **Components**
 - Collapsing medium app bar (title shrinks into a pinned toolbar when scrolling)
-- Profile card (petal shape) → Profile
+- Account card (plain) → Profile
 - Appearance card: segmented System / Light / Dark buttons (MaterialButtonToggleGroup)
 - Switch rows
 - Exposed dropdown
-- List items for storage and about
-- Outlined 'Log out'
+- Outlined buttons 'Saved places' and 'Delete all my photos'; About text
+- Filled 'Log out'
 
 **Interactions**
 - Profile card → Profile (X02)
 - Appearance buttons → theme changes at once and is remembered (X05)
-- Delete all my photos → confirmation dialog → deletes every photo of this user on Cloudinary, clears the photo of each pet, then a snackbar (needs a connection)
-- About → About sheet (X03)
+- Delete all my photos → confirmation dialog → deletes every photo of this user on Cloudinary, clears the photo of each pet and routine, then a snackbar (needs a connection)
+- About: version text only
 - Log out → dialog (X04)
 
 **States**
@@ -847,7 +851,7 @@ Choose System, Light or Dark in Settings. The choice is saved on the device and 
 
 **Components**
 - Section 'Appearance' with a three-segment toggle group: System (default), Light, Dark
-- Selected segment is a filled primary pill; the others are tonal
+- Selected segment is a dark (inverse surface) pill; the others are outlined
 - Dark frame shows the real dark palette (surface #141318, primary #C9BFFF)
 
 **Interactions**
@@ -877,6 +881,7 @@ Pet list on the left, details of the selected pet on the right, beside the navig
 - Two panes (list 2/5, details 3/5) in layout-sw600dp/fragment_pet_list.xml
 - Selected pet card is highlighted (checked state)
 - Details = PetDetailFragment embedded in the right pane, no back arrow
+- Task rows use the full pane width (detail_side_padding), so titles stay on one line
 - Before a pet is chosen the right pane shows 'Select a pet to see its details'
 
 **Interactions**

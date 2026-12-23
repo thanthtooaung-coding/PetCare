@@ -1,3 +1,29 @@
+# Bug-fix round (2026-12-23)
+
+Fixed: row lost after swipe right, wrong name error on Add pet, errors that stayed after a field was filled in, "Walk" on two lines on tablets, no supplies / notes / image on a routine. Found and fixed in the same round: the tasks of a routine came back after its pet or the routine itself was deleted.
+
+| Suite | Result |
+|---|---|
+| Unit tests | **129 run, 0 failed** |
+| Firestore rules, on the running local emulator | **31/31** (new: supplies, notes and image of a routine) |
+| Espresso, phone layout (720x1440), without `ScreenshotTourTest`, `PlacesScreenshotTour`, `CloudinaryIntegrationTest` | **`OK`, 78 tests** in two parts (33 + 45), of which 3 are tablet-only and were skipped |
+| Espresso, tablet layout (1600x900), same classes | **`OK`, 78 tests** (33 + 45), of which 1 is phone-only and was skipped |
+| New `SwipeWithAnimationsTest` (3), `FormFixesTest` (3), `RoutineTasksTest` (3) | The swipe tests and the two delete tests failed on the unfixed code and pass now |
+| Release build | `assembleRelease` signed with the PetCare key (`553184b1...`), installed over the old version on BlueStacks, login kept |
+| By hand, release build, real Firebase and Cloudinary | Both swipes with animations on; the pet, task and routine form errors; the tablet pane; a routine with supplies, notes and an image: saved, reopened, image removed and added again; the supplies and notes in its task. Test data was deleted afterwards |
+
+The Espresso tests ran in a copy of the project with the application id `com.elysha.petcare.uitest`, so the installed app was not touched. The hand tests were done on builds made shortly before the last one; after them only the task generator and the routine delete changed, which `RoutineTasksTest` covers.
+
+Failed runs before the final one: with window and transition animations left on, 1 to 4 tests failed per run, in different places, because taps were lost while a screen was opening. With all three scales at 0 there were no failures.
+
+## Not verified
+
+- **The app froze once** while a map was closing (`PlacesTest`, main thread in MapLibre `nativeDestroy`). Not solved, see KNOWN_ISSUES. The next two complete runs did not show it.
+- Deleting a pet with a routine was not repeated by hand after the fix. That the images are really gone from Cloudinary was not checked there; the app reported no error.
+- The new checks in `firestore.rules` were deployed to the live project after this round and read back (identical to the file). They were tested on the local emulator only.
+
+---
+
 # Onboarding round (2026-12-20)
 
 Three-page onboarding (OB1-OB3) with the supplied illustrations, first-launch flag in SharedPreferences, routing in `SplashActivity`.

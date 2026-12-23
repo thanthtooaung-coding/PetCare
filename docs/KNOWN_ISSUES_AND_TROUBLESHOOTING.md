@@ -3,6 +3,7 @@
 - Firestore rules and the Firebase console setup must be done by the owner (see FIREBASE.md).
 - Reminders are inexact (`setAndAllowWhileIdle`) and may fire a few minutes late; Android 13+ asks for the notification permission.
 - Only a debug APK exists; no release signing.
+- **The app can freeze when a map screen closes** (seen once, 2026-12-23, BlueStacks with the Vulkan renderer, during `PlacesTest.addPlace`). The main thread waits forever in MapLibre's `NativeMapView.nativeDestroy` (`PlaceMapController.onDestroy`, mini map of Add place) while another map is still drawing. Not seen on a real phone, because none was tested. Not fixed; to try: MapLibre's OpenGL build instead of Vulkan.
 - Offline: Firestore's cache lets screens work offline, but writes only sync once online.
 
 # Troubleshooting

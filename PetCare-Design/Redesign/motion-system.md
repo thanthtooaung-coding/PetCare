@@ -26,7 +26,7 @@ Expressive motion is **spring-based**: *spatial* springs move/resize things (sli
 | Progress change | Wavy indicator animates value with 400 ms emphasized | 400 ms |
 | **Task complete (checkbox or swipe right)** | Checkbox tick draws, row title strikethrough fades in, row background cross-fades to tertiaryContainer, row pops (scale 1 → 1.03 → 1) , progress updates, Snackbar "Completed · Undo" | 350 ms |
 | Un-complete | Reverse, no pop | 200 ms |
-| **Swipe right** | Row follows finger; tertiaryContainer reveal with check icon; icon scales up past 40 % threshold | live |
+| **Swipe right** | Row follows finger; tertiaryContainer reveal with check icon; the row returns to its place on release (threshold 50 %) | live |
 | **Swipe left** | errorContainer reveal with trash icon; release past threshold → row springs back and confirm dialog opens | live |
 | Delete confirmed | Row collapses (height → 0) and fades | 250 ms |
 | **Shake** | Haptic tick + dialog; on confirm, all rows animate back to unchecked staggered | 30 ms stagger |

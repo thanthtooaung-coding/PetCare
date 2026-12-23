@@ -21,7 +21,8 @@ users/{uid}                      name, email, createdAt, updatedAt   (never a pa
   careTasks/{taskId}             ownerUid, petId, petName, title, description, category, priority, dueAt,
                                  completed, completedAt, routineId, placeId (optional), reminderEnabled, createdAt, updatedAt
   careRoutines/{routineId}       ownerUid, petId, petName, title, description, category, priority,
-                                 frequency (DAILY|WEEKLY), daysOfWeek, hour, minute, active, reminderEnabled, skippedDates
+                                 frequency (DAILY|WEEKLY), daysOfWeek, hour, minute, active, reminderEnabled, skippedDates,
+                                 supplies (optional), imageUrl (optional, https://res.cloudinary.com/...)
   places/{placeId}               ownerUid, name, category (VETERINARY|GROOMING|DOG_PARK|PET_SHOP|SHELTER|OTHER),
                                  latitude, longitude, address, phone, notes, associatedPetIds, isFavorite, createdAt, updatedAt
   taskCompletions/{id}           ownerUid, taskId, routineId, petId, petName, title, dueAt, completedAt
@@ -31,15 +32,16 @@ users/{uid}                      name, email, createdAt, updatedAt   (never a pa
 ## Rules (`firestore.rules`)
 - Only the signed-in owner can read/write anything under `users/{uid}`; there is no catch-all.
 - Profile may not contain a `password` field; pet name required; `photoUrl` must be an `https://res.cloudinary.com/` URL without `..` (max 500 chars).
-- Task needs a non-empty `title` and boolean `completed`; routine frequency must be DAILY or WEEKLY.
+- Task needs a non-empty `title` and boolean `completed`; routine frequency must be DAILY or WEEKLY; routine `supplies` (300), `description` (the notes, 1000) and `imageUrl` (same check as `photoUrl`) are optional.
 
 - Place needs `name` (1-80), a valid category, numeric `latitude` in -90..90 and `longitude` in -180..180; optional `address` (300), `phone` (30), `notes` (1000), `associatedPetIds` (list, 20), boolean `isFavorite`. A task may carry an optional `placeId` of up to 100 characters.
+- **Owner action (routine fields):** the checks on `supplies`, `description` and `imageUrl` are new. The app works without them, but deploy the rules with the same command as below so the server checks these fields too.
 - **Owner action:** the places rules are in `firestore.rules` but are not live until deployed: `cd rules-test && npx firebase deploy --only firestore:rules --project may-thu-zin-amd --config ../firebase.json` (JDK 21 first on PATH).
 
-Verified by `rules-test` (30 tests, see TESTING.md).
+Verified by `rules-test` (31 tests, see TESTING.md).
 
-## Cloudinary (pet photos)
+## Cloudinary (pet photos and routine images)
 - Cloud name `mbyzaojr`. Put `cloudName`, `apiKey`, `apiSecret` in the git-ignored `cloudinary.properties` (template: `cloudinary.properties.example`); Gradle turns them into `BuildConfig` fields. Without the file the app builds, but photo upload and delete report an error.
-- Images are stored as `petcare/<uid>/<petId>` (one image per pet; saving a new photo replaces it).
-- Deleting a pet deletes its image; deleting the account deletes the whole `petcare/<uid>/` prefix first; Settings > "Delete all my photos" deletes the prefix and clears `photoUrl` on every pet.
+- Images are stored as `petcare/<uid>/<petId>` (one image per pet; saving a new photo replaces it) and `petcare/<uid>/routine_<routineId>` (one optional image per routine).
+- Deleting a routine deletes its image; deleting a pet deletes its image and its routines' images; deleting the account deletes the whole `petcare/<uid>/` prefix first; Settings > "Delete all my photos" deletes the prefix and clears `photoUrl` on every pet and `imageUrl` on every routine.
 - The API secret is inside the APK. Anyone who unpacks it can use your Cloudinary account. Rotate the secret in the Cloudinary console if an APK is shared widely.
