@@ -5,8 +5,10 @@ import android.content.Context;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.elysha.petcare.bin.RecycleBinRepository;
 import com.elysha.petcare.data.cloud.CloudinaryClient;
 import com.elysha.petcare.data.repository.AuthRepository;
+import com.elysha.petcare.data.repository.ExpenseRepository;
 import com.elysha.petcare.data.repository.PetRepository;
 import com.elysha.petcare.data.repository.PlaceRepository;
 import com.elysha.petcare.geo.GeocodingService;
@@ -44,6 +46,8 @@ public class AppContainer {
     public final GeocodingService geocoder;
     public final TaskRepository taskRepository;
     public final RoutineRepository routineRepository;
+    public final RecycleBinRepository recycleBin;
+    public final ExpenseRepository expenseRepository;
     public final ReminderScheduler reminderScheduler;
 
     private final MutableLiveData<Event<Boolean>> sessionExpired = new MutableLiveData<>();
@@ -65,6 +69,8 @@ public class AppContainer {
         geocoder = new NominatimGeocoder(com.elysha.petcare.BuildConfig.GEOCODER_URL, com.elysha.petcare.BuildConfig.GEOCODER_CONTACT);
         taskRepository = new TaskRepository(firestore, authRepository, reminderRepository, this::onDataError);
         routineRepository = new RoutineRepository(firestore, authRepository, reminderRepository, this::onDataError);
+        recycleBin = new RecycleBinRepository(firestore, authRepository, reminderRepository, cloudinary, io, this::reportError);
+        expenseRepository = new ExpenseRepository(firestore, authRepository, this::onDataError);
         reminderScheduler = new ReminderScheduler(app, prefs);
     }
 
@@ -104,6 +110,8 @@ public class AppContainer {
         taskRepository.resetSession();
         routineRepository.resetSession();
         reminderRepository.resetSession();
+        expenseRepository.resetSession();
+        recycleBin.resetSession();
         userRepository.resetSession();
         reminderScheduler.cancelAll();
         prefs.clearSessionState();

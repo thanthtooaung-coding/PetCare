@@ -13,7 +13,7 @@ places/ PlaceValidator, PlaceFilter, PlaceFormState, PlaceLinks, DirectionsLaunc
 `AppContainer` exposes `placeRepository`, `geocoder` and `newLocationProvider()` and resets the repository in `clearSession()`.
 
 ## Dependencies added
-`org.maplibre.gl:android-sdk:13.8.0`, `com.squareup.okhttp3:okhttp:4.12.0` (tile requests with an identifying User-Agent), `com.google.android.gms:play-services-location:21.3.0`, `androidx.constraintlayout:constraintlayout:2.2.1`; test-only `org.json:json:20250517`. No API key is needed by any of them.
+`org.maplibre.gl:android-sdk-opengl:13.8.0` (the OpenGL build; the default Vulkan build could block the main thread when a map closed), `com.squareup.okhttp3:okhttp:4.12.0` (tile requests with an identifying User-Agent), `com.google.android.gms:play-services-location:21.3.0`, `androidx.constraintlayout:constraintlayout:2.2.1`; test-only `org.json:json:20250517`. No API key is needed by any of them.
 
 ## Data model
 `users/{uid}/places/{placeId}`
@@ -43,7 +43,7 @@ Queries are single-field with client-side filtering and sorting (`PlaceFilter`),
 `LocationAccess` runs the explanation dialog, then one `RequestMultiplePermissions` call, and handles denied, services-off and timeout outcomes. `LocationPermissionState` is a pure function of (fine, coarse, asked before, rationale). `LocationProvider.requestOnce()` uses `FusedLocationProviderClient` with a 12 s timeout, falls back to the last known location, removes its callback in every path and stores nothing. Permissions in the manifest: `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`; `uses-feature location/gps required=false`. No background location, no foreground service.
 
 ## Geocoding
-`GeocodingService` is an interface; `NominatimGeocoder` implements it with `HttpURLConnection`, a `RateLimiter` (at least 1.1 s between requests), a small in-memory cache, an identifying User-Agent (`GEOCODER_CONTACT` from `maps.properties`) and a result limit of 5. The UI debounces (`Debouncer`, 900 ms, minimum 3 characters). Failures map to `GeocodingException` and a friendly message. No Overpass, no bulk geocoding.
+`GeocodingService` is an interface; `NominatimGeocoder` implements it with `HttpURLConnection`, a `RateLimiter` (at least 1.1 s between requests), a small in-memory cache, an identifying User-Agent (`GEOCODER_CONTACT` from `maps.properties`) and a result limit of 5. The UI never searches while the user types: a search starts from the arrow in the field or the search key (minimum 3 characters). Repeated addresses are listed once. Failures map to `GeocodingException` and a friendly message. No Overpass, no bulk geocoding.
 
 ## Directions
 `DirectionsLauncher` builds `geo:lat,lng?q=lat,lng(name)`; if no app resolves it, an `https://www.openstreetmap.org/directions` URL; if nothing resolves, a Snackbar. `<queries>` in the manifest declares `geo`, `https` and `tel` so resolution works on Android 11+. No routing inside the app.

@@ -3,16 +3,22 @@ package com.elysha.petcare.viewmodel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
 import com.elysha.petcare.R;
+import com.elysha.petcare.bin.DeletedItem;
+import com.elysha.petcare.bin.RecycleBinRepository;
+import com.elysha.petcare.data.model.CareRoutine;
 import com.elysha.petcare.data.model.CareTask;
 import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.data.model.TaskStatus;
-import com.elysha.petcare.data.repository.AuthRepository;
 import com.elysha.petcare.data.repository.PetRepository;
 import com.elysha.petcare.data.repository.RoutineRepository;
 import com.elysha.petcare.data.repository.TaskRepository;
+import com.elysha.petcare.schedule.ScheduleBuilder;
+import com.elysha.petcare.schedule.SchedulePeriod;
+import com.elysha.petcare.schedule.ScheduleRow;
 import com.elysha.petcare.utils.DateUtils;
 import com.elysha.petcare.utils.ErrorSink;
 import com.elysha.petcare.utils.Event;
@@ -29,6 +35,7 @@ import java.util.List;
 
 public class TaskViewModel extends ViewModel {
     private final TaskRepository repo;
+    private final RecycleBinRepository bin;
     private final ErrorSink errors;
 
     private final LiveData<Resource<List<CareTask>>> tasks;
@@ -37,9 +44,14 @@ public class TaskViewModel extends ViewModel {
     private final MutableLiveData<TaskStatus> statusFilter = new MutableLiveData<>(null);
     private final MutableLiveData<String> petFilter = new MutableLiveData<>(null);
     private final MediatorLiveData<Resource<List<CareTask>>> filtered = new MediatorLiveData<>();
+    private final LiveData<Resource<List<CareRoutine>>> routines;
+    private final MutableLiveData<SchedulePeriod> period = new MutableLiveData<>(new SchedulePeriod(SchedulePeriod.Mode.LIST, LocalDate.now()));
+    private final LiveData<Resource<List<CareTask>>> periodTasks;
+    private final MediatorLiveData<Resource<List<ScheduleRow>>> schedule = new MediatorLiveData<>();
     private final MutableLiveData<Event<UiMessage>> messages = new MutableLiveData<>();
 
-    public TaskViewModel(TaskRepository repo, PetRepository petRepo, RoutineRepository routines, AuthRepository auth, ErrorSink errors) {
+    public TaskViewModel(TaskRepository repo, PetRepository petRepo, RoutineRepository routines, RecycleBinRepository bin, ErrorSink errors) {
+        this.bin = bin;
         this.repo = repo;
         this.errors = errors;
         this.tasks = repo.observeTasks();
@@ -48,6 +60,49 @@ public class TaskViewModel extends ViewModel {
         filtered.addSource(query, q -> recompute());
         filtered.addSource(statusFilter, s -> recompute());
         filtered.addSource(petFilter, p -> recompute());
+        this.routines = routines.observeRoutines();
+        periodTasks = Transformations.switchMap(period, this::tasksOf);
+        schedule.addSource(periodTasks, r -> rebuildSchedule());
+        schedule.addSource(period, p -> rebuildSchedule());
+        schedule.addSource(this.routines, r -> rebuildSchedule());
+        schedule.addSource(statusFilter, s -> rebuildSchedule());
+        schedule.addSource(petFilter, p -> rebuildSchedule());
+    }
+
+    // ---- Daily and weekly schedule ----
+
+    public LiveData<SchedulePeriod> getPeriod() { return period; }
+    public LiveData<Resource<List<ScheduleRow>>> getSchedule() { return schedule; }
+    public SchedulePeriod periodNow() { return period.getValue(); }
+
+    /** Daily and Weekly keep the selected date; the list has no date, so coming back starts at today. */
+    public void setMode(SchedulePeriod.Mode mode) {
+        SchedulePeriod now = periodNow();
+        if (now.mode != mode) period.setValue(new SchedulePeriod(mode, now.mode == SchedulePeriod.Mode.LIST ? LocalDate.now() : now.anchor));
+    }
+
+    public void showDate(LocalDate day) { period.setValue(new SchedulePeriod(periodNow().mode, day)); }
+    public void showNext() { period.setValue(periodNow().next()); }
+    public void showPrevious() { period.setValue(periodNow().previous()); }
+
+    /** The list already holds the last 30 days and everything later; only an older period needs its own query. */
+    private LiveData<Resource<List<CareTask>>> tasksOf(SchedulePeriod p) {
+        if (!p.start().isBefore(LocalDate.now().minusDays(TaskRepository.WINDOW_DAYS - 1))) return tasks;
+        ZoneId zone = ZoneId.systemDefault();
+        return repo.observeRange(DateUtils.startOfDay(p.start(), zone), DateUtils.startOfDay(p.end(), zone));
+    }
+
+    private void rebuildSchedule() {
+        Resource<List<CareTask>> t = periodTasks.getValue();
+        Resource<List<CareRoutine>> r = routines.getValue();
+        if (t == null || periodNow().mode == SchedulePeriod.Mode.LIST) return;
+        if (t.isError() || t.isLoading()) {
+            schedule.setValue(t.isError() ? Resource.error(t.error) : Resource.loading());
+            return;
+        }
+        schedule.setValue(Resource.success(ScheduleBuilder.build(periodNow(), t.data,
+                r != null && r.isSuccess() ? r.data : new ArrayList<>(), statusFilter.getValue(), petFilter.getValue(),
+                new Date(), ZoneId.systemDefault())));
     }
 
     private void recompute() {
@@ -68,6 +123,9 @@ public class TaskViewModel extends ViewModel {
 
     public void setQuery(String q) { query.setValue(q == null ? "" : q); }
     public void setStatusFilter(TaskStatus s) { statusFilter.setValue(s); }
+    public String getPetFilter() { return petFilter.getValue(); }
+    /** Shows the list again after the schedule used the same screen. */
+    public void refreshList() { recompute(); }
     public void setPetFilter(String petId) { petFilter.setValue(petId); }
     public TaskStatus getStatusFilter() { return statusFilter.getValue(); }
 
@@ -96,9 +154,9 @@ public class TaskViewModel extends ViewModel {
         repo.saveTask(task).addOnFailureListener(Runnable::run, errors::report);
     }
 
+    /** Moves the task to the Recycle Bin; the bin announces it, with Undo. */
     public void delete(CareTask task) {
-        repo.deleteTask(task, ZoneId.systemDefault()).addOnFailureListener(Runnable::run, errors::report);
-        messages.setValue(new Event<>(new UiMessage(R.string.task_deleted, null)));
+        bin.delete(new DeletedItem(DeletedItem.Type.TASK, task.getId(), task.getTitle())).addOnFailureListener(Runnable::run, errors::report);
     }
 
     public void setCompleted(CareTask task, boolean done) {

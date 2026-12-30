@@ -3,6 +3,7 @@ package com.elysha.petcare.data.repository;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.elysha.petcare.bin.SoftDelete;
 import com.elysha.petcare.data.firebase.ChunkedBatch;
 import com.elysha.petcare.data.firebase.FirestoreRefs;
 import com.elysha.petcare.data.firebase.QueryLiveData;
@@ -56,7 +57,11 @@ public class RoutineRepository {
     public Task<List<CareRoutine>> currentRoutines() {
         String uid = auth.uid();
         if (uid == null) return Tasks.forResult(new java.util.ArrayList<>());
-        return col(uid).get(Source.CACHE).onSuccessTask(s -> Tasks.forResult(s.toObjects(CareRoutine.class)));
+        return col(uid).get(Source.CACHE).onSuccessTask(s -> {
+            List<CareRoutine> out = new java.util.ArrayList<>();
+            for (QueryDocumentSnapshot d : s) if (!SoftDelete.isDeleted(d)) out.add(d.toObject(CareRoutine.class));
+            return Tasks.forResult(out);
+        });
     }
 
     private CollectionReference col(String uid) { return FirestoreRefs.sub(db, uid, FirestoreRefs.ROUTINES); }
@@ -73,7 +78,7 @@ public class RoutineRepository {
         routine.setUpdatedAt(null);
         Task<Void> write = ref.set(routine);
         if (isNew) return write;
-        return write.continueWithTask(t -> removeUpcomingTasks(uid, ref.getId(), false));
+        return write.continueWithTask(t -> removeUpcomingTasks(uid, ref.getId()));
     }
 
     /** An id for a new routine whose image must be uploaded before the routine is saved. */
@@ -96,16 +101,15 @@ public class RoutineRepository {
         });
     }
 
-    /** With {@code andRoutine} the routine goes in the same batch, so its tasks are never missing while it still exists. */
-    private Task<Void> removeUpcomingTasks(String uid, String routineId, boolean andRoutine) {
+    private Task<Void> removeUpcomingTasks(String uid, String routineId) {
         Date now = new Date();
         return FirestoreRefs.sub(db, uid, FirestoreRefs.TASKS).whereEqualTo("routineId", routineId).get().continueWithTask(t -> {
             if (!t.isSuccessful()) return Tasks.forException(t.getException());
             ChunkedBatch batch = new ChunkedBatch(db);
-            if (andRoutine) batch.next().delete(col(uid).document(routineId));
             for (QueryDocumentSnapshot d : t.getResult()) {
                 Boolean completed = d.getBoolean("completed");
                 Date due = d.getDate("dueAt");
+                if (SoftDelete.isDeleted(d)) continue; // stays in the Recycle Bin
                 if (Boolean.TRUE.equals(completed) || due == null || !due.after(now)) continue;
                 batch.next().delete(d.getReference());
                 reminders.addDeleteToBatch(batch.next(), uid, d.getId());
@@ -121,12 +125,6 @@ public class RoutineRepository {
         Task<Void> write = col(uid).document(routine.getId()).update("active", active,
                 "updatedAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
         if (active) return write;
-        return write.continueWithTask(t -> removeUpcomingTasks(uid, routine.getId(), false));
-    }
-
-    public Task<Void> deleteRoutine(CareRoutine routine) {
-        String uid = auth.uid();
-        if (uid == null || routine.getId() == null) return Tasks.forException(new IllegalStateException("Not signed in"));
-        return removeUpcomingTasks(uid, routine.getId(), true);
+        return write.continueWithTask(t -> removeUpcomingTasks(uid, routine.getId()));
     }
 }

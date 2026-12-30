@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const { initializeTestEnvironment, assertFails, assertSucceeds } = require('@firebase/rules-unit-testing');
-const { doc, getDoc, setDoc, deleteDoc, collection, getDocs, writeBatch, serverTimestamp, deleteField, updateDoc } = require('firebase/firestore');
+const { doc, getDoc, setDoc, deleteDoc, collection, getDocs, writeBatch, serverTimestamp, deleteField, updateDoc, query, where } = require('firebase/firestore');
 
 let env;
 
@@ -26,6 +26,8 @@ const pet = { name: 'Milo', species: 'Cat', photoUrl: 'https://res.cloudinary.co
 const task = { title: 'Feed Milo', completed: false };
 const place = { placeId: 'x1', ownerUid: 'alice', name: 'Happy Paws Vet', category: 'VETERINARY', address: '1 Main St', latitude: 16.84, longitude: 96.17, phone: '+95 9 123 456', notes: null, associatedPetIds: ['p1'], isFavorite: false, createdAt: new Date(), updatedAt: new Date() };
 const routine = { title: 'Morning walk', frequency: 'DAILY' };
+
+const expense = { ownerUid: 'alice', title: 'Vet visit', amountMinor: 4500, currency: 'USD', category: 'VETERINARY', date: new Date(), petIds: ['p1'], petNames: ['Milo'], notes: null, nextDate: null };
 
 test('anonymous users are denied everywhere', async () => {
   await assertFails(getDoc(doc(anon(), 'users/alice')));
@@ -140,6 +142,7 @@ const COLLECTIONS = {
   taskCompletions: { taskId: 't1', completedAt: new Date() },
   reminders: { taskId: 't1', title: 'Feed Milo' },
   places: place,
+  expenses: expense,
 };
 
 for (const [name, data] of Object.entries(COLLECTIONS)) {
@@ -216,4 +219,56 @@ test('careTasks: optional placeId must be a short string or null', async () => {
 test('places: nothing is readable or writable outside the owner path', async () => {
   await assertFails(setDoc(doc(alice(), 'places/pl1'), place));
   await assertFails(setDoc(doc(alice(), 'users/bob/places/pl1'), place));
+});
+
+// ---- Recycle Bin -----------------------------------------------------------------------------------------------
+const DAY = 24 * 3600 * 1000;
+const deletedNow = () => { const d = new Date(); return { deletedAt: d, expireAt: new Date(d.getTime() + 30 * DAY) }; };
+
+for (const [name, data] of Object.entries({ pets: pet, careTasks: task, careRoutines: routine, places: place, expenses: expense, taskCompletions: COLLECTIONS.taskCompletions })) {
+  test(`${name}: a record can be moved to the bin for exactly 30 days, restored and deleted`, async () => {
+    const ref = doc(alice(), `users/alice/${name}/b1`);
+    await assertSucceeds(setDoc(ref, data));
+    const now = new Date();
+    await assertFails(updateDoc(ref, { deletedAt: now, expireAt: new Date(now.getTime() + 29 * DAY) }));
+    await assertFails(updateDoc(ref, { deletedAt: now }));
+    await assertFails(updateDoc(ref, { expireAt: now }));
+    await assertFails(updateDoc(ref, { deletedAt: 'yesterday', expireAt: 'today' }));
+    await assertSucceeds(updateDoc(ref, deletedNow()));
+    await assertSucceeds(updateDoc(ref, { deletedAt: deleteField(), expireAt: deleteField() }));
+    await assertSucceeds(deleteDoc(ref));
+  });
+}
+
+test('bin: another user can neither delete into it, restore from it nor query it', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'users/alice/pets/b2'), { ...pet, ...deletedNow() });
+  });
+  await assertFails(updateDoc(doc(bob(), 'users/alice/pets/b2'), { deletedAt: deleteField(), expireAt: deleteField() }));
+  await assertFails(getDocs(query(collection(bob(), 'users/alice/pets'), where('deletedAt', '>', new Date(0)))));
+  await assertSucceeds(getDocs(query(collection(alice(), 'users/alice/pets'), where('deletedAt', '>', new Date(0)))));
+});
+
+// ---- Expenses --------------------------------------------------------------------------------------------------
+test('expenses: owner can create, change and delete, also shared between pets', async () => {
+  const ref = doc(alice(), 'users/alice/expenses/e1');
+  await assertSucceeds(setDoc(ref, expense));
+  await assertSucceeds(setDoc(ref, { ...expense, petIds: ['p1', 'p2'], petNames: ['Milo', 'Biscuit'], amountMinor: 5000 }));
+  await assertSucceeds(deleteDoc(ref));
+});
+
+test('expenses: invalid values are refused', async () => {
+  const bad = [{ amountMinor: 0 }, { amountMinor: -5 }, { amountMinor: 12.5 }, { amountMinor: '45' }, { currency: 'usd' }, { currency: null },
+    { category: 'CARS' }, { date: 'today' }, { petIds: [], petNames: [] }, { petNames: [] }, { title: '' }, { ownerUid: 'bob' },
+    { notes: 'x'.repeat(1001) }, { nextDate: 'soon' }];
+  for (const b of bad) await assertFails(setDoc(doc(alice(), 'users/alice/expenses/e2'), { ...expense, ...b }));
+});
+
+// ---- Pet health ------------------------------------------------------------------------------------------------
+test('pets: health lists are optional and limited to 50 entries', async () => {
+  const ref = doc(alice(), 'users/alice/pets/h1');
+  await assertSucceeds(setDoc(ref, pet));
+  await assertSucceeds(setDoc(ref, { ...pet, allergies: [{ name: 'Chicken', type: 'FOOD', severity: 'MILD' }], vaccinations: [], favouriteToys: [{ name: 'Ball' }] }));
+  await assertFails(setDoc(ref, { ...pet, allergies: Array(51).fill({ name: 'x' }) }));
+  await assertFails(setDoc(ref, { ...pet, vaccinations: 'rabies' }));
 });

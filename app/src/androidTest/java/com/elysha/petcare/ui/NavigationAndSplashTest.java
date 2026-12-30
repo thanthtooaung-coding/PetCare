@@ -76,7 +76,9 @@ public class NavigationAndSplashTest {
         registerThroughUi("Elysha Test", uniqueEmail(), "Password123");
         addPet("Milo", "Cat");
         // The first pet is selected automatically: its details appear in the right-hand pane without leaving the tab.
-        waitFor(withId(R.id.delete_pet), 8000);
+        waitFor(allOf(withId(R.id.name), withText("Milo")), 8000);
+        onView(withId(R.id.delete_pet)).perform(androidx.test.espresso.action.ViewActions.scrollTo()).check(matches(isDisplayed())); // below the health and spending cards
+        onView(withId(R.id.name)).perform(androidx.test.espresso.action.ViewActions.scrollTo());
         onView(allOf(withId(R.id.name), withText("Milo"))).check(matches(isDisplayed()));
         onView(withId(R.id.search)).check(matches(isDisplayed()));
         int[] list = new int[2];
@@ -98,7 +100,9 @@ public class NavigationAndSplashTest {
         registerThroughUi("Elysha Test", uniqueEmail(), "Password123");
         addPet("Milo", "Cat");
         onView(allOf(withId(R.id.pet_name), withText("Milo"))).perform(click());
-        waitFor(withId(R.id.delete_pet), 5000);
+        waitFor(allOf(withId(R.id.name), withText("Milo")), 5000);
+        onView(withId(R.id.delete_pet)).perform(androidx.test.espresso.action.ViewActions.scrollTo()).check(matches(isDisplayed())); // below the health and spending cards
+        onView(withId(R.id.name)).perform(androidx.test.espresso.action.ViewActions.scrollTo());
         androidx.test.espresso.Espresso.pressBack();
         waitFor(withId(R.id.search), 5000);
     }

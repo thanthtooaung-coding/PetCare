@@ -19,6 +19,8 @@ public class AppPreferences {
     private static final String KEY_LOCATION_ASKED = "location_permission_asked";
     private static final String KEY_SCHEDULED = "scheduled_reminder_ids";
 
+    private static final String KEY_CURRENCY = "expense_currency";
+
     private final SharedPreferences prefs;
 
     public AppPreferences(Context context) {
@@ -61,6 +63,10 @@ public class AppPreferences {
     public boolean notificationPermissionAsked() { return prefs.getBoolean(KEY_NOTIF_ASKED, false); }
     public void setNotificationPermissionAsked(boolean v) { prefs.edit().putBoolean(KEY_NOTIF_ASKED, v).apply(); }
 
+    /** Currency of the last saved expense, or null. */
+    public String currency() { return prefs.getString(KEY_CURRENCY, null); }
+    public void setCurrency(String code) { prefs.edit().putString(KEY_CURRENCY, code).apply(); }
+
     public Set<String> scheduledReminderIds() {
         return new HashSet<>(prefs.getStringSet(KEY_SCHEDULED, new HashSet<>()));
     }
@@ -71,6 +77,6 @@ public class AppPreferences {
 
     /** Called on logout so the next user starts clean. Device preferences like shake stay. */
     public void clearSessionState() {
-        prefs.edit().remove(KEY_SCHEDULED).apply();
+        prefs.edit().remove(KEY_SCHEDULED).remove(KEY_CURRENCY).apply();
     }
 }

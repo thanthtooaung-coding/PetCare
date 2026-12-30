@@ -9,6 +9,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -16,16 +17,21 @@ import com.elysha.petcare.R;
 import com.elysha.petcare.data.model.CareTask;
 import com.elysha.petcare.data.model.Choices;
 import com.elysha.petcare.data.model.Pet;
+import com.elysha.petcare.expenses.Money;
 import com.elysha.petcare.ui.common.BaseFragment;
+import com.elysha.petcare.ui.expenses.ExpensesActivity;
 import com.elysha.petcare.ui.tasks.TaskAdapter;
 import com.elysha.petcare.ui.tasks.TaskEditActivity;
 import com.elysha.petcare.utils.DateUtils;
 import com.elysha.petcare.utils.UiUtils;
+import com.elysha.petcare.viewmodel.ExpenseViewModel;
 import com.elysha.petcare.viewmodel.PetViewModel;
 import com.elysha.petcare.viewmodel.TaskViewModel;
+import com.elysha.petcare.viewmodel.ViewModelFactory;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -55,6 +61,9 @@ public class PetDetailFragment extends BaseFragment {
     private TaskAdapter adapter;
     private boolean embedded;
     private View root;
+    private HealthSection allergies;
+    private HealthSection vaccinations;
+    private HealthSection toys;
 
     @Nullable
     @Override
@@ -107,6 +116,19 @@ public class PetDetailFragment extends BaseFragment {
         v.findViewById(R.id.add_task).setOnClickListener(x -> startActivity(TaskEditActivity.intent(requireContext(), null, petId)));
         v.findViewById(R.id.delete_pet).setOnClickListener(x -> confirmDelete());
 
+        allergies = new HealthSection(v.findViewById(R.id.allergies), R.drawable.ic_allergy, R.string.health_allergies);
+        vaccinations = new HealthSection(v.findViewById(R.id.vaccinations), R.drawable.ic_vaccines, R.string.health_vaccinations);
+        toys = new HealthSection(v.findViewById(R.id.toys), R.drawable.ic_toys, R.string.health_toys);
+
+        ExpenseViewModel expenses = new ViewModelProvider(this, new ViewModelFactory(container())).get(ExpenseViewModel.class);
+        expenses.setPet(petId);
+        v.findViewById(R.id.open_spending).setOnClickListener(x -> startActivity(ExpensesActivity.intent(requireContext(), petId)));
+        expenses.getSummary().observe(getViewLifecycleOwner(), r -> {
+            if (r == null || !r.isSuccess()) return;
+            ((TextView) v.findViewById(R.id.spending_month)).setText(Money.format(r.data.thisMonth, r.data.currency));
+            ((TextView) v.findViewById(R.id.spending_total)).setText(getString(R.string.exp_all_time_fmt, Money.format(r.data.total, r.data.currency)));
+        });
+
         petVm.getPets().observe(getViewLifecycleOwner(), r -> {
             if (r == null || !r.isSuccess()) return;
             Pet p = petVm.getPetById(petId);
@@ -136,26 +158,36 @@ public class PetDetailFragment extends BaseFragment {
         photo.setImageResource(R.drawable.ic_pet_placeholder);
         container().imageLoader.load(photo, p.getPhotoUrl(), 560);
 
-        StringBuilder sb = new StringBuilder();
+        ViewGroup facts = root.findViewById(R.id.details);
+        facts.removeAllViews();
         String age = DateUtils.ageText(p.getBirthday(), LocalDate.now(), ZoneId.systemDefault());
-        sb.append(requireContext().getString(R.string.detail_age, age == null || age.isEmpty() ? requireContext().getString(R.string.age_unknown) : age)).append('\n');
-        sb.append(requireContext().getString(R.string.detail_gender, requireContext().getString(Choices.genderLabel(p.getGender())))).append('\n');
-        if (p.getBirthday() != null) sb.append(requireContext().getString(R.string.detail_birthday, UiUtils.formatDate(requireContext(), p.getBirthday()))).append('\n');
-        if (p.getWeight() != null) sb.append(requireContext().getString(R.string.detail_weight, p.getWeight())).append('\n');
-        if (p.getDescription() != null && !p.getDescription().trim().isEmpty()) {
-            sb.append(requireContext().getString(R.string.detail_notes, p.getDescription()));
-        }
-        ((TextView) root.findViewById(R.id.details)).setText(sb.toString().trim());
+        addFact(facts, R.string.fact_age, age == null || age.isEmpty() ? getString(R.string.age_unknown) : age);
+        addFact(facts, R.string.fact_gender, getString(Choices.genderLabel(p.getGender())));
+        if (p.getBirthday() != null) addFact(facts, R.string.fact_birthday, UiUtils.formatDate(requireContext(), p.getBirthday()));
+        if (p.getWeight() != null) addFact(facts, R.string.fact_weight, getString(R.string.fact_weight_fmt, NumberFormat.getInstance().format(p.getWeight())));
+        if (p.getDescription() != null && !p.getDescription().trim().isEmpty()) addFact(facts, R.string.fact_notes, p.getDescription().trim());
+
+        HealthText text = new HealthText(requireContext());
+        allergies.show(p.getAllergies(), text::allergy, null, null);
+        vaccinations.show(p.getVaccinations(), text::vaccination, null, null);
+        toys.show(p.getFavouriteToys(), text::toy, null, null);
+    }
+
+    private void addFact(ViewGroup box, int label, String value) {
+        View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_fact, box, false);
+        ((TextView) row.findViewById(R.id.fact_label)).setText(label);
+        ((TextView) row.findViewById(R.id.fact_value)).setText(value);
+        box.addView(row);
     }
 
     private void confirmDelete() {
         if (pet == null) return;
-        new MaterialAlertDialogBuilder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext(), R.style.PetCare_Dialog_Destructive)
                 .setTitle(requireContext().getString(R.string.delete_pet_title, pet.getName()))
                 .setMessage(requireContext().getString(R.string.delete_pet_message, pet.getName()))
                 .setPositiveButton(R.string.delete, (d, w) -> {
+                    if (!embedded) requireActivity().finish(); // first, so the Undo message goes to the screen that stays
                     petVm.deletePet(pet);
-                    if (!embedded) requireActivity().finish();
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();

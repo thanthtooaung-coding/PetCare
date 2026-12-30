@@ -46,8 +46,8 @@ public class DarkThemeTest {
         signOut();
         int dark = surfaceColor(AppCompatDelegate.MODE_NIGHT_YES);
         int light = surfaceColor(AppCompatDelegate.MODE_NIGHT_NO);
-        assertEquals("dark surface from values-night/colors.xml", 0xFF141318, dark);
-        assertEquals("light surface from values/colors.xml", 0xFFFDF8FF, light);
+        assertEquals("dark surface from values-night/colors.xml", 0xFF15131E, dark);
+        assertEquals("light surface from values/colors.xml", 0xFFF8F7FC, light);
         assertNotEquals(dark, light);
     }
 }

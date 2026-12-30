@@ -52,4 +52,11 @@ public class CloudinaryClientTest {
         assertTrue(id.startsWith(CloudinaryClient.userPrefix("u1")));
         assertNotEquals(CloudinaryClient.publicId("u1", "x"), id);
     }
+
+    @Test public void toyPhotosBelongToTheUserAndNeverReplaceAPetPhoto() {
+        String id = CloudinaryClient.toyPublicId("u1", "x");
+        assertEquals("petcare/u1/toy_x", id);
+        assertTrue(id.startsWith(CloudinaryClient.userPrefix("u1")));
+        assertNotEquals(CloudinaryClient.publicId("u1", "x"), id);
+    }
 }

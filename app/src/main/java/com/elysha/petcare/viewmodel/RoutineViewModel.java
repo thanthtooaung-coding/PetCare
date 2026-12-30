@@ -7,6 +7,8 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.elysha.petcare.bin.DeletedItem;
+import com.elysha.petcare.bin.RecycleBinRepository;
 import com.elysha.petcare.data.cloud.CloudinaryClient;
 import com.elysha.petcare.data.cloud.PhotoCodec;
 import com.elysha.petcare.data.model.CareRoutine;
@@ -32,6 +34,7 @@ import java.util.concurrent.ExecutorService;
 
 public class RoutineViewModel extends ViewModel {
     private final RoutineRepository repo;
+    private final RecycleBinRepository bin;
     private final TaskRepository taskRepo;
     private final LiveData<Resource<List<CareRoutine>>> routines;
     private final LiveData<Resource<List<CareTask>>> tasks;
@@ -44,8 +47,10 @@ public class RoutineViewModel extends ViewModel {
     private final ExecutorService io;
     private final MutableLiveData<Resource<Boolean>> saveState = new MutableLiveData<>();
 
-    public RoutineViewModel(RoutineRepository repo, TaskRepository taskRepo, PetRepository petRepo, AuthRepository auth,
+    public RoutineViewModel(RoutineRepository repo, TaskRepository taskRepo, PetRepository petRepo,
+                            RecycleBinRepository bin, AuthRepository auth,
                             CloudinaryClient cloud, android.content.Context context, ExecutorService io, ErrorSink errors) {
+        this.bin = bin;
         this.auth = auth;
         this.cloud = cloud;
         this.context = context;
@@ -152,17 +157,9 @@ public class RoutineViewModel extends ViewModel {
         repo.setActive(routine, active).addOnFailureListener(Runnable::run, errors::report);
     }
 
+    /** Moves the routine to the Recycle Bin and removes its upcoming unfinished tasks. */
     public void delete(CareRoutine routine) {
-        String uid = auth.uid();
-        repo.deleteRoutine(routine).addOnFailureListener(Runnable::run, errors::report).addOnSuccessListener(Runnable::run, v -> {
-            if (routine.getImageUrl() == null || uid == null || !cloud.isConfigured()) return;
-            io.execute(() -> {
-                try {
-                    cloud.deleteImage(CloudinaryClient.routinePublicId(uid, routine.getId()));
-                } catch (java.io.IOException e) {
-                    errors.report(e);
-                }
-            });
-        });
+        bin.delete(new DeletedItem(DeletedItem.Type.ROUTINE, routine.getId(), routine.getTitle()))
+                .addOnFailureListener(Runnable::run, errors::report);
     }
 }

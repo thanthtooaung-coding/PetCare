@@ -42,7 +42,7 @@ public class PetAndTaskEditTest {
         openTab(R.id.nav_pets);
         waitFor(allOf(withId(R.id.pet_name), withText(name)), 10000);
         onView(allOf(withId(R.id.pet_name), withText(name))).perform(click());
-        waitFor(withId(R.id.delete_pet), 5000);
+        waitFor(allOf(withId(R.id.name), withText(name)), 5000); // the delete button is further down the page
     }
 
     @Test public void editingAPetChangesItsNameEverywhere() {

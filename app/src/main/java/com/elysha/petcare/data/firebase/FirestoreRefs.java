@@ -14,7 +14,9 @@ public final class FirestoreRefs {
     public static final String REMINDERS = "reminders";
     public static final String PLACES = "places";
 
-    public static final String[] USER_SUBCOLLECTIONS = {PETS, TASKS, ROUTINES, COMPLETIONS, REMINDERS, PLACES};
+    public static final String EXPENSES = "expenses";
+
+    public static final String[] USER_SUBCOLLECTIONS = {PETS, TASKS, ROUTINES, COMPLETIONS, REMINDERS, PLACES, EXPENSES};
 
     private FirestoreRefs() {
     }

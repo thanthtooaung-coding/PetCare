@@ -62,21 +62,24 @@ public class TaskAdapter extends ListAdapter<CareTask, TaskAdapter.Holder> {
 
     @Override
     public void onBindViewHolder(@NonNull Holder h, int position) {
-        CareTask t = getItem(position);
+        bind(h, getItem(position), listener);
+    }
+
+    /** Shared with the schedule, so a task looks the same in every list. */
+    static void bind(Holder h, CareTask t, Listener listener) {
         Context c = h.itemView.getContext();
         TaskStatus status = TaskStatus.of(t, new Date());
         h.title.setText(t.getTitle());
         com.elysha.petcare.ui.common.CategoryStyle.apply(h.icon, t.getCategory());
         ((com.google.android.material.card.MaterialCardView) h.itemView).setCardBackgroundColor(
-                com.google.android.material.color.MaterialColors.getColor(h.itemView, t.isCompleted()
-                        ? com.google.android.material.R.attr.colorTertiaryContainer : com.google.android.material.R.attr.colorSurfaceContainer));
+                androidx.core.content.ContextCompat.getColor(c, t.isCompleted() ? R.color.success_container : R.color.card));
         h.title.setPaintFlags(t.isCompleted()
                 ? h.title.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
                 : h.title.getPaintFlags() & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
         h.subtitle.setText(c.getString(R.string.task_subtitle_fmt, t.getPetName() == null ? "" : t.getPetName(),
                 c.getString(Choices.categoryLabel(t.getCategory()))));
         h.due.setText(UiUtils.formatDateTime(c, t.getDueAt()));
-        h.status.setText(UiUtils.statusLabel(c, status));
+        com.elysha.petcare.ui.common.StatusStyle.apply(h.status, status);
         h.status.setVisibility(View.VISIBLE);
         h.check.setOnCheckedChangeListener(null);
         h.check.setChecked(t.isCompleted());

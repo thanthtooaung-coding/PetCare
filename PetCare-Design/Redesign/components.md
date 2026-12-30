@@ -1,17 +1,19 @@
 # Components
 
+> The shared styles and their current look are listed in `design-system.md`; radii in `shape-system.md`. Where the table below still says pill, tonal amber or filled field, those two files win.
+
 Every component below is implemented with the **Views-based Material Components 1.14.0** (no Compose). "XML style" is the actual style/class used.
 
 | Component | Expressive treatment | XML implementation |
 |---|---|---|
-| Filled button | Pill, 56 dp tall (medium size), shape morphs to Large on press, label Label Large emphasized | `Widget.Material3Expressive.Button` |
+| Filled button | 16 dp corners, 56 dp tall (medium size), shape morphs to Large on press, label Label Large emphasized | `Widget.Material3Expressive.Button` |
 | Tonal button | secondaryContainer fill; secondary actions | `Widget.Material3Expressive.Button.TonalButton` |
 | Outlined / Text button | Cancel, tertiary actions | `…Button.OutlinedButton`, `…Button.TextButton` |
 | Icon button | 48 dp, standard / filled / tonal | `Widget.Material3Expressive.Button.IconButton(.Filled/.Tonal)` |
 | Button group (routine frequency) | Connected Daily/Weekly buttons | `MaterialButtonToggleGroup` with outlined expressive buttons |
-| Extended FAB | Small (56 dp) squircle, secondaryContainer, icon + label | `Widget.Material3Expressive.ExtendedFloatingActionButton.Small` + `backgroundTint` secondaryContainer |
+| Extended FAB | Small (56 dp) squircle, purple with white text, icon + label | `Widget.Material3Expressive.ExtendedFloatingActionButton.Small` + `backgroundTint` secondaryContainer |
 | Card | Filled, no elevation, surfaceContainer, Large corners; hero = Petal | `Widget.Material3.CardView.Filled` + `shapeAppearance` |
-| Text field | Filled, helper/error text, leading icon, end icon for passwords | `Widget.Material3.TextInputLayout.FilledBox` |
+| Text field | Outlined on white (since 2026-12-30), helper/error text, leading icon, end icon for passwords | `Widget.Material3.TextInputLayout.FilledBox` |
 | Dropdown | Exposed dropdown menu | `…TextInputLayout.FilledBox.ExposedDropdownMenu` |
 | Search field | Pill field with leading search icon | `PetCare.SearchField` (FilledBox, 50 % corners, no underline) |
 | Chip | Filter chips (task status, weekdays) and assist chips (dashboard quick actions) | `Widget.Material3.Chip.Filter`, `Chip.Assist` |

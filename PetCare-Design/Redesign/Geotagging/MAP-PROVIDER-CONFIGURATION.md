@@ -17,7 +17,7 @@ Code that decides where tiles come from: `map/MapStyleProvider` only. Code for g
 
 ## OpenStreetMap policies the app follows
 - **Tile usage policy**: no bulk download, no offline tile packs, no pre-fetching, an identifying User-Agent on tile requests, normal caching by the map SDK, visible attribution. The public tile server gives no uptime guarantee and may block heavy apps.
-- **Nominatim usage policy**: at most 1 request per second, identifying User-Agent, results cached, no autocomplete on every keystroke (the app waits 900 ms and 3 characters), no bulk geocoding.
+- **Nominatim usage policy**: at most 1 request per second, identifying User-Agent, results cached, no autocomplete (the app searches only when the user asks, from 3 characters), no bulk geocoding.
 - **Attribution**: "© OpenStreetMap contributors" is always on screen and links to openstreetmap.org/copyright.
 
 ## Choosing a production provider

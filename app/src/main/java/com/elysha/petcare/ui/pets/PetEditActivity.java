@@ -67,6 +67,7 @@ public class PetEditActivity extends BaseActivity {
     private LinearProgressIndicator progress;
     private View saveButton;
     private String[] genderLabels;
+    private PetHealthEditor health;
 
     private final ActivityResultLauncher<PickVisualMediaRequest> picker =
             registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
@@ -76,6 +77,18 @@ public class PetEditActivity extends BaseActivity {
                     photo.setImageURI(uri);
                 }
             });
+
+    /** Set while the picker is open for a toy; gone when the screen was recreated meanwhile, and the dialog with it. */
+    private java.util.function.Consumer<Uri> onToyPhoto;
+    private final ActivityResultLauncher<PickVisualMediaRequest> toyPicker =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null && onToyPhoto != null) onToyPhoto.accept(uri);
+                onToyPhoto = null;
+            });
+
+    private static PickVisualMediaRequest imagesOnly() {
+        return new PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build();
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle state) {
@@ -105,6 +118,11 @@ public class PetEditActivity extends BaseActivity {
         genderLabels = new String[Choices.GENDERS.length];
         for (int i = 0; i < genderLabels.length; i++) genderLabels[i] = getString(Choices.GENDER_LABELS[i]);
         UiUtils.setupDropdown(gender, genderLabels);
+
+        health = new PetHealthEditor(this, onPicked -> {
+            onToyPhoto = onPicked;
+            toyPicker.launch(imagesOnly());
+        });
 
         String id = getIntent().getStringExtra(EXTRA_ID);
         if (state == null) {
@@ -143,6 +161,7 @@ public class PetEditActivity extends BaseActivity {
                 photo.setImageURI(newPhoto);
             }
             removePhoto = state.getBoolean(STATE_REMOVE);
+            health.restore(state);
             String b = state.getString(STATE_BIRTHDAY);
             if (b != null) {
                 birthday = LocalDate.parse(b);
@@ -175,6 +194,7 @@ public class PetEditActivity extends BaseActivity {
         }
         if (p.getWeight() != null) weight.setText(String.format(Locale.US, "%s", trim(p.getWeight())));
         notes.setText(p.getDescription());
+        health.show(p.getAllergies(), p.getVaccinations(), p.getFavouriteToys());
         if (p.getPhotoUrl() != null) container.imageLoader.load(photo, p.getPhotoUrl(), 480);
     }
 
@@ -193,8 +213,7 @@ public class PetEditActivity extends BaseActivity {
     private void showPhotoSheet() {
         boolean hasPhoto = newPhoto != null || (!removePhoto && editing != null && editing.getPhotoUrl() != null);
         PhotoSheet.show(this, R.string.pet_photo, hasPhoto,
-                () -> picker.launch(new PickVisualMediaRequest.Builder()
-                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build()),
+                () -> picker.launch(imagesOnly()),
                 () -> {
                     newPhoto = null;
                     removePhoto = true;
@@ -213,7 +232,10 @@ public class PetEditActivity extends BaseActivity {
         UiUtils.setFieldError(speciesLayout, errs.species, R.string.error_species_required, R.string.error_species_required);
         UiUtils.setFieldError(weightLayout, errs.weight, R.string.error_weight_invalid, R.string.error_weight_invalid);
         UiUtils.setFieldError(birthdayLayout, errs.date, R.string.error_birthday_future, R.string.error_birthday_future);
-        if (errs.hasErrors()) return;
+        if (errs.hasErrors()) {
+            UiUtils.showFirstError(findViewById(R.id.root));
+            return;
+        }
 
         Pet p = editing != null ? editing : new Pet();
         String oldPhoto = editing == null ? null : editing.getPhotoUrl();
@@ -225,6 +247,7 @@ public class PetEditActivity extends BaseActivity {
         p.setBirthday(bday);
         p.setWeight(Validators.parseWeight(w));
         p.setDescription(text(notes));
+        health.writeTo(p);
         saving = true;
         vm.savePet(p, newPhoto, removePhoto, oldPhoto);
     }
@@ -234,6 +257,7 @@ public class PetEditActivity extends BaseActivity {
         super.onSaveInstanceState(out);
         if (newPhoto != null) out.putString(STATE_PHOTO, newPhoto.toString());
         out.putBoolean(STATE_REMOVE, removePhoto);
+        health.save(out);
         if (birthday != null) out.putString(STATE_BIRTHDAY, birthday.toString());
     }
 }

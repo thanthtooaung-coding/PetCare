@@ -13,7 +13,6 @@ import androidx.annotation.Nullable;
 
 import com.elysha.petcare.BuildConfig;
 import com.elysha.petcare.R;
-import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.ui.auth.LoginActivity;
 import com.elysha.petcare.ui.common.BaseFragment;
 import com.elysha.petcare.utils.UiUtils;
@@ -23,7 +22,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.snackbar.Snackbar;
 
-import java.util.List;
 
 public class SettingsFragment extends BaseFragment {
     private SettingsViewModel vm;
@@ -87,8 +85,10 @@ public class SettingsFragment extends BaseFragment {
         shake.setChecked(vm.shakeEnabled());
         shake.setOnCheckedChangeListener((b, checked) -> vm.setShakeEnabled(checked));
 
+        v.findViewById(R.id.open_expenses).setOnClickListener(x -> startActivity(com.elysha.petcare.ui.expenses.ExpensesActivity.intent(requireContext(), null)));
+        v.findViewById(R.id.open_bin).setOnClickListener(x -> startActivity(com.elysha.petcare.ui.bin.RecycleBinActivity.intent(requireContext())));
         v.findViewById(R.id.open_places).setOnClickListener(x -> startActivity(com.elysha.petcare.ui.places.PlacesActivity.intent(requireContext())));
-        v.findViewById(R.id.clear_cache).setOnClickListener(x -> new MaterialAlertDialogBuilder(requireContext())
+        v.findViewById(R.id.clear_cache).setOnClickListener(x -> new MaterialAlertDialogBuilder(requireContext(), R.style.PetCare_Dialog_Destructive)
                 .setTitle(R.string.delete_photos_title)
                 .setMessage(R.string.delete_photos_message)
                 .setPositiveButton(R.string.delete_photos_confirm, (d, w) -> vm.deleteAllPhotos(error -> {

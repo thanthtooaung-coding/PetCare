@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.elysha.petcare.data.firebase.ChunkedBatch;
 import com.elysha.petcare.data.firebase.FirestoreRefs;
 import com.elysha.petcare.data.firebase.QueryLiveData;
+import com.elysha.petcare.data.model.FavouriteToy;
 import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.utils.Resource;
 import com.google.android.gms.tasks.Task;
@@ -82,39 +83,7 @@ public class PetRepository {
         return uid == null ? null : FirestoreRefs.sub(db, uid, FirestoreRefs.PETS).document().getId();
     }
 
-    /**
-     * Deletes the pet and everything that belongs to it (tasks, routines, completions, reminders),
-     * The images on Cloudinary are deleted by the caller: the result lists the deleted routines that had one.
-     */
-    public Task<List<String>> deletePet(Pet pet) {
-        String uid = auth.uid();
-        if (uid == null || pet.getId() == null) return Tasks.forException(new IllegalStateException("Not signed in"));
-        String petId = pet.getId();
-        List<Task<com.google.firebase.firestore.QuerySnapshot>> reads = new ArrayList<>();
-        reads.add(FirestoreRefs.sub(db, uid, FirestoreRefs.TASKS).whereEqualTo("petId", petId).get());
-        reads.add(FirestoreRefs.sub(db, uid, FirestoreRefs.ROUTINES).whereEqualTo("petId", petId).get());
-        reads.add(FirestoreRefs.sub(db, uid, FirestoreRefs.COMPLETIONS).whereEqualTo("petId", petId).get());
-        return Tasks.whenAllComplete(reads).continueWithTask(t -> {
-            ChunkedBatch batch = new ChunkedBatch(db);
-            for (Task<com.google.firebase.firestore.QuerySnapshot> r : reads) {
-                if (!r.isSuccessful()) return Tasks.forException(r.getException());
-            }
-            for (QueryDocumentSnapshot d : reads.get(0).getResult()) {
-                batch.next().delete(d.getReference());
-                batch.next().delete(FirestoreRefs.sub(db, uid, FirestoreRefs.REMINDERS).document(d.getId()));
-            }
-            List<String> withImage = new ArrayList<>();
-            for (QueryDocumentSnapshot d : reads.get(1).getResult()) {
-                batch.next().delete(d.getReference());
-                if (d.get("imageUrl") != null) withImage.add(d.getId());
-            }
-            for (QueryDocumentSnapshot d : reads.get(2).getResult()) batch.next().delete(d.getReference());
-            batch.next().delete(FirestoreRefs.sub(db, uid, FirestoreRefs.PETS).document(petId));
-            return batch.commit().onSuccessTask(v -> Tasks.forResult(withImage));
-        });
-    }
-
-    /** Pet photo URL -> null for every pet of this user (after their images were deleted from Cloudinary). */
+    /** Pet and toy photo URL -> null for every pet of this user (after their images were deleted from Cloudinary). */
     public Task<Void> clearAllPhotoUrls() {
         String uid = auth.uid();
         if (uid == null) return Tasks.forException(new IllegalStateException("Not signed in"));
@@ -123,6 +92,14 @@ public class PetRepository {
             ChunkedBatch batch = new ChunkedBatch(db);
             for (QueryDocumentSnapshot d : t.getResult()) {
                 if (d.get("photoUrl") != null) batch.next().update(d.getReference(), "photoUrl", null);
+                List<FavouriteToy> toys = d.toObject(Pet.class).getFavouriteToys();
+                boolean hadPhoto = false;
+                for (FavouriteToy toy : toys) {
+                    hadPhoto |= toy.getPhotoUrl() != null;
+                    toy.setPhotoUrl(null);
+                    toy.setPhotoId(null);
+                }
+                if (hadPhoto) batch.next().update(d.getReference(), "favouriteToys", toys);
             }
             return batch.commit();
         });

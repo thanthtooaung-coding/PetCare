@@ -31,7 +31,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/back"
-            style="@style/Widget.Material3Expressive.Button.TonalButton"
+            style="@style/PetCare.Button.Tonal"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:contentDescription="@string/back"

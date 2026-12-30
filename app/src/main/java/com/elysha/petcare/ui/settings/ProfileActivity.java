@@ -82,7 +82,7 @@ public class ProfileActivity extends BaseActivity {
         View content = LayoutInflater.from(this).inflate(R.layout.dialog_password, null);
         TextInputLayout layout = content.findViewById(R.id.password_layout);
         TextInputEditText pw = content.findViewById(R.id.password);
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this, R.style.PetCare_Dialog_Destructive)
                 .setTitle(R.string.delete_account_title)
                 .setMessage(R.string.delete_account_message)
                 .setView(content)

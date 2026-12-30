@@ -3,8 +3,13 @@
     <dimen name="page_padding">16dp</dimen>
     <dimen name="form_side_padding">0dp</dimen>
     <dimen name="list_side_padding">0dp</dimen>
+    <!-- page_padding + list_side_padding: the collapsing title lines up with the settings below it -->
+    <dimen name="settings_title_start">16dp</dimen>
     <!-- Pet details: on tablets it shares the screen with the pet list, so it gets less side space than a full-screen form. -->
     <dimen name="detail_side_padding">0dp</dimen>
     <dimen name="touch_target">48dp</dimen>
     <integer name="pet_columns">1</integer>
+    <dimen name="empty_illustration">148dp</dimen>
+    <dimen name="empty_illustration_padding">50dp</dimen>
+    <dimen name="empty_padding">32dp</dimen>
 </resources>

@@ -68,13 +68,10 @@
         </LinearLayout>
 
         <TextView
+                style="@style/PetCare.Status"
             android:id="@+id/task_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_status_chip"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:textAppearance="?attr/textAppearanceLabelMedium" />
+            android:layout_marginStart="8dp"  />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

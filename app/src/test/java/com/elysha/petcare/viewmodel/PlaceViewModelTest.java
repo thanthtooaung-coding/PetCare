@@ -41,14 +41,16 @@ public class PlaceViewModelTest {
         return p;
     }
 
+    private final com.elysha.petcare.bin.RecycleBinRepository bin = mock(com.elysha.petcare.bin.RecycleBinRepository.class);
+
     @Before public void setUp() {
         repo = mock(PlaceRepository.class);
         PetRepository petRepo = mock(PetRepository.class);
         when(repo.observePlaces()).thenReturn(places);
         when(petRepo.observePets()).thenReturn(pets);
         when(repo.savePlace(any())).thenReturn(Tasks.forResult(null));
-        when(repo.deletePlace(any())).thenReturn(Tasks.forResult(null));
-        vm = new PlaceViewModel(repo, petRepo, reported::add);
+        when(bin.delete(any())).thenReturn(Tasks.forResult(null));
+        vm = new PlaceViewModel(repo, petRepo, bin, reported::add);
         vm.getFilteredPlaces().observeForever(r -> { });
         places.setValue(Resource.success(Arrays.asList(
                 place("1", "Happy Paws", PlaceCategory.VETERINARY), place("2", "Bark Park", PlaceCategory.DOG_PARK))));
@@ -108,7 +110,7 @@ public class PlaceViewModelTest {
 
     @Test public void deleteCallsTheRepositoryAndAnnouncesIt() {
         vm.delete(place("1", "Happy Paws", PlaceCategory.VETERINARY));
-        verify(repo).deletePlace("1");
+        verify(bin).delete(org.mockito.ArgumentMatchers.argThat(i -> i.id.equals("1") && i.name.equals("Happy Paws")));
         assertEquals("1", vm.getDeleted().getValue().peek());
     }
 

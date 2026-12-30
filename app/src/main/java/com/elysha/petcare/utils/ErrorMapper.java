@@ -17,6 +17,7 @@ public final class ErrorMapper {
     }
 
     public static int message(Throwable e) {
+        if (e instanceof com.elysha.petcare.bin.PetInBinException) return R.string.bin_restore_pet_first;
         if (e instanceof FirebaseAuthUserCollisionException) return R.string.error_auth_email_in_use;
         if (e instanceof FirebaseAuthWeakPasswordException) return R.string.error_auth_weak_password;
         if (e instanceof FirebaseAuthRecentLoginRequiredException) return R.string.error_auth_recent_login;

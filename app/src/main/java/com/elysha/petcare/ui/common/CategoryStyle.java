@@ -3,10 +3,11 @@ package com.elysha.petcare.ui.common;
 import android.content.res.ColorStateList;
 import android.widget.ImageView;
 
-import com.elysha.petcare.R;
-import com.google.android.material.color.MaterialColors;
+import androidx.core.content.ContextCompat;
 
-/** Icon and container colour for each task category, so categories never rely on colour alone. */
+import com.elysha.petcare.R;
+
+/** Icon and container colour for each task category and for the two expense categories that no task has, so categories never rely on colour alone. */
 public final class CategoryStyle {
     private CategoryStyle() {
     }
@@ -20,38 +21,33 @@ public final class CategoryStyle {
             case "MEDICATION": return R.drawable.ic_cat_medication;
             case "VET": return R.drawable.ic_cat_vet;
             case "HYGIENE": return R.drawable.ic_cat_hygiene;
+            case "TOYS": return R.drawable.ic_toys;
+            case "SUPPLIES": return R.drawable.ic_store;
             default: return R.drawable.ic_cat_other;
         }
     }
 
-    private static int container(String category) {
-        if (category == null) return com.google.android.material.R.attr.colorSurfaceContainerHigh;
-        switch (category) {
-            case "FEEDING": return com.google.android.material.R.attr.colorSecondaryContainer;
-            case "WALK": return com.google.android.material.R.attr.colorTertiaryContainer;
-            case "GROOMING": return com.google.android.material.R.attr.colorPrimaryContainer;
-            case "MEDICATION":
-            case "VET": return com.google.android.material.R.attr.colorErrorContainer;
-            default: return com.google.android.material.R.attr.colorSurfaceContainerHighest;
+    /** Background and icon colour. Red stays reserved for errors and for actions that delete something. */
+    private static int[] colors(String category) {
+        if (category != null) {
+            switch (category) {
+                case "FEEDING":
+                case "TOYS": return new int[]{R.color.tertiary_container, R.color.on_tertiary_container};
+                case "WALK": return new int[]{R.color.success_container, R.color.on_success_container};
+                case "GROOMING": return new int[]{R.color.secondary_container, R.color.on_secondary_container};
+                case "MEDICATION": return new int[]{R.color.warning_container, R.color.on_warning_container};
+                case "VET": return new int[]{R.color.primary_container, R.color.on_primary_container};
+                default: break;
+            }
         }
-    }
-
-    private static int onContainer(String category) {
-        if (category == null) return com.google.android.material.R.attr.colorOnSurfaceVariant;
-        switch (category) {
-            case "FEEDING": return com.google.android.material.R.attr.colorOnSecondaryContainer;
-            case "WALK": return com.google.android.material.R.attr.colorOnTertiaryContainer;
-            case "GROOMING": return com.google.android.material.R.attr.colorOnPrimaryContainer;
-            case "MEDICATION":
-            case "VET": return com.google.android.material.R.attr.colorOnErrorContainer;
-            default: return com.google.android.material.R.attr.colorOnSurface;
-        }
+        return new int[]{R.color.surface_container_highest, R.color.on_surface_variant};
     }
 
     /** Sets icon, tint and a rounded container background on the badge. */
     public static void apply(ImageView badge, String category) {
+        int[] colors = colors(category);
         badge.setImageResource(icon(category));
-        badge.setImageTintList(ColorStateList.valueOf(MaterialColors.getColor(badge, onContainer(category))));
-        badge.setBackgroundTintList(ColorStateList.valueOf(MaterialColors.getColor(badge, container(category))));
+        badge.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(badge.getContext(), colors[1])));
+        badge.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(badge.getContext(), colors[0])));
     }
 }

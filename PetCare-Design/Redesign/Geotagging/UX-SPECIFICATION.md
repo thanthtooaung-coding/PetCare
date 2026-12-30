@@ -27,7 +27,7 @@ Wireframes: `PetCare-Expressive-Wireframes.drawio`, pages PL1 to PL10 (phone 360
 2. After a refusal PetCare never opens the system prompt again by itself; the dialog offers **Choose on map** and **Open settings**.
 3. Approximate location is accepted; a Snackbar says so.
 4. Every location feature has a manual alternative (map picker, address search, typing).
-5. Search starts at 3 characters, waits 900 ms after the last keystroke and never sends more than one request per 1.1 s.
+5. Search needs 3 characters, starts only when the user taps the arrow or the search key, and never sends more than one request per 1.1 s.
 6. The map never blocks the list: when tiles or the style fail, saved places, add, edit, delete and directions still work.
 7. Destructive actions (delete place, discard changes) ask first. Deleting a place keeps its appointments and only removes their location.
 8. A place needs only a name, a category and a coordinate pair.

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Stat tile: colours and the shape (Tile / Tile.Alt) are applied in code so adjacent tiles differ. -->
+<!-- Stat tile: colours are applied in code. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     style="@style/PetCare.Card.Tile"
     android:layout_width="0dp"

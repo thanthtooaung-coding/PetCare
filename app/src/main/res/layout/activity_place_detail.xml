@@ -88,7 +88,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/category"
-                    style="@style/Widget.Material3.Chip.Assist"
+                    style="@style/PetCare.Chip.Action"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:clickable="false" />
@@ -294,7 +294,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/open_map"
-                    style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                    style="@style/PetCare.Button.Outlined"
                     android:layout_width="0dp"
                     android:layout_height="56dp"
                     android:layout_marginStart="6dp"

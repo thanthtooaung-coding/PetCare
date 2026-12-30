@@ -1,46 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PetCare "Plum & Marigold" palette. Roles are documented in PetCare-Design/Redesign/color-system.md -->
+<!-- PetCare "Lavender & Peach" palette (Soft Modern). Roles are documented in PetCare-Design/Redesign/color-system.md -->
 <resources>
-    <color name="primary">#5E4BD8</color>
+    <color name="primary">#6254D9</color>
     <color name="on_primary">#FFFFFF</color>
-    <color name="primary_container">#E5DEFF</color>
-    <color name="on_primary_container">#1B0A6B</color>
-    <color name="secondary">#8A5100</color>
+    <color name="primary_container">#EEEAFE</color>
+    <color name="on_primary_container">#2B1F80</color>
+    <color name="secondary">#5D5791</color>
     <color name="on_secondary">#FFFFFF</color>
-    <color name="secondary_container">#FFDDB5</color>
-    <color name="on_secondary_container">#2C1600</color>
-    <color name="tertiary">#006B58</color>
+    <color name="secondary_container">#DCD5FF</color>
+    <color name="on_secondary_container">#2A2260</color>
+    <color name="tertiary">#9A4A2F</color>
     <color name="on_tertiary">#FFFFFF</color>
-    <color name="tertiary_container">#8CF5D6</color>
-    <color name="on_tertiary_container">#00201A</color>
-    <color name="error">#BA1A1A</color>
+    <color name="tertiary_container">#FFE1D5</color>
+    <color name="on_tertiary_container">#5A2412</color>
+    <color name="error">#BC3F4C</color>
     <color name="on_error">#FFFFFF</color>
-    <color name="error_container">#FFDAD6</color>
-    <color name="on_error_container">#410002</color>
-    <color name="success">#1B6D2F</color>
+    <color name="error_container">#FCE1E3</color>
+    <color name="on_error_container">#7A1826</color>
+    <color name="success">#2A7A60</color>
     <color name="on_success">#FFFFFF</color>
-    <color name="success_container">#A8F5B0</color>
-    <color name="on_success_container">#00210A</color>
-    <color name="warning">#7A5900</color>
+    <color name="success_container">#DDF3E9</color>
+    <color name="on_success_container">#0F4A37</color>
+    <color name="warning">#8F5A12</color>
     <color name="on_warning">#FFFFFF</color>
-    <color name="warning_container">#FFDF9E</color>
-    <color name="on_warning_container">#261A00</color>
-    <color name="background">#FDF8FF</color>
-    <color name="on_background">#1C1B20</color>
-    <color name="surface">#FDF8FF</color>
-    <color name="on_surface">#1C1B20</color>
-    <color name="on_surface_variant">#48454F</color>
+    <color name="warning_container">#FFEFD6</color>
+    <color name="on_warning_container">#5C3806</color>
+    <color name="background">#F8F7FC</color>
+    <color name="on_background">#252438</color>
+    <color name="surface">#F8F7FC</color>
+    <color name="on_surface">#252438</color>
+    <color name="on_surface_variant">#5F5C72</color>
     <color name="surface_container_lowest">#FFFFFF</color>
-    <color name="surface_container_low">#F7F2FA</color>
-    <color name="surface_container">#F1ECF4</color>
-    <color name="surface_container_high">#EBE6EE</color>
-    <color name="surface_container_highest">#E5E1E9</color>
-    <color name="surface_variant">#E5E0EC</color>
-    <color name="outline">#79757F</color>
-    <color name="outline_variant">#CAC4D0</color>
-    <color name="inverse_surface">#313036</color>
-    <color name="inverse_on_surface">#F4EFF7</color>
-    <color name="inverse_primary">#C9BFFF</color>
+    <color name="surface_container_low">#FCFBFE</color>
+    <color name="surface_container">#F1EFF8</color>
+    <color name="surface_container_high">#ECE9F5</color>
+    <color name="surface_container_highest">#E6E2F1</color>
+    <color name="surface_variant">#E8E5F2</color>
+    <color name="outline">#8E8BA1</color>
+    <color name="outline_variant">#DEDAEA</color>
+    <color name="inverse_surface">#322F45</color>
+    <color name="inverse_on_surface">#F5F2FC</color>
+    <color name="inverse_primary">#C9C1FF</color>
+    <!-- Cards and fields: white in light, a raised purple-grey in dark. -->
+    <color name="card">#FFFFFF</color>
+    <!-- Clay illustrations (empty states, photo placeholder) -->
+    <color name="clay_light">#FFEDE4</color>
+    <color name="clay_dark">#D9CFFF</color>
+    <color name="clay_shine">#B3FFFFFF</color>
     <color name="white">#FFFFFF</color>
     <!-- Places: category colours. White icons sit on these in both themes, so they are not themed. -->
     <color name="place_vet">#5E4BD8</color>

@@ -210,10 +210,15 @@ public class PlaceEditActivity extends BaseActivity {
         favorite.setOnCheckedChangeListener((b, checked) -> { if (!binding) vm.form.favorite = checked; });
         searchAddress.addTextChangedListener(watcher(s -> { if (!binding) vm.onSearchQueryChanged(s); }));
         searchAddress.setOnEditorActionListener((v, id, e) -> {
-            UiUtils.hideKeyboard(v);
-            vm.searchNow(String.valueOf(searchAddress.getText()));
+            searchAddress();
             return true;
         });
+        ((com.google.android.material.textfield.TextInputLayout) findViewById(R.id.search_layout)).setEndIconOnClickListener(v -> searchAddress());
+    }
+
+    private void searchAddress() {
+        UiUtils.hideKeyboard(searchAddress);
+        vm.searchNow(String.valueOf(searchAddress.getText()));
     }
 
     private interface TextConsumer { void accept(String s); }
@@ -366,6 +371,7 @@ public class PlaceEditActivity extends BaseActivity {
         } else {
             locationError.setVisibility(View.GONE);
         }
+        UiUtils.showFirstError(findViewById(R.id.root), locationError);
     }
 
     private void confirmClose() {

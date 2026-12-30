@@ -69,6 +69,9 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/place_search_address"
                 app:helperText="@string/place_search_help"
+                app:endIconContentDescription="@string/search"
+                app:endIconDrawable="@drawable/ic_chevron_right"
+                app:endIconMode="custom"
                 app:startIconDrawable="@drawable/ic_search">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -180,7 +183,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/use_my_location"
-                            style="@style/Widget.Material3Expressive.Button.TonalButton"
+                            style="@style/PetCare.Button.Tonal"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="6dp"
@@ -190,7 +193,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/pick_on_map"
-                            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                            style="@style/PetCare.Button.Outlined"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"

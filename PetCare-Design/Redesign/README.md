@@ -4,6 +4,8 @@
 >
 > The redesign is an independent practice project (not assessed coursework).
 
+> **30 December 2026:** visual quality round. The look is now "Soft Modern" with the "Lavender & Peach" palette (`design-system.md`, `color-system.md`, `shape-system.md`). Six wireframe pages were added (SC1, RH1, EX1, EX2, PH1, RB1), buttons got a light sketch outline, and D01 and T01 were brought in line with the app. See "Reviewer feedback round" below.
+
 ## Contents
 
 | File | Purpose |
@@ -73,3 +75,20 @@ A three-screen first-launch introduction (OB1 Welcome, OB2 Daily Care, OB3 All P
 - **Flowcharts:** page F0 "First launch and onboarding flow" at the start of `PetCare-Expressive-Flowcharts.drawio`, which now has 8 pages; F1 and F2 were adjusted (launch with onboarding completed; Cloudinary photo upload).
 - **First-launch rule:** `SplashActivity` opens onboarding only when `onboarding_done` is false **and** nobody is signed in. Next, Next, Let's Get Started / Skip / the login link all set the flag and open Login. A signed-in user from before onboarding existed is marked done silently. Logout goes to Login; the flag is cleared only by clearing the app data.
 - Details: `navigation-system.md`, `components.md`, `motion-system.md`, `responsive-layouts.md`, `accessibility.md`, `screen-specifications.md` (OB1-OB3).
+
+## Reviewer feedback round (30 December 2026)
+
+| Screen | What changed | Wireframe | Before / after |
+|---|---|---|---|
+| Home | Profile button, My pets row, Expenses action | D01 | `home` |
+| Pets, pet details, pet form | Facts as rows, sections, allergies, vaccinations, favourite toys with photo, spending | P01-P04, PH1 | `pets`, `pet-details`, `pet-edit` |
+| Care tasks | All / Daily / Weekly, week strip, status with icon | T01, SC1 | `tasks` |
+| Routine history | Timeline by day, grid by week | RH1 | `routine-history` |
+| Expenses | New: overview, per pet, form | EX1, EX2 | new |
+| Recycle Bin, Undo | New: 30 days, restore, delete forever | RB1 | new |
+| Places | New style; the address search starts only on request | PL3 | `places` |
+| Settings | Rows with icons, Records section | X01 | `settings` |
+
+Screenshots: `docs/screenshots/reviewer-feedback/`. Tests: `docs/TEST_CASES.md` and `docs/TEST_EXECUTION_REPORT.md`.
+
+The wireframe file now has 50 pages. Page ids and all older pages were kept. The pages were rendered with Draw.io Desktop's command line and inspected as images; the file was not opened in the Draw.io window.

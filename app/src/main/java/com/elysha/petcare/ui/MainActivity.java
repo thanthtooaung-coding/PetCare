@@ -20,7 +20,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Observer;
 
 import com.elysha.petcare.R;
-import com.elysha.petcare.notifications.NotificationHelper;
 import com.elysha.petcare.sensors.ShakeDetector;
 import com.elysha.petcare.ui.auth.LoginActivity;
 import com.elysha.petcare.ui.common.BaseActivity;
@@ -64,7 +63,7 @@ public class MainActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> notificationPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                if (!granted) Snackbar.make(findViewById(R.id.root), R.string.notifications_denied, Snackbar.LENGTH_LONG).show();
+                if (!granted) snackbar(getString(R.string.notifications_denied), Snackbar.LENGTH_LONG).show();
             });
 
     @Override
@@ -106,7 +105,7 @@ public class MainActivity extends BaseActivity {
         });
         container.errors().observe(this, ev -> {
             Integer res = ev == null ? null : ev.getContentIfNotHandled();
-            if (res != null) Snackbar.make(findViewById(R.id.root), res, Snackbar.LENGTH_LONG).show();
+            if (res != null) snackbar(getString(res), Snackbar.LENGTH_LONG).show();
         });
         container.sessionExpired().observe(this, ev -> {
             if (ev != null && ev.getContentIfNotHandled() != null) showSessionExpired();
@@ -116,6 +115,8 @@ public class MainActivity extends BaseActivity {
         shake = new ShakeDetector(this::onShake);
         connectivity = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         askNotificationPermissionOnce();
+        // Fails quietly without a connection; the next start tries again.
+        if (savedInstanceState == null) container.recycleBin.purgeExpired(new java.util.Date());
     }
 
     private boolean hasShownTab;
@@ -187,14 +188,15 @@ public class MainActivity extends BaseActivity {
     private void onShake() {
         runOnUiThread(() -> {
             if (shakeDialogOpen || isFinishing()) return;
-            if (taskVm.completedToday().isEmpty()) {
-                Snackbar.make(findViewById(R.id.root), R.string.reset_nothing, Snackbar.LENGTH_SHORT).show();
+            int count = taskVm.completedToday().size();
+            if (count == 0) {
+                snackbar(getString(R.string.reset_nothing), Snackbar.LENGTH_SHORT).show();
                 return;
             }
             shakeDialogOpen = true;
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.reset_title)
-                    .setMessage(R.string.reset_message)
+                    .setMessage(getResources().getQuantityString(R.plurals.reset_message, count, count))
                     .setPositiveButton(R.string.reset, (d, w) -> taskVm.resetToday())
                     .setNegativeButton(R.string.cancel, null)
                     .setOnDismissListener(d -> shakeDialogOpen = false)
@@ -204,7 +206,7 @@ public class MainActivity extends BaseActivity {
 
     private void showMessage(com.elysha.petcare.utils.UiMessage m) {
         String text = m.arg == null ? getString(m.resId) : getString(m.resId, m.arg);
-        Snackbar sb = Snackbar.make(findViewById(R.id.root), text, Snackbar.LENGTH_LONG);
+        Snackbar sb = snackbar(text, Snackbar.LENGTH_LONG);
         if (m.undoTask != null) {
             sb.setAction(R.string.undo, v -> taskVm.setCompleted(m.undoTask, m.undoToCompleted));
         }

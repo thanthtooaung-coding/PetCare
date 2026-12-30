@@ -28,7 +28,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/sheet_choose"
-        style="@style/Widget.Material3Expressive.Button.TonalButton"
+        style="@style/PetCare.Button.Tonal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -37,7 +37,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/sheet_remove"
-        style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+        style="@style/PetCare.Button.Outlined"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -46,7 +46,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/sheet_cancel"
-        style="@style/Widget.Material3Expressive.Button.TextButton"
+        style="@style/PetCare.Button.Text"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"

@@ -18,6 +18,15 @@ public class NominatimParserTest {
         assertEquals(151.21, r.get(1).longitude, 1e-9);
     }
 
+    @Test public void theSameAddressIsListedOnce() throws Exception {
+        String json = "[{\"lat\":\"16.7983\",\"lon\":\"96.1496\",\"display_name\":\"Shwedagon Pagoda, Yangon\"},"
+                + "{\"lat\":\"16.7985\",\"lon\":\"96.1499\",\"display_name\":\"Shwedagon Pagoda, Yangon\"},"
+                + "{\"lat\":\"16.84\",\"lon\":\"96.17\",\"display_name\":\"Yangon\"}]";
+        java.util.List<GeoResult> r = NominatimParser.parseSearch(json);
+        assertEquals(2, r.size());
+        assertEquals(16.7983, r.get(0).latitude, 0);
+    }
+
     @Test public void emptyArrayMeansNoResults() throws Exception {
         assertTrue(NominatimParser.parseSearch("[]").isEmpty());
     }

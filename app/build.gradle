@@ -96,7 +96,8 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
 
     // Places: MapLibre Native (renders the OpenStreetMap raster style) and the Fused Location Provider.
-    implementation 'org.maplibre.gl:android-sdk:13.8.0'
+    // The OpenGL build of the same version: with the default Vulkan build, closing a map sometimes blocked the main thread for good.
+    implementation 'org.maplibre.gl:android-sdk-opengl:13.8.0'
     implementation 'com.squareup.okhttp3:okhttp:4.12.0' // same version MapLibre uses; needed to set the User-Agent for tile requests
     implementation 'com.google.android.gms:play-services-location:21.3.0'
 

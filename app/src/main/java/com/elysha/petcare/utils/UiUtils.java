@@ -4,6 +4,7 @@ import android.content.Context;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
@@ -25,6 +26,7 @@ import java.text.DateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.function.BiConsumer;
@@ -40,7 +42,18 @@ public final class UiUtils {
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            int bottom = Math.max(bars.bottom, ime.bottom);
+            // A scrolling form must get shorter instead: scrolling to a field ignores the padding, so the field
+            // with the error could stay behind the keyboard on a low landscape screen.
+            boolean form = v instanceof android.widget.ScrollView && v.getLayoutParams() instanceof ViewGroup.MarginLayoutParams;
+            if (form) {
+                ViewGroup.MarginLayoutParams p = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+                if (p.bottomMargin != bottom) {
+                    p.bottomMargin = bottom;
+                    v.setLayoutParams(p);
+                }
+            }
+            v.setPadding(bars.left, bars.top, bars.right, form ? 0 : bottom);
             return WindowInsetsCompat.CONSUMED;
         });
     }
@@ -68,6 +81,29 @@ public final class UiUtils {
         layout.setError(message);
         if (message != null) clearErrorOnChange(layout);
         if (message != null && wasValid) com.elysha.petcare.ui.common.Motion.wiggle(layout);
+    }
+
+    /**
+     * Scrolls a form to its first error after Save, so a long form never seems to ignore the tap.
+     * {@code messages}: error texts that are not part of a text field.
+     */
+    public static void showFirstError(View form, View... messages) {
+        // After the layout pass, because an error makes its field taller.
+        form.post(() -> {
+            View v = firstError(form, java.util.Arrays.asList(messages));
+            if (v != null) v.requestRectangleOnScreen(new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight()), true);
+        });
+    }
+
+    private static View firstError(View v, java.util.List<View> messages) {
+        if (v.getVisibility() != View.VISIBLE) return null;
+        if (messages.contains(v) || v instanceof TextInputLayout && ((TextInputLayout) v).getError() != null) return v;
+        if (!(v instanceof ViewGroup)) return null;
+        for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+            View found = firstError(((ViewGroup) v).getChildAt(i), messages);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     private static void clearErrorOnChange(TextInputLayout layout) {
@@ -117,6 +153,16 @@ public final class UiUtils {
         return d == null ? "" : DateFormat.getDateInstance(DateFormat.MEDIUM).format(d);
     }
 
+    /** For example "Wed, Dec 30" in the device's own order. */
+    public static String formatWeekday(LocalDate day) {
+        return DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "EEEdMMM"))
+                .format(day);
+    }
+
+    public static String formatDay(LocalDate day) {
+        return DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).format(day);
+    }
+
     public static String formatTime(Context c, Date d) {
         return d == null ? "" : android.text.format.DateFormat.getTimeFormat(c).format(d);
     }
@@ -147,6 +193,9 @@ public final class UiUtils {
     /** Fills a read-only dropdown. The chosen item is read back with {@link #selectedIndex}. */
     public static void setupDropdown(AutoCompleteTextView view, String[] labels) {
         view.setAdapter(new ArrayAdapter<>(view.getContext(), R.layout.item_dropdown, labels));
+        // The text is a choice, not a search: never filter. Otherwise the text that comes back after turning the
+        // device opens the list by itself with only the current choice in it.
+        view.setThreshold(Integer.MAX_VALUE);
     }
 
     public static int selectedIndex(AutoCompleteTextView view, String[] labels) {

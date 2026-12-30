@@ -5,6 +5,8 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
+import com.elysha.petcare.bin.DeletedItem;
+import com.elysha.petcare.bin.RecycleBinRepository;
 import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.data.model.Place;
 import com.elysha.petcare.data.model.PlaceCategory;
@@ -24,6 +26,7 @@ import java.util.List;
  */
 public class PlaceViewModel extends ViewModel {
     private final PlaceRepository repo;
+    private final RecycleBinRepository bin;
     private final ErrorSink errors;
     private final LiveData<Resource<List<Place>>> places;
     private final LiveData<Resource<List<Pet>>> pets;
@@ -35,7 +38,8 @@ public class PlaceViewModel extends ViewModel {
     private final MutableLiveData<Event<String>> deleted = new MutableLiveData<>();
     private final MediatorLiveData<Resource<List<Place>>> filtered = new MediatorLiveData<>();
 
-    public PlaceViewModel(PlaceRepository repo, PetRepository petRepo, ErrorSink errors) {
+    public PlaceViewModel(PlaceRepository repo, PetRepository petRepo, RecycleBinRepository bin, ErrorSink errors) {
+        this.bin = bin;
         this.repo = repo;
         this.errors = errors;
         this.places = repo.observePlaces();
@@ -91,9 +95,9 @@ public class PlaceViewModel extends ViewModel {
         return r != null && r.isSuccess() ? r.data : new ArrayList<>();
     }
 
-    /** Deletes the place (and detaches it from appointments); {@code done} runs on success. */
+    /** Moves the place to the Recycle Bin. Appointments keep its id, so the link is back when the place is restored. */
     public void delete(Place p) {
-        repo.deletePlace(p.getId()).addOnCompleteListener(Runnable::run, t -> {
+        bin.delete(new DeletedItem(DeletedItem.Type.PLACE, p.getId(), p.getName())).addOnCompleteListener(Runnable::run, t -> {
             // Firestore completes on its own thread, so post instead of set.
             if (t.isSuccessful()) deleted.postValue(new Event<>(p.getId()));
             else if (t.getException() != null) errors.report(t.getException());

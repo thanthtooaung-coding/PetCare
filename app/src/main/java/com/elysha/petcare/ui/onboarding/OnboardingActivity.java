@@ -38,6 +38,7 @@ public class OnboardingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        com.elysha.petcare.ui.common.BaseActivity.matchSystemBarsToTheme(this);
         setContentView(R.layout.activity_onboarding);
         prefs = PetCareApp.container(this).prefs;
 

@@ -20,6 +20,7 @@
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
             app:statusBarScrim="@android:color/transparent"
+            app:expandedTitleMarginStart="@dimen/settings_title_start"
             app:title="@string/settings_title">
 
             <com.google.android.material.appbar.MaterialToolbar
@@ -161,7 +162,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/open_notification_settings"
-                        style="@style/Widget.Material3Expressive.Button.TonalButton"
+                        style="@style/PetCare.Button.Tonal"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
@@ -194,7 +195,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/theme_system"
-                    style="?attr/materialButtonOutlinedStyle"
+                    style="@style/PetCare.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -202,7 +203,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/theme_light"
-                    style="?attr/materialButtonOutlinedStyle"
+                    style="@style/PetCare.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -210,7 +211,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/theme_dark"
-                    style="?attr/materialButtonOutlinedStyle"
+                    style="@style/PetCare.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -245,11 +246,36 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/page_padding"
+            android:text="@string/section_records" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/open_expenses"
+            style="@style/PetCare.Button.Row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/page_padding"
+            android:text="@string/exp_title"
+            app:icon="@drawable/ic_wallet" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/open_bin"
+            style="@style/PetCare.Button.Row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/page_padding"
+            android:text="@string/bin_title"
+            app:icon="@drawable/ic_delete" />
+
+        <TextView
+            style="@style/PetCare.Section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/page_padding"
             android:text="@string/section_places" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/open_places"
-            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+            style="@style/PetCare.Button.Row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/page_padding"
@@ -266,11 +292,12 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/clear_cache"
-            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+            style="@style/PetCare.Button.Row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/clear_photo_cache" />
+            android:text="@string/clear_photo_cache"
+            app:icon="@drawable/ic_image" />
 
         <TextView
             style="@style/PetCare.Section"

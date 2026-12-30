@@ -8,7 +8,6 @@ import com.elysha.petcare.data.firebase.FirestoreRefs;
 import com.elysha.petcare.data.firebase.QueryLiveData;
 import com.elysha.petcare.data.model.CareTask;
 import com.elysha.petcare.data.model.TaskCompletion;
-import com.elysha.petcare.utils.DateUtils;
 import com.elysha.petcare.utils.Resource;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
@@ -19,7 +18,6 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.WriteBatch;
 
-import java.time.ZoneId;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +30,9 @@ import java.util.Map;
 public class TaskRepository {
     /** Tasks older than this are not loaded into the lists (they stay in Firestore). */
     public static final int WINDOW_DAYS = 30;
+
+    /** Read more than are shown: records of a pet in the Recycle Bin are left out afterwards. */
+    private static final int RECENT_READ = 50;
 
     private final FirebaseFirestore db;
     private final AuthRepository auth;
@@ -60,7 +61,7 @@ public class TaskRepository {
         Query q = FirestoreRefs.sub(db, uid, FirestoreRefs.TASKS).whereGreaterThanOrEqualTo("dueAt", from).orderBy("dueAt");
         tasksLive = new QueryLiveData<>(q, CareTask.class, errorHook);
         recentLive = new QueryLiveData<>(FirestoreRefs.sub(db, uid, FirestoreRefs.COMPLETIONS)
-                .orderBy("completedAt", Query.Direction.DESCENDING).limit(10), TaskCompletion.class, errorHook);
+                .orderBy("completedAt", Query.Direction.DESCENDING).limit(RECENT_READ), TaskCompletion.class, errorHook);
         liveUid = uid;
     }
 
@@ -83,6 +84,14 @@ public class TaskRepository {
         if (uid == null) return new MutableLiveData<>(Resource.loading());
         return new QueryLiveData<>(FirestoreRefs.sub(db, uid, FirestoreRefs.COMPLETIONS).whereEqualTo("routineId", routineId),
                 TaskCompletion.class, errorHook);
+    }
+
+    /** Tasks due from {@code from} up to, but not including, {@code to}, also when they are older than the window. */
+    public LiveData<Resource<List<CareTask>>> observeRange(Date from, Date to) {
+        String uid = auth.uid();
+        if (uid == null) return new MutableLiveData<>(Resource.loading());
+        return new QueryLiveData<>(tasks(uid).whereGreaterThanOrEqualTo("dueAt", from).whereLessThan("dueAt", to).orderBy("dueAt"),
+                CareTask.class, errorHook);
     }
 
     private CollectionReference tasks(String uid) { return FirestoreRefs.sub(db, uid, FirestoreRefs.TASKS); }
@@ -142,32 +151,6 @@ public class TaskRepository {
         c.setTitle(t.getTitle());
         c.setDueAt(t.getDueAt());
         return c;
-    }
-
-    /**
-     * Deletes a task, its completion record and its reminder. For a routine task the day is added
-     * to the routine's skipped dates, so the routine does not recreate it.
-     */
-    public Task<Void> deleteTask(CareTask task, ZoneId zone) {
-        String uid = auth.uid();
-        if (uid == null || task.getId() == null) return Tasks.forException(new IllegalStateException("Not signed in"));
-        String routineId = task.getRoutineId();
-        if (routineId == null || task.getDueAt() == null) return commitDelete(uid, task, null);
-        DocumentReference routineRef = FirestoreRefs.sub(db, uid, FirestoreRefs.ROUTINES).document(routineId);
-        String dayKey = DateUtils.dayKey(DateUtils.toLocalDate(task.getDueAt(), zone));
-        return routineRef.get().continueWithTask(t -> {
-            boolean exists = t.isSuccessful() && t.getResult() != null && t.getResult().exists();
-            return commitDelete(uid, task, exists ? new Object[]{routineRef, dayKey} : null);
-        });
-    }
-
-    private Task<Void> commitDelete(String uid, CareTask task, Object[] skip) {
-        WriteBatch batch = db.batch();
-        batch.delete(tasks(uid).document(task.getId()));
-        batch.delete(completion(uid, task.getId()));
-        reminders.addDeleteToBatch(batch, uid, task.getId());
-        if (skip != null) batch.update((DocumentReference) skip[0], "skippedDates", FieldValue.arrayUnion((String) skip[1]));
-        return batch.commit();
     }
 
     /** Marks the given completed tasks as pending again. Nothing is deleted except their completion records. */

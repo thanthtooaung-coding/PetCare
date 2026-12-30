@@ -1000,7 +1000,7 @@ Add a place by address search, 'use my location' or 'pick on map'. Nothing needs
 **Components**
 - App bar with back arrow (asks 'Discard changes?' when the draft differs)
 - Place name, Category dropdown (Veterinary, Grooming, Dog Parks, Pet Shops, Animal Shelters, Other)
-- Address search field + results list (debounced, min 3 letters, at least 1.1 s between requests)
+- Address search field + results list (on request: arrow or search key, min 3 letters, at least 1.1 s between requests)
 - Location card: 160 dp non-interactive map preview, coordinates, inline error, 'Use my location', 'Pick on map'
 - Address, Phone, Notes fields; Pets that use this place (filter chips); Favourite switch; Save
 

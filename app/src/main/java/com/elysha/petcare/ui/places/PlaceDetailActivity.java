@@ -9,7 +9,6 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 
 import com.elysha.petcare.R;
-import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.data.model.Place;
 import com.elysha.petcare.data.model.PlaceCategory;
 import com.elysha.petcare.map.MapAttribution;
@@ -147,11 +146,12 @@ public class PlaceDetailActivity extends BaseActivity {
     }
 
     private void confirmDelete() {
-        new MaterialAlertDialogBuilder(this)
+        new MaterialAlertDialogBuilder(this, R.style.PetCare_Dialog_Destructive)
                 .setTitle(R.string.place_delete_title)
                 .setMessage(getString(R.string.place_delete_message, place.getName()))
                 .setPositiveButton(R.string.delete, (d, w) -> {
                     deleting = true;
+                    finish();
                     vm.delete(place);
                 })
                 .setNegativeButton(R.string.cancel, null)

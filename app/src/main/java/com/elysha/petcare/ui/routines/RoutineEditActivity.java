@@ -172,12 +172,12 @@ public class RoutineEditActivity extends BaseActivity {
         });
         findViewById(R.id.delete).setOnClickListener(v -> {
             if (editing == null) return;
-            new MaterialAlertDialogBuilder(this)
+            new MaterialAlertDialogBuilder(this, R.style.PetCare_Dialog_Destructive)
                     .setTitle(R.string.delete_routine_title)
                     .setMessage(getString(R.string.delete_routine_message, editing.getTitle()))
                     .setPositiveButton(R.string.delete, (d, w) -> {
+                        finish(); // first, so the Undo message goes to the screen that stays
                         vm.delete(editing);
-                        finish();
                     })
                     .setNegativeButton(R.string.cancel, null)
                     .show();
@@ -291,12 +291,16 @@ public class RoutineEditActivity extends BaseActivity {
         UiUtils.setFieldError(titleLayout, errs.title, R.string.error_routine_title_required, R.string.error_routine_title_required);
         UiUtils.setFieldError(petLayout, errs.pet, R.string.error_pet_required, R.string.error_pet_required);
         daysError.setVisibility(errs.days != 0 ? View.VISIBLE : View.GONE);
-        if (errs.hasErrors()) return;
+        if (errs.hasErrors()) {
+            UiUtils.showFirstError(findViewById(R.id.root), daysError);
+            return;
+        }
 
         Pet pet = null;
         for (Pet p : pets) if (p.getId().equals(selectedPetId)) pet = p;
         if (pet == null) {
             UiUtils.showError(petLayout, getString(R.string.error_pet_required));
+            UiUtils.showFirstError(findViewById(R.id.root));
             return;
         }
         CareRoutine r = editing != null ? editing : new CareRoutine();

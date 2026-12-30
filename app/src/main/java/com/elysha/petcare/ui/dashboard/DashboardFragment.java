@@ -4,17 +4,20 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.elysha.petcare.R;
 import com.elysha.petcare.data.model.CareTask;
-import com.elysha.petcare.ui.MainActivity;
+import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.ui.common.BaseFragment;
+import com.elysha.petcare.ui.pets.PetDetailActivity;
 import com.elysha.petcare.ui.pets.PetEditActivity;
 import com.elysha.petcare.ui.routines.CompletionAdapter;
 import com.elysha.petcare.ui.routines.RoutineEditActivity;
@@ -27,11 +30,14 @@ import com.elysha.petcare.utils.ErrorMapper;
 import com.elysha.petcare.utils.UiUtils;
 import com.elysha.petcare.viewmodel.DashboardViewModel;
 import com.elysha.petcare.viewmodel.TaskViewModel;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 public class DashboardFragment extends BaseFragment {
     private DashboardViewModel vm;
@@ -39,6 +45,7 @@ public class DashboardFragment extends BaseFragment {
     private TaskAdapter todayAdapter;
     private TaskAdapter upcomingAdapter;
     private CompletionAdapter recentAdapter;
+    private List<Pet> shownPets;
 
     @Nullable
     @Override
@@ -49,16 +56,17 @@ public class DashboardFragment extends BaseFragment {
     @Override
     public void onViewCreated(@NonNull View v, @Nullable Bundle state) {
         super.onViewCreated(v, state);
+        shownPets = null;
         UiUtils.applyTopInset(v);
         vm = sharedViewModel(DashboardViewModel.class);
         taskVm = sharedViewModel(TaskViewModel.class);
 
         ((TextView) v.findViewById(R.id.date_line)).setText(DateFormat.getDateInstance(DateFormat.FULL).format(new Date()));
-        // Adjacent tiles differ in colour and corner shape (expressive shape system).
-        setStat(v, R.id.stat_pets, R.string.stat_pets, com.google.android.material.R.attr.colorPrimaryContainer, com.google.android.material.R.attr.colorOnPrimaryContainer, R.style.ShapeAppearance_PetCare_Tile);
-        setStat(v, R.id.stat_today, R.string.stat_today, com.google.android.material.R.attr.colorSecondaryContainer, com.google.android.material.R.attr.colorOnSecondaryContainer, R.style.ShapeAppearance_PetCare_Tile_Alt);
-        setStat(v, R.id.stat_done, R.string.stat_done, com.google.android.material.R.attr.colorTertiaryContainer, com.google.android.material.R.attr.colorOnTertiaryContainer, R.style.ShapeAppearance_PetCare_Tile_Alt);
-        setStat(v, R.id.stat_pending, R.string.stat_pending, com.google.android.material.R.attr.colorErrorContainer, com.google.android.material.R.attr.colorOnErrorContainer, R.style.ShapeAppearance_PetCare_Tile);
+        setStat(v, R.id.stat_pets, R.string.stat_pets, R.color.primary_container, R.color.on_primary_container);
+        setStat(v, R.id.stat_today, R.string.stat_today, R.color.tertiary_container, R.color.on_tertiary_container);
+        setStat(v, R.id.stat_done, R.string.stat_done, R.color.success_container, R.color.on_success_container);
+        setStat(v, R.id.stat_pending, R.string.stat_pending, R.color.warning_container, R.color.on_warning_container);
+        v.findViewById(R.id.profile_button).setOnClickListener(x -> startActivity(new android.content.Intent(requireContext(), com.elysha.petcare.ui.settings.ProfileActivity.class)));
 
         TaskAdapter.Listener listener = new TaskAdapter.Listener() {
             @Override
@@ -83,6 +91,7 @@ public class DashboardFragment extends BaseFragment {
 
         v.findViewById(R.id.action_add_pet).setOnClickListener(x -> startActivity(PetEditActivity.intent(requireContext(), null)));
         v.findViewById(R.id.action_add_task).setOnClickListener(x -> startActivity(TaskEditActivity.intent(requireContext(), null, null)));
+        v.findViewById(R.id.action_expenses).setOnClickListener(x -> startActivity(com.elysha.petcare.ui.expenses.ExpensesActivity.intent(requireContext(), null)));
         v.findViewById(R.id.action_places).setOnClickListener(x -> startActivity(com.elysha.petcare.ui.places.PlacesActivity.intent(requireContext())));
         v.findViewById(R.id.action_add_routine).setOnClickListener(x -> startActivity(RoutineEditActivity.intent(requireContext(), null)));
         v.findViewById(R.id.action_share).setOnClickListener(x -> startActivity(new android.content.Intent(requireContext(), SmsDelegationActivity.class)));
@@ -116,7 +125,7 @@ public class DashboardFragment extends BaseFragment {
     }
 
     private void confirmDelete(CareTask task) {
-        new MaterialAlertDialogBuilder(requireContext())
+        new MaterialAlertDialogBuilder(requireContext(), R.style.PetCare_Dialog_Destructive)
                 .setTitle(R.string.delete_task_title)
                 .setMessage(getString(R.string.delete_task_message, task.getTitle()))
                 .setPositiveButton(R.string.delete, (d, w) -> taskVm.delete(task))
@@ -124,17 +133,32 @@ public class DashboardFragment extends BaseFragment {
                 .show();
     }
 
-    private void setStat(View root, int id, int labelRes, int bgAttr, int onAttr, int shapeStyle) {
-        View tile = root.findViewById(id);
+    private void setStat(View root, int id, int labelRes, int background, int ink) {
+        MaterialCardView tile = root.findViewById(id);
         TextView label = tile.findViewById(R.id.stat_label);
-        TextView value = tile.findViewById(R.id.stat_value);
         label.setText(labelRes);
-        int on = com.google.android.material.color.MaterialColors.getColor(tile, onAttr);
+        int on = ContextCompat.getColor(requireContext(), ink);
         label.setTextColor(on);
-        value.setTextColor(on);
-        com.google.android.material.card.MaterialCardView card = (com.google.android.material.card.MaterialCardView) tile;
-        card.setCardBackgroundColor(com.google.android.material.color.MaterialColors.getColor(tile, bgAttr));
-        card.setShapeAppearanceModel(com.google.android.material.shape.ShapeAppearanceModel.builder(requireContext(), shapeStyle, 0).build());
+        ((TextView) tile.findViewById(R.id.stat_value)).setTextColor(on);
+        tile.setCardBackgroundColor(ContextCompat.getColor(requireContext(), background));
+    }
+
+    /** The user's own pets as a row of photos; a tap opens the details. */
+    private void showPets(View v, List<Pet> pets) {
+        v.findViewById(R.id.pets_section).setVisibility(pets.isEmpty() ? View.GONE : View.VISIBLE);
+        if (pets.equals(shownPets)) return; // the state also changes with every task
+        shownPets = pets;
+        ViewGroup row = v.findViewById(R.id.pets_row);
+        row.removeAllViews();
+        for (Pet p : pets) {
+            View cell = LayoutInflater.from(requireContext()).inflate(R.layout.view_home_pet, row, false);
+            ((TextView) cell.findViewById(R.id.home_pet_name)).setText(p.getName());
+            ImageView photo = cell.findViewById(R.id.home_pet_photo);
+            photo.setImageResource(R.drawable.ic_pet_placeholder);
+            container().imageLoader.load(photo, p.getPhotoUrl(), 160);
+            cell.setOnClickListener(x -> startActivity(PetDetailActivity.intent(requireContext(), p.getId())));
+            row.addView(cell);
+        }
     }
 
     private void setValue(View root, int id, int value) {
@@ -146,6 +170,7 @@ public class DashboardFragment extends BaseFragment {
         String name = vm.displayName();
         ((TextView) v.findViewById(R.id.greeting)).setText(name.isEmpty()
                 ? getString(R.string.welcome_generic) : getString(R.string.welcome_fmt, name));
+        ((TextView) v.findViewById(R.id.profile_button)).setText(name.isEmpty() ? "" : name.substring(0, 1).toUpperCase(Locale.getDefault()));
         v.findViewById(R.id.loading).setVisibility(s.loading ? View.VISIBLE : View.GONE);
         TextView err = v.findViewById(R.id.error_text);
         if (s.error != null) {
@@ -156,6 +181,7 @@ public class DashboardFragment extends BaseFragment {
         }
         if (s.stats == null) return;
         DashboardStats st = s.stats;
+        showPets(v, s.pets);
         setValue(v, R.id.stat_pets, s.petCount);
         setValue(v, R.id.stat_today, st.todayTotal);
         setValue(v, R.id.stat_done, st.todayDone);

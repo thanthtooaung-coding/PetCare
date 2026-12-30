@@ -32,12 +32,18 @@ import java.util.List;
 public class TaskEditActivity extends BaseActivity {
     private static final String EXTRA_ID = "task_id";
     private static final String EXTRA_PET = "pet_id";
+    private static final String EXTRA_DAY = "day";
     private static final String STATE_DATE = "date";
     private static final String STATE_HOUR = "hour";
     private static final String STATE_MIN = "min";
 
     public static Intent intent(Context c, String taskId, String presetPetId) {
         return new Intent(c, TaskEditActivity.class).putExtra(EXTRA_ID, taskId).putExtra(EXTRA_PET, presetPetId);
+    }
+
+    /** A new task that is already set to the given day. */
+    public static Intent intentForDay(Context c, LocalDate day) {
+        return intent(c, null, null).putExtra(EXTRA_DAY, day.toString());
     }
 
     private TaskViewModel vm;
@@ -130,7 +136,8 @@ public class TaskEditActivity extends BaseActivity {
             UiUtils.select(category, categoryLabels[0]);
             UiUtils.select(priority, priorityLabels[1]);
             reminder.setChecked(true);
-            date = LocalDate.now();
+            String day = getIntent().getStringExtra(EXTRA_DAY);
+            date = day == null ? LocalDate.now() : LocalDate.parse(day);
             showDate();
         }
 
@@ -140,12 +147,12 @@ public class TaskEditActivity extends BaseActivity {
         });
         findViewById(R.id.delete).setOnClickListener(v -> {
             if (editing == null) return;
-            new MaterialAlertDialogBuilder(this)
+            new MaterialAlertDialogBuilder(this, R.style.PetCare_Dialog_Destructive)
                     .setTitle(R.string.delete_task_title)
                     .setMessage(getString(R.string.delete_task_message, editing.getTitle()))
                     .setPositiveButton(R.string.delete, (d, w) -> {
+                        finish(); // first, so the Undo message goes to the screen that stays
                         vm.delete(editing);
-                        finish();
                     })
                     .setNegativeButton(R.string.cancel, null)
                     .show();
@@ -245,12 +252,16 @@ public class TaskEditActivity extends BaseActivity {
         UiUtils.setFieldError(petLayout, errs.pet, R.string.error_pet_required, R.string.error_pet_required);
         UiUtils.setFieldError(dateLayout, errs.date, R.string.error_date_required, R.string.error_date_required);
         UiUtils.setFieldError(timeLayout, errs.time, R.string.error_time_required, R.string.error_time_required);
-        if (errs.hasErrors()) return;
+        if (errs.hasErrors()) {
+            UiUtils.showFirstError(findViewById(R.id.root));
+            return;
+        }
 
         Pet pet = null;
         for (Pet p : pets) if (p.getId().equals(selectedPetId)) pet = p;
         if (pet == null) {
             UiUtils.showError(petLayout, getString(R.string.error_pet_required));
+            UiUtils.showFirstError(findViewById(R.id.root));
             return;
         }
         CareTask task = editing != null ? editing : new CareTask();

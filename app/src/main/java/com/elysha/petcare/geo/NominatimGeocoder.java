@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /**
  * Nominatim client following the public usage policy: identifying User-Agent, at most one request per second,
- * results cached, no autocomplete (callers debounce and only search on demand).
+ * results cached, no autocomplete (callers only search on demand).
  */
 public class NominatimGeocoder implements GeocodingService {
     private final String baseUrl;

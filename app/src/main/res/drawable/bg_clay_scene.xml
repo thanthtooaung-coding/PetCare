@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Empty-state illustration base: one large clay shape with a soft highlight and two small balls. The icon sits on top. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="24dp" android:height="24dp" android:end="2dp" android:top="8dp" android:gravity="top|end">
+        <shape android:shape="oval"><gradient android:angle="315" android:endColor="@color/clay_dark" android:startColor="@color/clay_light" /></shape>
+    </item>
+    <item android:width="14dp" android:height="14dp" android:start="6dp" android:bottom="10dp" android:gravity="bottom|start">
+        <shape android:shape="oval"><gradient android:angle="315" android:endColor="@color/tertiary_container" android:startColor="@color/clay_light" /></shape>
+    </item>
+    <item android:width="112dp" android:height="112dp" android:gravity="center">
+        <shape android:shape="rectangle"><gradient android:angle="315" android:endColor="@color/clay_dark" android:startColor="@color/clay_light" /><corners android:radius="40dp" /></shape>
+    </item>
+    <item android:width="44dp" android:height="12dp" android:start="34dp" android:top="26dp" android:gravity="top|start">
+        <shape android:shape="rectangle"><solid android:color="@color/clay_shine" /><corners android:radius="6dp" /></shape>
+    </item>
+</layer-list>

@@ -65,7 +65,9 @@ public class RoutineTasksTest {
         String uid = FirebaseAuth.getInstance().getUid();
         List<String> notes = new ArrayList<>();
         for (DocumentSnapshot d : Tasks.await(FirebaseFirestore.getInstance().collection("users").document(uid)
-                .collection("careTasks").get(), 10, TimeUnit.SECONDS)) notes.add(d.getString("description"));
+                .collection("careTasks").get(), 10, TimeUnit.SECONDS)) {
+            if (d.get("deletedAt") == null) notes.add(d.getString("description")); // deleted ones wait in the Recycle Bin
+        }
         return notes;
     }
 

@@ -66,6 +66,11 @@ public class CloudinaryClient {
         return userPrefix(uid) + "routine_" + routineId;
     }
 
+    /** {@code photoId} is made once per photo and kept in the toy's own data, because toys have no id. */
+    public static String toyPublicId(String uid, String photoId) {
+        return userPrefix(uid) + "toy_" + photoId;
+    }
+
     public static String userPrefix(String uid) {
         return ROOT + "/" + uid + "/";
     }

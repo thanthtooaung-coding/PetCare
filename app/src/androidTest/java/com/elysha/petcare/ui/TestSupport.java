@@ -191,4 +191,58 @@ final class TestSupport {
         onView(withId(R.id.save)).perform(androidx.test.espresso.action.ViewActions.scrollTo(), click());
         waitFor(org.hamcrest.Matchers.allOf(withId(R.id.task_title), withText(title)), 15000);
     }
+
+    // ---- Records written straight to the emulator, for tests that start from existing data ----
+
+    /** Creates an account in the Auth emulator and leaves it signed in; returns its uid. */
+    static String signInFresh() throws Exception {
+        signOut();
+        return com.google.android.gms.tasks.Tasks.await(com.google.firebase.auth.FirebaseAuth.getInstance()
+                .createUserWithEmailAndPassword(uniqueEmail(), "Password123"), 20, java.util.concurrent.TimeUnit.SECONDS).getUser().getUid();
+    }
+
+    static com.google.firebase.firestore.CollectionReference col(String name) {
+        return com.google.firebase.firestore.FirebaseFirestore.getInstance().collection("users")
+                .document(com.google.firebase.auth.FirebaseAuth.getInstance().getUid()).collection(name);
+    }
+
+    static java.util.Map<String, Object> map(Object... kv) {
+        java.util.Map<String, Object> m = new java.util.HashMap<>();
+        for (int i = 0; i < kv.length; i += 2) m.put((String) kv[i], kv[i + 1]);
+        return m;
+    }
+
+    static void put(String col, String id, Object... kv) throws Exception {
+        java.util.Map<String, Object> m = map(kv);
+        m.put("ownerUid", com.google.firebase.auth.FirebaseAuth.getInstance().getUid());
+        await(col(col).document(id).set(m));
+    }
+
+    static <T> T await(com.google.android.gms.tasks.Task<T> t) throws Exception {
+        return com.google.android.gms.tasks.Tasks.await(t, 15, java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    static com.google.firebase.firestore.DocumentSnapshot read(String col, String id) throws Exception {
+        return await(col(col).document(id).get(com.google.firebase.firestore.Source.SERVER));
+    }
+
+    static java.util.Date at(int daysFromToday, int hour, int minute) {
+        return com.elysha.petcare.utils.DateUtils.toDate(java.time.LocalDate.now().plusDays(daysFromToday), hour, minute, java.time.ZoneId.systemDefault());
+    }
+
+    static void putPet(String id, String name, String species) throws Exception {
+        put("pets", id, "name", name, "species", species, "gender", "UNKNOWN");
+    }
+
+    static void putTask(String id, String title, String petId, String petName, java.util.Date due, boolean done) throws Exception {
+        put("careTasks", id, "title", title, "petId", petId, "petName", petName, "category", "FEEDING", "priority", "MEDIUM",
+                "dueAt", due, "completed", done, "reminderEnabled", true);
+    }
+
+    static void putExpense(String id, String title, long minor, String category, java.util.Date date, String... petIdsThenNames) throws Exception {
+        int n = petIdsThenNames.length / 2;
+        java.util.List<String> all = java.util.Arrays.asList(petIdsThenNames);
+        put("expenses", id, "title", title, "amountMinor", minor, "currency", "USD", "category", category, "date", date,
+                "petIds", new java.util.ArrayList<>(all.subList(0, n)), "petNames", new java.util.ArrayList<>(all.subList(n, 2 * n)));
+    }
 }

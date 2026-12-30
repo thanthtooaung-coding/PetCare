@@ -1,3 +1,79 @@
+# Reviewer feedback round (2026-12-30)
+
+New: Recycle Bin with Undo, daily and weekly schedule, routine history as a timeline, expenses, allergies / vaccinations / favourite toys, refined visual design. The test cases with steps and results are in [TEST_CASES.md](TEST_CASES.md).
+
+| Suite | Command | Result |
+|---|---|---|
+| Unit tests | `gradlew.bat testDebugUnitTest` | **172 run, 0 failed** |
+| Firestore rules | `npm test` in `rules-test` (own emulator, JDK 21) | **43/43** |
+| UI and integration tests, phone layout (720x1440) | one instrumentation run per class, see below | **105 tests, 0 failed**; 3 of them are tablet-only and were skipped |
+| UI and integration tests, tablet layout (1600x900) | the same | **105 tests, 0 failed**; 1 is phone-only and was skipped |
+| Screenshot tours, phone and tablet, light and dark | `EvidenceTourTest` with `-e tourPrefix ...` | 4 runs completed; pictures inspected |
+| Release build | `gradlew.bat clean assembleRelease` | see "Release build" |
+
+The device was BlueStacks (Android 9) with the local Firebase emulators and device animations off (`SwipeWithAnimationsTest` turns them on itself). The app under test had the application id `com.elysha.petcare.uitest`, so the installed app and its login were not touched. Command per class:
+```bash
+adb shell am instrument -w -e emulatorHost 127.0.0.1 -e class com.elysha.petcare.ui.<Class> com.elysha.petcare.uitest.test/com.elysha.petcare.PetCareTestRunner
+```
+
+| Class | Phone | Tablet |
+|---|---|---|
+| `RecordsFlowTest` * | 16 | 16 |
+| `RecordsIntegrationTest` | 9 | 9 |
+| `AuthFlowTest` * | 5 | 5 |
+| `DarkThemeTest` | 1 | 1 |
+| `FormFixesTest` * | 3 | 3 |
+| `MotionAndFormTest` * | 6 | 6 |
+| `NavigationAndSplashTest` | 6 | 6 |
+| `NotificationTest` | 5 | 5 |
+| `OnboardingTest` | 15 | 15 |
+| `PetAndTaskEditTest` * | 4 | 4 |
+| `PetAndTaskFlowTest` * | 5 | 5 |
+| `PlacesTest` * | 16 | 16 |
+| `RoutineTasksTest` | 3 | 3 |
+| `ShakeResetTest` | 2 | 2 |
+| `SmsDelegationTest` * | 4 | 4 |
+| `SwipeWithAnimationsTest` | 3 | 3 |
+| `ThemeSwitchTest` | 2 | 2 |
+
+The classes marked * ran on the final build. They are the ones that use forms or maps, and they were repeated after the last two code changes (forms go to their first error; map library as OpenGL build). The other classes ran on builds that differ only in these two changes. `PlacesTest` ran four times completely with the OpenGL build, twice per layout.
+
+## Defects found and fixed in this round
+
+- **Tablet, day without tasks:** on the low landscape screen the message had no height and could not be read. The empty state now scrolls and uses a smaller picture there.
+- **Error behind the keyboard:** on a low landscape screen, the field with the error could stay behind the open keyboard after Save. Scrolling forms now get shorter instead of getting padding.
+- **Save seemed to do nothing** in long forms (pet, task, routine, place): the errors were at the top, out of view, while the Save button is at the bottom. Every form now goes to its first error.
+- **White clock on a white screen** in the light theme, on all screens and on the welcome page.
+- **Selected pet on a tablet** was grey and looked disabled.
+- **Address search** ran after a pause in typing, which the Nominatim policy does not allow, and could list the same address twice. It now runs on request and lists each address once.
+- **App freeze when a map closes** (known since 23 December): it appeared again in `PlacesTest` on the phone layout, right after a place was saved. A debugger showed the main thread waiting in MapLibre while two Vulkan render threads were drawing. The app now uses the OpenGL build of the same MapLibre version. A new test saves 12 places in a row. The freeze is rare and could not be forced on the old build, so this is a strong indication and not a proof.
+- **Delete message:** it said that the history is kept while the code removed it. The completion history is now really kept.
+
+## Failed and interrupted runs before the final one
+
+- Earlier tablet runs had up to 4 failures in `RecordsFlowTest`, 1 in `NavigationAndSplashTest`, 2 in `PetAndTaskEditTest` and 1 in `PetAndTaskFlowTest`. Some came from the two form defects above. The others were tests that expected a view to be on screen without scrolling: the Delete button of a pet is now below the new sections. These tests now scroll to the view first. What they check did not change.
+- The first phone run of `PlacesTest` stopped at the map freeze. In the same run one new test looked for a button outside the visible part of the phone screen; it now scrolls to it.
+- `SwipeWithAnimationsTest` failed once on the phone layout: it counted the green of the new "Completed" label as a leftover of the swipe band. It now leaves out the area of that label.
+- `RecordsFlowTest` failed once more on the tablet layout: after changing an expense the list was still scrolled down, so the monthly total was out of view. The test now scrolls up first.
+- One phone run failed because the display of BlueStacks hung and kept showing its own home screen above the app. BlueStacks was restarted and the run repeated.
+- One run stopped for 15 minutes because the computer went to sleep, which made one test in `PlacesTest` time out. It was repeated.
+
+## Release build
+
+`gradlew.bat clean testDebugUnitTest assembleRelease` succeeded. The APK is 54,565,395 bytes, package `com.elysha.petcare`, version 1.0.0 (code 1), minSdk 26, targetSdk 36, signed with the project's release key (certificate SHA-256 `553184b1...f2a221`). It does not request `SEND_SMS`. It was installed over the previous version on BlueStacks with `adb install -r`: the login and the data stayed, the Home screen opened with pets, photos and tasks, and Logcat showed no crash.
+
+APK SHA-256: `6b556e339e422e14833832184072c39c3e29c367fe925770ace51ee9ac5b39d5`
+
+## Not verified
+
+- Nothing in this round was tested by hand. In the release build only the start and the Home screen were checked; the new screens were not opened there, so that no live data is changed.
+- The new `firestore.rules` are **not deployed** to the live project. Until then it refuses expenses.
+- `CloudinaryIntegrationTest` was not run (it uses the real account). Uploading a toy photo is covered by unit tests for its id and by an integration test for its stored fields, not by a real upload.
+- Use without internet, a real GPS receiver, real shaking, TalkBack, very large fonts, other Android versions and a Firestore TTL policy.
+- That the map freeze can never happen again. See above.
+
+---
+
 # Bug-fix round (2026-12-23)
 
 Fixed: row lost after swipe right, wrong name error on Add pet, errors that stayed after a field was filled in, "Walk" on two lines on tablets, no supplies / notes / image on a routine. Found and fixed in the same round: the tasks of a routine came back after its pet or the routine itself was deleted.
@@ -197,4 +273,4 @@ Notes: location permissions were revoked from the host before each run (BlueStac
 - Public OSM tile/Nominatim servers under real load.
 
 ## Release build (Places)
-Clean `assembleRelease` after `clean testDebugUnitTest` (127 tests, 0 failed): `app/build/outputs/apk/release/app-release.apk`, 62,229,395 bytes (MapLibre native libraries for several ABIs; an ABI split or app bundle would shrink the per-device download). `apksigner verify` passes, signer SHA-256 `553184b1a88674c18a529bf2832345e463d57a2d384276313e4e59907ff2a221` (unchanged release keystore). Installed on BlueStacks and launched: onboarding rendered, no crash entries in `logcat -b crash`. The Places screens were **not** opened in the release build (that needs a login, which is not created on the real Firebase project), so R8/minification effects on MapLibre or Places are unverified.
+Clean `assembleRelease` after `clean testDebugUnitTest` (127 tests, 0 failed): `app/build/outputs/apk/release/app-release.apk`, 62,229,395 bytes (MapLibre native libraries for several ABIs; an ABI split or app bundle would shrink the per-device download). `apksigner verify` passes, signer SHA-256 `553184b1a88674c18a529bf2832345e463d57a2d384276313e4e59907ff2a221` (unchanged release keystore). Installed on BlueStacks and launched: onboarding rendered, no crash entries in `logcat -b crash`. The Places screens were **not** opened in the release build (that needs a login, which is not created on the real Firebase project), so they are unverified in a release build. (Correction, 2026-12-30: an earlier version of this line mentioned R8; the release build does not use it, `minifyEnabled` is false.)

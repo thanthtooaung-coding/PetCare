@@ -1,62 +1,64 @@
-# Color System
+# Color System — "Lavender & Peach"
 
-Seed colors: Plum `#5E4BD8`, Marigold `#8A5100`, Mint `#006B58`. Roles follow the M3 tonal system and are defined for light and dark. Android resource names are the `snake_case` of each role.
+Current since the visual quality round of 30 December 2026. It replaces the earlier "Plum & Marigold" palette: the purple identity stays, the strong orange and mint fills gave way to a white-card layout with lavender, cream and peach. Every colour is a role in `values/colors.xml` and `values-night/colors.xml`; layouts and Java code use roles, never hex values.
 
-## Light theme
-
-| Role | Hex | On-color | Use |
+| Role | Light | Dark | Use |
 |---|---|---|---|
-| primary | `#5E4BD8` | `#FFFFFF` | Primary buttons, selected nav indicator text, links, checked checkbox |
-| primaryContainer | `#E5DEFF` | `#1B0A6B` | Hero header, selected chip, pet card accents |
-| secondary | `#8A5100` | `#FFFFFF` | Reminder emphasis, secondary buttons |
-| secondaryContainer | `#FFDDB5` | `#2C1600` | FAB, "Due soon" chips, quick-action tiles |
-| tertiary | `#006B58` | `#FFFFFF` | Completion states, progress success |
-| tertiaryContainer | `#8CF5D6` | `#00201A` | Completed rows, done chips, success tile |
-| error | `#BA1A1A` | `#FFFFFF` | Errors, delete |
-| errorContainer | `#FFDAD6` | `#410002` | Error banners, swipe-to-delete reveal |
-| success | `#1B6D2F` | `#FFFFFF` | Positive feedback beyond completion |
-| successContainer | `#A8F5B0` | `#00210A` | Success banners |
-| warning | `#7A5900` | `#FFFFFF` | Overdue, offline |
-| warningContainer | `#FFDF9E` | `#261A00` | Overdue chip, offline banner |
-| background / surface | `#FDF8FF` | `#1C1B20` | Screen backgrounds |
-| surfaceContainerLowest | `#FFFFFF` | | Cards on tinted backgrounds |
-| surfaceContainerLow | `#F7F2FA` | | List rows |
-| surfaceContainer | `#F1ECF4` | | Cards, text fields |
-| surfaceContainerHigh | `#EBE6EE` | | Navigation bar, dialogs |
-| surfaceContainerHighest | `#E5E1E9` | | Selected rows, search bar |
-| onSurfaceVariant | `#48454F` | | Secondary text, icons |
-| outline | `#79757F` | | Field borders |
-| outlineVariant | `#CAC4D0` | | Dividers |
-| inverseSurface | `#313036` | `#F4EFF7` | Snackbars |
-| inversePrimary | `#C9BFFF` | | Snackbar action |
+| primary | `#6254D9` | `#C6BEFF` | Main buttons, active navigation, selected segment, links, progress |
+| primary_container | `#EEEAFE` | `#3A3278` | Summary (hero) cards, vet category |
+| secondary_container | `#DCD5FF` | `#4A4380` | Selected chips and tabs, tonal buttons, grooming category |
+| tertiary_container | `#FFE1D5` | `#5F3222` | Peach: pet accents, feeding category, "Today" tile |
+| success | `#2A7A60` | `#8FD8BC` | Completed status |
+| success_container | `#DDF3E9` | `#1F4A3C` | Completed rows, "Done" tile, exercise category |
+| warning_container | `#FFEFD6` | `#55401F` | Cream: pending status, information banner, medication category |
+| error | `#BC3F4C` | `#FFB3B8` | Errors and every destructive button |
+| error_container | `#FCE1E3` | `#6B2430` | Overdue status, swipe-to-delete band |
+| background | `#F8F7FC` | `#15131E` | Screen background |
+| card | `#FFFFFF` | `#211F2D` | Cards and text fields |
+| on_surface | `#252438` | `#E8E5F2` | Main text |
+| on_surface_variant | `#5F5C72` | `#BDB9CE` | Secondary text and icons |
+| outline | `#8E8BA1` | `#8F8BA3` | Text field borders |
+| outline_variant | `#DEDAEA` | `#3D3A4E` | Card outlines, dividers |
+| surface_container_high | `#ECE9F5` | `#2A2838` | Dialogs, search fields |
+| inverse_surface | `#322F45` | `#E8E5F2` | Snackbar |
+| clay_light | `#FFEDE4` | `#6A4A5E` | Clay gradient, light end |
+| clay_dark | `#D9CFFF` | `#443A86` | Clay gradient, dark end |
 
-## Dark theme
+The values follow the palette suggested in the brief. Four were darkened because the suggested value did not reach 4.5:1 for small text on the app's background or behind white text: success `#31866A` became `#2A7A60`, error `#C94B57` became `#BC3F4C`, warning `#D18A32` became `#8F5A12`, and secondary text `#77748A` became `#5F5C72`.
 
-The user picks System (default), Light or Dark in Settings > Appearance; System follows the device. The choice is stored in `AppPreferences` (`theme_mode`).
+## Rules
 
-| Role | Hex | On-color |
+- Purple means "act here" or "you are here". Lavender means "selected". Green means done, cream pending, red overdue or destructive.
+- Status is always an icon and a word as well as a colour (`StatusStyle`). Categories always have their own icon (`CategoryStyle`).
+- One purple floating button per screen. Red is used only for errors and for deleting.
+- The dark theme has its own purple-black surfaces and lighter accents; it is not an inversion of the light one.
+
+The user picks System (default), Light or Dark in Settings > Appearance; the choice is stored in `AppPreferences` (`theme_mode`).
+
+## Contrast (WCAG 2.x formula, computed from the resource files)
+
+| Background / foreground | Light | Dark |
 |---|---|---|
-| primary | `#C9BFFF` | `#2F1AA0` |
-| primaryContainer | `#4631BE` | `#E5DEFF` |
-| secondary | `#FFB868` | `#4A2800` |
-| secondaryContainer | `#693C00` | `#FFDDB5` |
-| tertiary | `#6FD8BA` | `#00382D` |
-| tertiaryContainer | `#00513F` | `#8CF5D6` |
-| error | `#FFB4AB` | `#690005` |
-| errorContainer | `#93000A` | `#FFDAD6` |
-| success / container | `#8DDB95` / `#00531B` | `#00390F` / `#A8F5B0` |
-| warning / container | `#F2C14E` / `#5C4300` | `#3F2E00` / `#FFDF9E` |
-| background / surface | `#141318` | `#E5E1E9` |
-| surfaceContainerLow / container / high / highest | `#1C1B20` / `#201F25` / `#2B292F` / `#36343A` | |
-| onSurfaceVariant | `#CAC4D0` | |
-| outline / outlineVariant | `#938F99` / `#48454F` | |
-| inverseSurface | `#E5E1E9` | `#313036` |
+| primary / on_primary | 5.54:1 | 6.96:1 |
+| primary_container / on_primary_container | 11.08:1 | 8.92:1 |
+| secondary_container / on_secondary_container | 10.03:1 | 7.07:1 |
+| tertiary_container / on_tertiary_container | 10.01:1 | 8.64:1 |
+| success / on_success | 5.18:1 | 7.95:1 |
+| success_container / on_success_container | 8.79:1 | 8.05:1 |
+| success_container / on_surface_variant | 5.54:1 | 5.23:1 |
+| warning_container / on_warning_container | 9.18:1 | 8.11:1 |
+| error / on_error | 5.31:1 | 7.43:1 |
+| error_container / on_error_container | 8.57:1 | 8.50:1 |
+| background / on_surface | 14.19:1 | 14.79:1 |
+| background / on_surface_variant | 6.04:1 | 9.61:1 |
+| background / primary | 5.20:1 | 10.68:1 |
+| background / error | 4.98:1 | 10.83:1 |
+| card / on_surface | 15.13:1 | 13.03:1 |
+| card / on_surface_variant | 6.44:1 | 8.47:1 |
+| primary_container / primary | 4.71:1 | 6.40:1 |
+| surface_container_high / on_surface_variant | 5.38:1 | 7.54:1 |
+| inverse_surface / inverse_on_surface | 11.66:1 | 10.39:1 |
+| inverse_surface / inverse_primary | 7.71:1 | 5.46:1 |
+| card / outline | 3.30:1 | 4.92:1 |
 
-## Category colors (task categories)
-
-Each category gets one container role so categories are distinguishable without relying on color alone (an icon + label always accompany it):
-Feeding → secondaryContainer · Walk → tertiaryContainer · Grooming → primaryContainer · Medication / Vet → errorContainer · Hygiene → surfaceContainerHighest · Other → surfaceContainerHigh.
-
-## Contrast (WCAG)
-
-Body text pairs are ≥ 4.5:1, large text/icons ≥ 3:1. Measured with the WCAG formula; the full table is in `accessibility.md`.
+Text needs 4.5:1, borders and icons 3:1.

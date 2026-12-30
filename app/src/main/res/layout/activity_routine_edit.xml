@@ -99,7 +99,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/freq_daily"
-                    style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                    style="@style/PetCare.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -107,7 +107,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/freq_weekly"
-                    style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                    style="@style/PetCare.Button.Segment"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -208,7 +208,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/choose_image"
-                    style="@style/Widget.Material3Expressive.Button.TextButton"
+                    style="@style/PetCare.Button.Text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/photo_options" />
@@ -240,11 +240,10 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/delete"
-                style="@style/Widget.Material3Expressive.Button.TextButton"
+                style="@style/PetCare.Button.Text.Destructive"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/delete_routine"
-                android:textColor="@color/error"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>

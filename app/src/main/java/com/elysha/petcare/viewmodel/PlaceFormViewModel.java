@@ -27,8 +27,6 @@ import java.util.concurrent.ExecutorService;
  * leaves the stored place untouched.
  */
 public class PlaceFormViewModel extends ViewModel {
-    public static final long SEARCH_DEBOUNCE_MS = 900;
-
     public enum SearchStatus { IDLE, SEARCHING, RESULTS, NONE, ERROR, RATE_LIMITED }
 
     public static final class SearchUi {
@@ -58,8 +56,6 @@ public class PlaceFormViewModel extends ViewModel {
     private final MutableLiveData<Event<String>> addressFromMap = new MutableLiveData<>();
     private int searchToken;
     private int reverseToken;
-    private String lastQuery = "";
-    private Runnable pendingSearch;
     /** The address text currently in the field came from a map lookup, so a new pin may overwrite it. */
     private boolean addressAuto;
 
@@ -132,30 +128,21 @@ public class PlaceFormViewModel extends ViewModel {
         addressAuto = false;
     }
 
-    // ------------------------------------------------------------ address search (debounced, never per keystroke)
+    // ------------------------------------------------------------ address search (only when asked: Nominatim forbids searching while typing)
     public void onSearchQueryChanged(String text) {
-        if (pendingSearch != null) main.removeCallbacks(pendingSearch);
-        String q = text == null ? "" : text.trim();
-        if (q.length() < 3) {
+        if (text == null || text.trim().length() < 3) {
             searchToken++;
-            lastQuery = "";
             search.setValue(new SearchUi(SearchStatus.IDLE, new ArrayList<>()));
-            return;
         }
-        if (q.equalsIgnoreCase(lastQuery)) return;
-        pendingSearch = () -> runSearch(q);
-        main.postDelayed(pendingSearch, SEARCH_DEBOUNCE_MS);
     }
 
-    /** Runs a search right away (keyboard "search" action). */
+    /** Runs a search (the arrow in the field or the search key of the keyboard). */
     public void searchNow(String text) {
-        if (pendingSearch != null) main.removeCallbacks(pendingSearch);
         String q = text == null ? "" : text.trim();
         if (q.length() >= 3) runSearch(q);
     }
 
     private void runSearch(String q) {
-        lastQuery = q;
         final int token = ++searchToken;
         search.setValue(new SearchUi(SearchStatus.SEARCHING, new ArrayList<>()));
         io.execute(() -> {
@@ -181,7 +168,6 @@ public class PlaceFormViewModel extends ViewModel {
         form.address = r.displayName;
         addressAuto = true;
         searchToken++;
-        lastQuery = r.displayName;
         search.setValue(new SearchUi(SearchStatus.IDLE, new ArrayList<>()));
     }
 
@@ -204,7 +190,6 @@ public class PlaceFormViewModel extends ViewModel {
 
     @Override
     protected void onCleared() {
-        if (pendingSearch != null) main.removeCallbacks(pendingSearch);
         searchToken++;
         reverseToken++;
     }

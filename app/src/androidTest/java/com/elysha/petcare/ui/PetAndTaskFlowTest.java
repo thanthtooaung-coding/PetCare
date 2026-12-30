@@ -108,8 +108,8 @@ public class PetAndTaskFlowTest {
         waitFor(withId(R.id.fab), 10000);
         onView(withId(R.id.fab)).perform(click());
         onView(withId(R.id.save)).perform(scrollTo(), click());
-        onView(withText(R.string.error_pet_name_required)).check(matches(isDisplayed()));
-        onView(withText(R.string.error_species_required)).check(matches(isDisplayed()));
+        waitFor(withText(R.string.error_pet_name_required), 3000); // the form goes to the first error by itself
+        onView(withText(R.string.error_species_required)).perform(scrollTo()).check(matches(isDisplayed()));
     }
 
     @Test public void addPetThenFindItBySearch() {

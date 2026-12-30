@@ -35,6 +35,26 @@ service cloud.firestore {
             && request.resource.data[field].size() <= 500);
     }
 
+    // Recycle Bin: both dates are missing or null, or the record was deleted and expires exactly 30 days later.
+    function binDates() {
+      let deleted = request.resource.data.get('deletedAt', null);
+      let expires = request.resource.data.get('expireAt', null);
+      return (deleted == null && expires == null)
+        || (deleted is timestamp && expires is timestamp && expires == deleted + duration.value(30, 'd'));
+    }
+
+    // Optional list of at most maxLen entries.
+    function optList(field, maxLen) {
+      return !(field in request.resource.data)
+        || request.resource.data[field] == null
+        || (request.resource.data[field] is list && request.resource.data[field].size() <= maxLen);
+    }
+
+    // Optional date: absent, null or a timestamp.
+    function optDate(field) {
+      return request.resource.data.get(field, null) == null || request.resource.data[field] is timestamp;
+    }
+
     // Profile document. Passwords are never stored here (Firebase Auth holds credentials).
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
@@ -48,7 +68,11 @@ service cloud.firestore {
         allow create, update: if isOwner(uid)
           && str('name', 80)
           && request.resource.data.name.size() > 0
-          && optPhoto('photoUrl');
+          && optPhoto('photoUrl')
+          && optList('allergies', 50)
+          && optList('vaccinations', 50)
+          && optList('favouriteToys', 50)
+          && binDates();
       }
 
       match /careTasks/{taskId} {
@@ -57,7 +81,8 @@ service cloud.firestore {
           && str('title', 120)
           && request.resource.data.title.size() > 0
           && request.resource.data.completed is bool
-          && optStr('placeId', 100);
+          && optStr('placeId', 100)
+          && binDates();
       }
 
       // Saved pet-friendly places. Coordinates must be real latitude/longitude values.
@@ -76,7 +101,8 @@ service cloud.firestore {
           && optStr('notes', 1000)
           && request.resource.data.associatedPetIds is list
           && request.resource.data.associatedPetIds.size() <= 20
-          && request.resource.data.isFavorite is bool;
+          && request.resource.data.isFavorite is bool
+          && binDates();
       }
 
       match /careRoutines/{routineId} {
@@ -87,12 +113,44 @@ service cloud.firestore {
           && request.resource.data.frequency in ['DAILY', 'WEEKLY']
           && optStr('supplies', 300)
           && optStr('description', 1000)
-          && optPhoto('imageUrl');
+          && optPhoto('imageUrl')
+          && binDates();
       }
 
       match /taskCompletions/{completionId} {
         allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid);
+        allow create, update: if isOwner(uid) && binDates();
+      }
+
+      // Money spent on one or more pets. amountMinor is in the currency's smallest unit.
+      match /expenses/{expenseId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.ownerUid == uid
+          && str('title', 120)
+          && request.resource.data.title.size() > 0
+          && request.resource.data.amountMinor is int
+          && request.resource.data.amountMinor > 0
+          && request.resource.data.amountMinor <= 1000000000000
+          && request.resource.data.currency is string
+          && request.resource.data.currency.matches('[A-Z]{3}')
+          && request.resource.data.category in ['FOOD', 'GROOMING', 'VETERINARY', 'MEDICATION', 'TOYS', 'SUPPLIES', 'OTHER']
+          && request.resource.data.date is timestamp
+          && request.resource.data.petIds is list
+          && request.resource.data.petIds.size() >= 1
+          && request.resource.data.petIds.size() <= 50
+          && request.resource.data.petNames is list
+          && request.resource.data.petNames.size() == request.resource.data.petIds.size()
+          && optStr('notes', 1000)
+          && optStr('careTaskId', 100)
+          && optStr('product', 120)
+          && optStr('purpose', 120)
+          && optStr('provider', 120)
+          && optStr('dosage', 120)
+          && optDate('startDate')
+          && optDate('endDate')
+          && optDate('nextDate')
+          && binDates();
       }
 
       match /reminders/{reminderId} {

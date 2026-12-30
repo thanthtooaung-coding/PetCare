@@ -109,7 +109,7 @@ public class PlacesTest {
     }
 
     @Test public void placesOpensFromTheDashboardQuickAction() {
-        waitFor(withId(R.id.action_places), 10000);
+        waitFor(withId(R.id.nav_bar), 10000);
         onView(withId(R.id.action_places)).perform(scrollTo(), click());
         waitFor(withId(R.id.search), 10000);
         onView(withId(R.id.map_view)).check(matches(isDisplayed()));
@@ -287,8 +287,32 @@ public class PlacesTest {
         }
     }
 
+    /**
+     * The form, the picker and the map below each draw a map, and saving closes them one after the other. With the Vulkan
+     * build of MapLibre the main thread sometimes never returned from closing one. A freeze ends in the timeout.
+     */
+    @Test(timeout = 110_000) public void addingManyPlacesNeverFreezesTheApp() {
+        openPlaces();
+        for (int i = 1; i <= 12; i++) {
+            addPlace("Place " + i, "Veterinary");
+            android.util.Log.i("MapLoop", "saved " + i);
+        }
+    }
+
+    @Test public void typingAnAddressDoesNotSearchByItself() {
+        waitFor(withId(R.id.nav_bar), 10000);
+        onView(withId(R.id.action_places)).perform(scrollTo(), click());
+        waitFor(withId(R.id.search), 10000);
+        onView(withId(R.id.add_place)).perform(click());
+        waitFor(withId(R.id.search_address), 10000);
+        onView(withId(R.id.search_address)).perform(scrollTo(), replaceText("Shwedagon Pagoda"));
+        android.os.SystemClock.sleep(2000);
+        onView(withId(R.id.search_status)).check(matches(withEffectiveVisibility(Visibility.GONE)));
+        onView(withId(R.id.search_results)).check(matches(androidx.test.espresso.matcher.ViewMatchers.hasChildCount(0)));
+    }
+
     @Test public void appointmentCanBeLinkedToAPlace() {
-        waitFor(withId(R.id.action_places), 10000);
+        waitFor(withId(R.id.nav_bar), 10000);
         onView(withId(R.id.action_places)).perform(scrollTo(), click());   // real navigation, so Back returns to the app
         waitFor(withId(R.id.search), 10000);
         addPlace("Happy Paws Vet", "Veterinary");

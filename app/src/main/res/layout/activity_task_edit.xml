@@ -181,7 +181,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/share_sms"
-                style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                style="@style/PetCare.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -191,11 +191,10 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/delete"
-                style="@style/Widget.Material3Expressive.Button.TextButton"
+                style="@style/PetCare.Button.Text.Destructive"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/delete_task"
-                android:textColor="@color/error"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>

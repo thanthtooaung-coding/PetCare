@@ -87,6 +87,7 @@ public class ReminderRepository {
                     if (!t.isSuccessful()) return Tasks.forException(t.getException());
                     ChunkedBatch batch = new ChunkedBatch(db);
                     for (QueryDocumentSnapshot d : t.getResult()) {
+                        if (com.elysha.petcare.bin.SoftDelete.isDeleted(d)) continue;
                         CareTask task = d.toObject(CareTask.class);
                         addToBatch(batch.next(), uid, task, now);
                     }

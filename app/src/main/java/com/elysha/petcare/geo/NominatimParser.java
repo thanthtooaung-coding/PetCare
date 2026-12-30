@@ -5,7 +5,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Maps Nominatim "jsonv2" responses to {@link GeoResult}. Separate from the HTTP code so it can be unit-tested. */
 public final class NominatimParser {
@@ -14,10 +16,12 @@ public final class NominatimParser {
 
     public static List<GeoResult> parseSearch(String json) throws JSONException {
         List<GeoResult> out = new ArrayList<>();
+        Set<String> names = new HashSet<>();
         JSONArray arr = new JSONArray(json);
         for (int i = 0; i < arr.length(); i++) {
             GeoResult r = fromObject(arr.getJSONObject(i));
-            if (r != null) out.add(r);
+            // The same address can come back twice (for example a building and its entrance).
+            if (r != null && names.add(r.displayName)) out.add(r);
         }
         return out;
     }

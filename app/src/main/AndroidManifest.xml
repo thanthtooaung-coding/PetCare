@@ -75,6 +75,9 @@
         <activity android:name=".ui.places.PlaceDetailActivity" android:exported="false" />
         <activity android:name=".ui.places.PlaceEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.places.PlacePickerActivity" android:exported="false" />
+        <activity android:name=".ui.expenses.ExpensesActivity" android:exported="false" />
+        <activity android:name=".ui.expenses.ExpenseEditActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.bin.RecycleBinActivity" android:exported="false" />
         <activity android:name=".ui.settings.ProfileActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
 
         <receiver android:name=".notifications.ReminderReceiver" android:exported="false" />

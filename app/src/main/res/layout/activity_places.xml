@@ -33,7 +33,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/view_map"
-                style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                style="@style/PetCare.Button.Segment"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/places_view_map"
@@ -41,7 +41,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/view_list"
-                style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                style="@style/PetCare.Button.Segment"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/places_view_list"
@@ -83,43 +83,43 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_all"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/PetCare.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/places_all" />
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_VETERINARY"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/PetCare.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/place_cat_veterinary" />
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_GROOMING"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/PetCare.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/place_cat_grooming" />
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_DOG_PARK"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/PetCare.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/place_cat_dog_park" />
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_PET_SHOP"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/PetCare.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/place_cat_pet_shop" />
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_SHELTER"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/PetCare.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/place_cat_shelter" />
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_OTHER"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/PetCare.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/place_cat_other" />
@@ -178,14 +178,11 @@
 
                 <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                     android:id="@+id/add_place"
-                    style="@style/Widget.Material3Expressive.ExtendedFloatingActionButton.Small"
+                    style="@style/PetCare.Fab"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/places_add"
-                    android:textColor="?attr/colorOnSecondaryContainer"
-                    app:backgroundTint="?attr/colorSecondaryContainer"
-                    app:icon="@drawable/ic_add"
-                    app:iconTint="?attr/colorOnSecondaryContainer" />
+                    app:icon="@drawable/ic_add" />
             </LinearLayout>
 
             <FrameLayout
@@ -226,7 +223,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/sort"
-                    style="@style/Widget.Material3.Chip.Assist"
+                    style="@style/PetCare.Chip.Action"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/page_padding"
@@ -261,16 +258,13 @@
 
             <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
                 android:id="@+id/add_place_list"
-                style="@style/Widget.Material3Expressive.ExtendedFloatingActionButton.Small"
+                style="@style/PetCare.Fab"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|end"
                 android:layout_margin="16dp"
                 android:text="@string/places_add"
-                android:textColor="?attr/colorOnSecondaryContainer"
-                app:backgroundTint="?attr/colorSecondaryContainer"
-                app:icon="@drawable/ic_add"
-                app:iconTint="?attr/colorOnSecondaryContainer" />
+                app:icon="@drawable/ic_add" />
         </FrameLayout>
 
     </FrameLayout>

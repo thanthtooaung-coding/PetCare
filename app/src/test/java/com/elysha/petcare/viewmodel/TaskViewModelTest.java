@@ -9,13 +9,17 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule;
 import androidx.lifecycle.MutableLiveData;
 
 import com.elysha.petcare.R;
+import com.elysha.petcare.bin.DeletedItem;
+import com.elysha.petcare.bin.RecycleBinRepository;
+import com.elysha.petcare.data.model.CareRoutine;
 import com.elysha.petcare.data.model.CareTask;
 import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.data.model.TaskStatus;
-import com.elysha.petcare.data.repository.AuthRepository;
 import com.elysha.petcare.data.repository.PetRepository;
 import com.elysha.petcare.data.repository.RoutineRepository;
 import com.elysha.petcare.data.repository.TaskRepository;
+import com.elysha.petcare.schedule.SchedulePeriod;
+import com.elysha.petcare.schedule.ScheduleRow;
 import com.elysha.petcare.utils.ErrorSink;
 import com.elysha.petcare.utils.Resource;
 import com.elysha.petcare.utils.UiMessage;
@@ -33,6 +37,9 @@ public class TaskViewModelTest {
     @Rule public InstantTaskExecutorRule rule = new InstantTaskExecutorRule();
 
     private TaskRepository repo;
+    private RecycleBinRepository bin;
+    private final MutableLiveData<Resource<List<CareTask>>> older = new MutableLiveData<>();
+    private final MutableLiveData<Resource<List<CareRoutine>>> routines = new MutableLiveData<>();
     private final MutableLiveData<Resource<List<CareTask>>> tasks = new MutableLiveData<>();
     private final MutableLiveData<Resource<List<Pet>>> pets = new MutableLiveData<>();
     private final List<Exception> reported = new ArrayList<>();
@@ -55,11 +62,15 @@ public class TaskViewModelTest {
         when(repo.observeTasks()).thenReturn(tasks);
         when(petRepo.observePets()).thenReturn(pets);
         when(repo.setCompleted(any(), anyBoolean())).thenReturn(Tasks.forResult(null));
-        when(repo.deleteTask(any(), any())).thenReturn(Tasks.forResult(null));
+        bin = mock(RecycleBinRepository.class);
+        when(bin.delete(any())).thenReturn(Tasks.forResult(null));
+        when(repo.observeRange(any(), any())).thenReturn(older);
+        RoutineRepository routineRepo = mock(RoutineRepository.class);
+        when(routineRepo.observeRoutines()).thenReturn(routines);
         when(repo.saveTask(any())).thenReturn(Tasks.forResult(null));
         when(repo.resetTasks(anyList())).thenReturn(Tasks.forResult(null));
         ErrorSink sink = reported::add;
-        vm = new TaskViewModel(repo, petRepo, mock(RoutineRepository.class), mock(AuthRepository.class), sink);
+        vm = new TaskViewModel(repo, petRepo, routineRepo, bin, sink);
     }
 
     private static boolean anyBoolean() { return org.mockito.ArgumentMatchers.anyBoolean(); }
@@ -85,11 +96,32 @@ public class TaskViewModelTest {
         assertEquals(R.string.task_already_completed, vm.getMessages().getValue().peek().resId);
     }
 
-    @Test public void deleteCallsRepositoryAndAnnounces() {
-        CareTask t = task("1", "Feed", false, today(8));
-        vm.delete(t);
-        verify(repo).deleteTask(eq(t), any());
-        assertEquals(R.string.task_deleted, vm.getMessages().getValue().peek().resId);
+    @Test public void deleteMovesTheTaskToTheRecycleBin() {
+        vm.delete(task("1", "Feed", false, today(8)));
+        verify(bin).delete(argThat(i -> i.type == DeletedItem.Type.TASK && i.id.equals("1") && i.name.equals("Feed")));
+    }
+
+    @Test public void theDailyViewShowsOnlyTheSelectedDay() {
+        Date tomorrow = com.elysha.petcare.utils.DateUtils.toDate(LocalDate.now().plusDays(1), 9, 0, ZoneId.systemDefault());
+        tasks.setValue(Resource.success(Arrays.asList(task("1", "Feed", false, today(8)), task("2", "Vet", false, tomorrow))));
+        vm.getSchedule().observeForever(r -> { });
+        vm.setMode(SchedulePeriod.Mode.DAY);
+        assertEquals("t1", vm.getSchedule().getValue().data.get(0).key());
+        vm.showNext();
+        List<ScheduleRow> rows = vm.getSchedule().getValue().data;
+        assertEquals(1, rows.size());
+        assertEquals("t2", rows.get(0).key());
+    }
+
+    @Test public void anOldPeriodIsReadWithItsOwnQueryAndAnErrorIsPassedOn() {
+        tasks.setValue(Resource.success(new ArrayList<>()));
+        vm.getSchedule().observeForever(r -> { });
+        vm.setMode(SchedulePeriod.Mode.DAY);
+        verify(repo, never()).observeRange(any(), any());
+        vm.showDate(LocalDate.now().minusDays(60));
+        verify(repo).observeRange(any(), any());
+        older.setValue(Resource.error(new RuntimeException("offline")));
+        assertTrue(vm.getSchedule().getValue().isError());
     }
 
     @Test public void resetOnlyTouchesTasksCompletedToday() {

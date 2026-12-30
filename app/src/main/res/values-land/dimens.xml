@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lists are low in landscape: a smaller empty state keeps its text and button in view. -->
+    <dimen name="empty_illustration">96dp</dimen>
+    <dimen name="empty_illustration_padding">32dp</dimen>
+    <dimen name="empty_padding">12dp</dimen>
+</resources>

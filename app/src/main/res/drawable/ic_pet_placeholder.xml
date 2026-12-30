@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Paw inset inside the leaf-shaped photo frame, so the frame keeps its full shape (no view padding needed). -->
+<!-- Paw inset inside the photo frame, so the frame keeps its full shape (no view padding needed). -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/ic_pets"
+    android:drawable="@drawable/ic_pets_clay"
     android:inset="28%" />

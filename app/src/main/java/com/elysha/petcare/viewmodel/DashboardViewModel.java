@@ -15,6 +15,7 @@ import com.elysha.petcare.utils.Resource;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.time.ZoneId;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -24,17 +25,22 @@ public class DashboardViewModel extends ViewModel {
         public final boolean loading;
         public final Exception error;
         public final int petCount;
+        /** Empty until the pets are loaded. */
+        public final List<Pet> pets;
         public final DashboardStats stats;
         public final List<TaskCompletion> recent;
 
-        State(boolean loading, Exception error, int petCount, DashboardStats stats, List<TaskCompletion> recent) {
+        State(boolean loading, Exception error, List<Pet> pets, DashboardStats stats, List<TaskCompletion> recent) {
             this.loading = loading;
             this.error = error;
-            this.petCount = petCount;
+            this.pets = pets;
+            this.petCount = pets.size();
             this.stats = stats;
             this.recent = recent;
         }
     }
+
+    private static final int RECENT_SHOWN = 10;
 
     private final AuthRepository auth;
     private final LiveData<Resource<List<Pet>>> pets;
@@ -58,15 +64,15 @@ public class DashboardViewModel extends ViewModel {
         Resource<List<TaskCompletion>> c = recent.getValue();
         if (p == null || t == null) return;
         if (p.isError() || t.isError()) {
-            state.setValue(new State(false, p.isError() ? p.error : t.error, 0, null, null));
+            state.setValue(new State(false, p.isError() ? p.error : t.error, Collections.emptyList(), null, null));
             return;
         }
         if (!p.isSuccess() || !t.isSuccess()) {
-            state.setValue(new State(true, null, 0, null, null));
+            state.setValue(new State(true, null, Collections.emptyList(), null, null));
             return;
         }
         DashboardStats stats = DashboardStats.of(t.data, new Date(), ZoneId.systemDefault());
-        state.setValue(new State(false, null, p.data.size(), stats, c != null && c.isSuccess() ? c.data : null));
+        state.setValue(new State(false, null, p.data, stats, c != null && c.isSuccess() ? c.data.subList(0, Math.min(RECENT_SHOWN, c.data.size())) : null));
     }
 
     public LiveData<State> getState() { return state; }

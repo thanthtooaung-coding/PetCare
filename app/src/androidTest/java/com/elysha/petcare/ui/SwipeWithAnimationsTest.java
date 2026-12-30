@@ -123,6 +123,7 @@ public class SwipeWithAnimationsTest {
     private static void assertNoSwipeColourLeft(int listId) {
         android.app.Activity[] a = new android.app.Activity[1];
         android.graphics.Rect area = new android.graphics.Rect();
+        java.util.List<android.graphics.Rect> labels = new java.util.ArrayList<>();
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
             a[0] = resumed();
             View list = a[0].findViewById(listId);
@@ -130,6 +131,14 @@ public class SwipeWithAnimationsTest {
             list.getLocationInWindow(xy);
             list.getLocalVisibleRect(area);
             area.offset(xy[0], xy[1]);
+            // The "Completed" label has the same green on purpose; everything around it must be free of it.
+            RecyclerView rows = (RecyclerView) list;
+            for (int i = 0; i < rows.getChildCount(); i++) {
+                View label = rows.getChildAt(i).findViewById(R.id.task_status);
+                if (label == null) continue;
+                label.getLocationInWindow(xy);
+                labels.add(new android.graphics.Rect(xy[0], xy[1], xy[0] + label.getWidth(), xy[1] + label.getHeight()));
+            }
         });
         android.graphics.Bitmap shot = android.graphics.Bitmap.createBitmap(area.width(), area.height(), android.graphics.Bitmap.Config.ARGB_8888);
         java.util.concurrent.CompletableFuture<Integer> copied = new java.util.concurrent.CompletableFuture<>();
@@ -138,7 +147,13 @@ public class SwipeWithAnimationsTest {
         int[] pixels = new int[shot.getWidth() * shot.getHeight()];
         shot.getPixels(pixels, 0, shot.getWidth(), 0, 0, shot.getWidth(), shot.getHeight());
         int red = a[0].getColor(R.color.error), green = a[0].getColor(R.color.success), left = 0;
-        for (int p : pixels) if (p == red || p == green) left++;
+        for (int i = 0; i < pixels.length; i++) {
+            if (pixels[i] != red && pixels[i] != green) continue;
+            int x = area.left + i % shot.getWidth(), y = area.top + i / shot.getWidth();
+            boolean onLabel = false;
+            for (android.graphics.Rect r : labels) onLabel |= r.contains(x, y);
+            if (!onLabel) left++;
+        }
         assertEquals("pixels of the swipe background still on screen", 0, left);
     }
 }

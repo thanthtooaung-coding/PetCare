@@ -1,18 +1,34 @@
-# Design System — "Plum & Marigold"
+# Design System — "Lavender & Peach"
 
-> Proposed/current implementation direction for branch `dev`.
+> Current implementation on branch `dev` since 30 December 2026. It refines the earlier "Plum & Marigold" system; the app was not rebuilt.
 
-## Principles (from Material 3 Expressive)
+## Direction
 
-1. **Emotion first, usability always.** Pet care is affectionate; the UI is warm and playful, but every control keeps its standard meaning and a ≥ 48 dp target.
-2. **Color with purpose.** Violet leads, marigold highlights *action and urgency*, mint means *done/healthy*. Containers (not outlines) separate content.
-3. **Shape as meaning.** Different shapes mark different jobs: pill = action, soft-square = content, scalloped/asymmetric "leaf" = pet identity, circle = status.
-4. **Size and emphasis for hierarchy.** Large display numbers, emphasized (bolder) titles, big hero headers.
-5. **Spring motion.** Springy, short, interruptible; never blocks input.
+**Soft Modern UI** sets the look, **Material 3 Expressive** supplies the components, and a little **clay** is used for illustrations.
 
-## Identity
+1. **Calm surfaces.** White cards with a hairline outline on a very light lavender background. No heavy shadows, gloss or strong gradients.
+2. **One strong colour.** Purple marks the main action and the current place. Everything else is a pale tint.
+3. **Status in words.** Icon and label first, colour second.
+4. **Hierarchy by size and weight**, in the system font (`typography.md`).
+5. **Short motion** that stops when the system animation scale is 0 (`motion-system.md`).
 
-Palette from a violet "plum" (primary), warm "marigold" (secondary, calls to action and reminders) and fresh "mint" (tertiary, completion and health). It deliberately moves away from the old teal/cream/orange.
+## Shared components
+
+| Component | Style | Notes |
+|---|---|---|
+| Main / tonal / outlined / text button | `PetCare.Button`, `.Tonal`, `.Outlined`, `.Text` | 16 dp corners, 10 dp while pressed |
+| Destructive text button, destructive dialog | `PetCare.Button.Text.Destructive`, `PetCare.Dialog.Destructive` | Red, always after a question |
+| Settings row that opens a screen | `PetCare.Button.Row` | Icon and label at the start |
+| Segmented control | `PetCare.Button.Segment` | All / Daily / Weekly, This month / All time, theme |
+| Text field, dropdown, search | `PetCare.TextField`, `.Dropdown`, `PetCare.SearchField` | White, outlined |
+| Card, summary card, tile | `PetCare.Card`, `.Hero`, `.Tile` | The selected card is lavender with a purple outline |
+| Filter / action chip | `PetCare.Chip.Filter`, `.Action` | Selected: lavender with a check mark |
+| Status label | `StatusStyle` + `PetCare.Status` | Completed, Pending, Overdue, Planned, days left |
+| Empty state | `layout_empty.xml` + `EmptyView` | Clay illustration, title, text, one action; scrolls when the space is low |
+| Undo message | `BaseActivity.snackbar` | Sits above the bottom navigation |
+| Day strip | `DayStrip` | Monday to Sunday; in the weekly view a dot marks a day with tasks |
+
+Spacing uses steps of 4 dp (`values/dimens.xml`); side margins grow at 600 dp and 840 dp.
 
 ## Is Material 3 Expressive available in Java + XML?
 
