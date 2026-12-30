@@ -46,7 +46,7 @@ gcloud firestore fields ttls update expireAt --collection-group=pets --enable-tt
 Repeat it for `careTasks`, `careRoutines`, `taskCompletions`, `expenses` and `places`. Before you do: TTL needs billing enabled on the project, its deletes are charged as normal deletes, Google removes the records typically within 24 hours after they expire (not at the exact moment), and it does not delete images on Cloudinary. The policy has **not** been enabled or tested.
 
 ## Rules (`firestore.rules`)
-- **Owner action (30 December 2026):** the rules for `expenses`, the bin dates and the health lists are new and are **not live until deployed**. Until then the live project refuses every read and write of expenses. The command is the same as in the last point of this list.
+- The rules for `expenses`, the bin dates and the health lists were deployed to `may-thu-zin-amd` on 30 December 2026. After any later change, deploy again with the command in the last point of this list.
 - Bin dates: both missing, or `expireAt` exactly 30 days after `deletedAt`. Expense: positive whole `amountMinor`, three-letter currency, known category, 1 to 50 pets, own `ownerUid`.
 - Only the signed-in owner can read/write anything under `users/{uid}`; there is no catch-all.
 - Profile may not contain a `password` field; pet name required; `photoUrl` must be an `https://res.cloudinary.com/` URL without `..` (max 500 chars).

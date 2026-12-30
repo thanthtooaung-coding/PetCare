@@ -67,7 +67,7 @@ APK SHA-256: `6b556e339e422e14833832184072c39c3e29c367fe925770ace51ee9ac5b39d5`
 ## Not verified
 
 - Nothing in this round was tested by hand. In the release build only the start and the Home screen were checked; the new screens were not opened there, so that no live data is changed.
-- The new `firestore.rules` are **not deployed** to the live project. Until then it refuses expenses.
+- Saving on the live project with the new rules. They were deployed on 30 December 2026 after these tests; afterwards only opening the Expenses screen was checked in the release build.
 - `CloudinaryIntegrationTest` was not run (it uses the real account). Uploading a toy photo is covered by unit tests for its id and by an integration test for its stored fields, not by a real upload.
 - Use without internet, a real GPS receiver, real shaking, TalkBack, very large fonts, other Android versions and a Firestore TTL policy.
 - That the map freeze can never happen again. See above.
