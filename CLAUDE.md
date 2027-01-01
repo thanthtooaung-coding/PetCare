@@ -12,6 +12,7 @@ Two separate things live here:
 .\gradlew.bat assembleDebug                         # APK: app\build\outputs\apk\debug\app-debug.apk
 .\gradlew.bat testDebugUnitTest                     # JUnit4 + Mockito unit tests
 .\gradlew.bat testDebugUnitTest --tests "com.elysha.petcare.utils.RecurrenceTest"   # one class
+.\gradlew.bat assembleRelease                       # signed only if keystore.properties exists; otherwise app-release-unsigned.apk
 ```
 Instrumented (Espresso) tests need the device **and** the Firebase emulators:
 ```bash
@@ -24,8 +25,11 @@ ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest \
 cd rules-test && npm test                           # 43 Firestore rules tests (starts its own emulator)
 ```
 - Needs `local.properties` (`sdk.dir=...`, git-ignored) and `app/google-services.json` (git-ignored; download from the Firebase console). `gradle.properties` pins `org.gradle.java.home` to JDK 21 at `C:/Program Files/Java/jdk-21`.
-- BlueStacks shows up as two devices (`127.0.0.1:5555` and `emulator-5554`): always set `ANDROID_SERIAL=emulator-5554`, and use only the SDK `adb`, never BlueStacks' `HD-Adb` (they fight over port 5037). ADB access must be enabled in BlueStacks. Turn device animations off or Espresso swipe/checkbox tests flake.
+- BlueStacks usually shows up as two devices (`127.0.0.1:5555` and `emulator-5554`): set `ANDROID_SERIAL=emulator-5554`. After a restart it can be reachable only as `127.0.0.1:5555` (`adb connect 127.0.0.1:5555`); then use that serial everywhere above. Use only the SDK `adb`, never BlueStacks' `HD-Adb` (they fight over port 5037). ADB access must be enabled in BlueStacks. Set all three animation scales (`window_animation_scale`, `transition_animation_scale`, `animator_duration_scale`) to 0, or taps get lost in a different test each run; restore them afterwards.
 - Gradle uninstalls the app after a connected run, which wipes its data and login. To keep files (screenshots) or a login, use `adb install -r` and `adb shell am instrument`.
+- Full device suite: one `am instrument` run per class (a crash loses the rest of a run), on both layouts, with nothing heavy running beside it. Not part of it: the screenshot walkers `ScreenshotTourTest`, `PlacesScreenshotTour` and `EvidenceTourTest`, and `CloudinaryIntegrationTest`, which talks to the **real** Cloudinary account.
+- If the user's own PetCare login is on the device, test a copy of the project outside the repo with the application id `com.elysha.petcare.uitest` (also in its `google-services.json`), so their app stays untouched. Delete the copy afterwards; it contains the credential files.
+- `node tools/seed-demo.js` creates a demo user with example data in the **real** project. Only the user runs it, because it asks for a password (`--again` adds what is missing; `SEED_EMULATOR=1` uses the emulators).
 - There is no lint task configured.
 
 ## Architecture (the parts that span files)
@@ -46,8 +50,11 @@ cd rules-test && npm test                           # 43 Firestore rules tests (
 - `PetCareTestRunner` points Auth/Firestore at the emulator (`emulatorHost` instrumentation arg), so Espresso tests never touch real data. Test accounts are throwaway `ui<timestamp>@example.com` users.
 - `firebase.json` sets `singleProjectMode:false`; otherwise the emulator silently drops writes for the project id from `google-services.json`.
 - On BlueStacks, Espresso's failure screenshot crashes the process ("UiAutomation not connected") and hides the real assertion error. Reproduce the failing step with logging. `ScreenshotTourTest` draws the window itself for that reason.
+- Open tabs with `TestSupport.openTab(R.id.nav_...)`, not a plain click: a tap sent while the main screen is still opening is lost. For Places tests, revoke both location permissions from the host before the run, never during it (that kills the process).
+- `adb shell screenrecord` ignores `wm size`: with the phone override it records a small, cropped picture. `screencap` is correct.
+- `app/build.gradle` excludes `protobuf-lite` on purpose: Espresso's old copy clashes with Firestore and crashes the test APK.
 - Real accelerometer shakes can't be produced from Espresso; `ShakeResetTest` calls `MainActivity.simulateShake()`.
 - Never create accounts or type passwords on the real Firebase project (`may-thu-zin-amd`); the user logs in themselves. Test data created there must be deleted afterwards. The Firestore rules in the console may differ from `firestore.rules`, which is deployed by the user (`firebase deploy --only firestore:rules`), not by the build.
 
 ## Docs
-`docs/` holds ARCHITECTURE, FIREBASE (schema + console steps), BUILD_AND_BLUESTACKS, TESTING, TEST_EXECUTION_REPORT (only tests that really ran; never claim an unexecuted test passed) and KNOWN_ISSUES_AND_TROUBLESHOOTING. On branch `dev` the design standard is **Material 3 Expressive** (Material Components 1.14.0, `Theme.Material3Expressive`, soft modern look with the "Lavender & Peach" palette: white hairline cards, purple only for the main action, status = `StatusStyle` icon + word, use the `PetCare.*` styles in `themes.xml`; docs in `PetCare-Design/Redesign/`). `main` still has the older Material 3 teal/cream/orange look.
+`docs/` holds ARCHITECTURE, FIREBASE (schema + console steps), BUILD_AND_BLUESTACKS, TESTING, TEST_CASES, TEST_EXECUTION_REPORT (only tests that really ran; never claim an unexecuted test passed) and KNOWN_ISSUES_AND_TROUBLESHOOTING. The root `README.md` is mostly the original concept and is outdated (status "Design & Planning", unticked roadmap, "local pet photos"); trust `docs/` and the code instead. On branch `dev` the design standard is **Material 3 Expressive** (Material Components 1.14.0, `Theme.Material3Expressive`, soft modern look with the "Lavender & Peach" palette: white hairline cards, purple only for the main action, status = `StatusStyle` icon + word, use the `PetCare.*` styles in `themes.xml`; docs in `PetCare-Design/Redesign/`). `main` still has the older Material 3 teal/cream/orange look.
