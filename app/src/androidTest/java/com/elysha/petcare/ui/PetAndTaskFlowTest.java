@@ -100,7 +100,7 @@ public class PetAndTaskFlowTest {
         openTab(R.id.nav_tasks);
         waitFor(withText(R.string.empty_tasks_title), 10000);
         openTab(R.id.nav_routines);
-        waitFor(withText(R.string.empty_routines_title), 10000);
+        waitFor(withText(R.string.routine_first), 10000);
     }
 
     @Test public void petFormRequiresNameAndSpecies() {
@@ -119,6 +119,24 @@ public class PetAndTaskFlowTest {
         waitFor(withText(R.string.empty_search_title), 5000);
         onView(withId(R.id.search)).perform(androidx.test.espresso.action.ViewActions.replaceText("mil"));
         waitFor(petRow("Milo"), 5000);
+    }
+
+    /** The search stays active on another tab, so its text must still be in the box afterwards. */
+    @Test public void taskSearchTextIsStillThereAfterSwitchingTabs() {
+        addPet("Milo");
+        addTask("Evening feed", "Milo");
+        onView(withId(R.id.search)).perform(androidx.test.espresso.action.ViewActions.replaceText("zzz"));
+        closeSoftKeyboard();
+        waitFor(withText(R.string.empty_tasks_title), 5000);
+
+        openTab(R.id.nav_pets);
+        waitFor(petRow("Milo"), 10000);
+        openTab(R.id.nav_tasks);
+        waitFor(withText(R.string.empty_tasks_title), 10000);
+        onView(withId(R.id.search)).check(matches(withText("zzz")));
+
+        onView(withId(R.id.search)).perform(androidx.test.espresso.action.ViewActions.replaceText(""));
+        waitFor(allOf(withId(R.id.task_title), withText("Evening feed")), 5000);
     }
 
     @Test public void swipeRightCompletesTaskAndSwipeLeftDeletesAfterConfirmation() {

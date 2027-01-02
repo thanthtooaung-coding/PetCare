@@ -115,6 +115,7 @@ public class TaskListFragment extends BaseFragment {
         v.findViewById(R.id.fab).setOnClickListener(x -> addTask());
 
         TextInputEditText search = v.findViewById(R.id.search);
+        search.setText(vm.getQuery()); // the search stays active on another tab, so show it again
         search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {

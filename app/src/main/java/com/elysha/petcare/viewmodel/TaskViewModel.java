@@ -121,6 +121,7 @@ public class TaskViewModel extends ViewModel {
     public LiveData<Resource<List<Pet>>> getPets() { return pets; }
     public LiveData<Event<UiMessage>> getMessages() { return messages; }
 
+    public String getQuery() { return query.getValue() == null ? "" : query.getValue(); }
     public void setQuery(String q) { query.setValue(q == null ? "" : q); }
     public void setStatusFilter(TaskStatus s) { statusFilter.setValue(s); }
     public String getPetFilter() { return petFilter.getValue(); }
