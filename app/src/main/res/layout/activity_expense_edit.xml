@@ -32,7 +32,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/exp_name">
+                android:hint="@string/exp_name"
+                app:startIconDrawable="@drawable/ic_wallet_add">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/title"
@@ -90,7 +91,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/exp_category">
+                android:hint="@string/exp_category"
+                app:startIconDrawable="@drawable/ic_tag">
 
                 <AutoCompleteTextView
                     android:id="@+id/category"
@@ -168,7 +170,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="@string/exp_product"
-                android:visibility="gone">
+                android:visibility="gone"
+                app:startIconDrawable="@drawable/ic_store">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/product"
@@ -204,7 +207,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="@string/exp_clinic"
-                android:visibility="gone">
+                android:visibility="gone"
+                app:startIconDrawable="@drawable/ic_cat_vet">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/provider"
@@ -222,7 +226,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="@string/exp_dosage"
-                android:visibility="gone">
+                android:visibility="gone"
+                app:startIconDrawable="@drawable/ic_cat_medication">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/dosage"
@@ -317,7 +322,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/exp_care_task">
+                android:hint="@string/exp_care_task"
+                app:startIconDrawable="@drawable/ic_tasks">
 
                 <AutoCompleteTextView
                     android:id="@+id/care_task"
@@ -332,7 +338,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/notes">
+                android:hint="@string/notes"
+                app:startIconDrawable="@drawable/ic_notes">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/notes"
@@ -349,7 +356,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="24dp"
-                android:text="@string/save" />
+                android:text="@string/save"
+                app:icon="@drawable/ic_check"
+                style="@style/PetCare.Button.Large" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/delete"
@@ -358,7 +367,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:visibility="gone"
-                android:text="@string/exp_delete" />
+                android:text="@string/exp_delete"
+                app:icon="@drawable/ic_delete" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

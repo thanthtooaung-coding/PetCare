@@ -20,6 +20,7 @@ import com.elysha.petcare.data.repository.PetRepository;
 import com.elysha.petcare.data.repository.RoutineGenerator;
 import com.elysha.petcare.data.repository.RoutineRepository;
 import com.elysha.petcare.data.repository.TaskRepository;
+import com.elysha.petcare.utils.DateUtils;
 import com.elysha.petcare.utils.ErrorSink;
 import com.elysha.petcare.utils.Resource;
 import com.elysha.petcare.utils.Validators;
@@ -93,6 +94,13 @@ public class RoutineViewModel extends ViewModel {
     public LiveData<Resource<List<CareRoutine>>> getRoutines() { return routines; }
     public LiveData<Resource<List<Pet>>> getPets() { return pets; }
     public LiveData<Resource<List<TaskCompletion>>> history(String routineId) { return taskRepo.observeHistory(routineId); }
+
+    /** Reuse the live feed unless part of this week falls outside its rolling window. */
+    public LiveData<Resource<List<CareTask>>> tasksForWeek(LocalDate monday) {
+        ZoneId zone = ZoneId.systemDefault();
+        if (!monday.isBefore(LocalDate.now(zone).minusDays(TaskRepository.WINDOW_DAYS - 1))) return tasks;
+        return taskRepo.observeRange(DateUtils.startOfDay(monday, zone), DateUtils.startOfDay(monday.plusWeeks(1), zone));
+    }
 
     public CareRoutine getRoutineById(String id) {
         Resource<List<CareRoutine>> r = routines.getValue();

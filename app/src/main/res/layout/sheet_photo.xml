@@ -33,11 +33,11 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/choose_photo"
-        app:icon="@drawable/ic_pets" />
+        app:icon="@drawable/ic_image" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/sheet_remove"
-        style="@style/PetCare.Button.Outlined"
+        style="@style/PetCare.Button.Text.Destructive"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"

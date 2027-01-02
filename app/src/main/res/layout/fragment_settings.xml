@@ -1,66 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <!-- Medium collapsing app bar: large title that shrinks into the toolbar as the settings scroll. -->
-    <com.google.android.material.appbar.AppBarLayout
-        style="@style/Widget.Material3Expressive.AppBarLayout"
-        android:background="@android:color/transparent"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:liftOnScroll="false"
-        app:statusBarForeground="@null"
-        android:fitsSystemWindows="false">
-
-        <com.google.android.material.appbar.CollapsingToolbarLayout
-            style="@style/Widget.Material3Expressive.CollapsingToolbar.Medium"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@android:color/transparent"
-            app:statusBarScrim="@android:color/transparent"
-            app:expandedTitleMarginStart="@dimen/settings_title_start"
-            app:title="@string/settings_title">
-
-            <com.google.android.material.appbar.MaterialToolbar
-                android:layout_width="match_parent"
-                android:layout_height="?attr/actionBarSize"
-                android:background="?attr/colorSurface"
-                app:layout_collapseMode="pin" />
-        </com.google.android.material.appbar.CollapsingToolbarLayout>
-    </com.google.android.material.appbar.AppBarLayout>
-
-<androidx.core.widget.NestedScrollView
-    android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
-    app:layout_behavior="@string/appbar_scrolling_view_behavior">
+    android:orientation="vertical">
 
-    <LinearLayout
+    <com.google.android.material.appbar.MaterialToolbar
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/list_side_padding"
-        android:paddingBottom="24dp">
+        android:layout_height="72dp"
+        app:contentInsetStart="@dimen/settings_title_start"
+        app:title="@string/settings_title"
+        app:titleMarginStart="0dp"
+        app:titleTextAppearance="?attr/textAppearanceHeadlineMedium" />
 
-        <TextView
-            style="@style/PetCare.Section"
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/section_account" />
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/list_side_padding"
+            android:paddingBottom="24dp">
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/PetCare.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding">
-
-            <LinearLayout
+            <com.google.android.material.card.MaterialCardView
+                style="@style/PetCare.Card.Hero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:layout_marginHorizontal="@dimen/page_padding">
 
                 <LinearLayout
                     android:id="@+id/row_profile"
@@ -69,259 +38,315 @@
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
-                    android:minHeight="64dp"
+                    android:minHeight="84dp"
                     android:gravity="center_vertical"
-                    android:orientation="vertical"
+                    android:orientation="horizontal"
                     android:paddingHorizontal="16dp"
                     android:paddingVertical="8dp">
 
-                    <TextView
-                        android:id="@+id/profile_name"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textColor="?attr/colorOnSurface" />
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/bg_day_done"
+                        android:importantForAccessibility="no"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_person"
+                        app:tint="?attr/colorOnPrimary" />
 
-                    <TextView
-                        android:id="@+id/profile_email"
-                        android:layout_width="match_parent"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/profile_name"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:id="@+id/profile_email"
+                            android:layout_marginTop="3dp"
+                            android:maxLines="1"
+                            android:ellipsize="middle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron_right"
+                        app:tint="?attr/colorOnPrimaryContainer" />
                 </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            style="@style/PetCare.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/section_notifications" />
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/PetCare.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding">
-
-            <LinearLayout
+            <TextView
+                style="@style/PetCare.Section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:text="@string/section_notifications"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_notifications"
+                app:drawableTint="?attr/colorPrimary" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switch_reminders"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:minHeight="48dp"
-                    android:text="@string/reminders_enabled" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/lead_layout"
-                    style="@style/PetCare.TextField.Dropdown"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:hint="@string/reminder_lead">
-
-                    <AutoCompleteTextView
-                        android:id="@+id/lead_dropdown"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="none" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <TextView
-                    android:id="@+id/reminder_note"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/reminder_offline_note"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+            <com.google.android.material.card.MaterialCardView
+                style="@style/PetCare.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding">
 
                 <LinearLayout
-                    android:id="@+id/notif_blocked"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_warning_banner"
                     android:orientation="vertical"
-                    android:padding="12dp"
-                    android:visibility="gone">
+                    android:padding="16dp">
 
-                    <TextView
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switch_reminders"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:accessibilityLiveRegion="polite"
-                        android:text="@string/notif_blocked_message"
-                        android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="@color/on_warning_container" />
+                        android:minHeight="48dp"
+                        android:text="@string/reminders_enabled" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/open_notification_settings"
-                        style="@style/PetCare.Button.Tonal"
-                        android:layout_width="wrap_content"
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/lead_layout"
+                        style="@style/PetCare.TextField.Dropdown"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="@string/open_system_settings" />
+                        android:hint="@string/reminder_lead"
+                        app:startIconDrawable="@drawable/ic_schedule">
+
+                        <AutoCompleteTextView
+                            android:id="@+id/lead_dropdown"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="none" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <TextView
+                        android:id="@+id/reminder_note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/reminder_offline_note"
+                        android:textAppearance="?attr/textAppearanceBodySmall"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+
+                    <LinearLayout
+                        android:id="@+id/notif_blocked"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_warning_banner"
+                        android:orientation="vertical"
+                        android:padding="12dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityLiveRegion="polite"
+                            android:text="@string/notif_blocked_message"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
+                            android:textColor="@color/on_warning_container" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/open_notification_settings"
+                            style="@style/PetCare.Button.Tonal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="@string/open_system_settings" />
+                    </LinearLayout>
                 </LinearLayout>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+            </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            style="@style/PetCare.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/section_appearance" />
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/PetCare.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding">
-
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/theme_group"
+            <TextView
+                style="@style/PetCare.Section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="12dp"
-                app:checkedButton="@+id/theme_system"
-                app:selectionRequired="true"
-                app:singleSelection="true">
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:text="@string/section_appearance"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_palette"
+                app:drawableTint="?attr/colorPrimary" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/theme_system"
-                    style="@style/PetCare.Button.Segment"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/theme_system" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/theme_light"
-                    style="@style/PetCare.Button.Segment"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/theme_light" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/theme_dark"
-                    style="@style/PetCare.Button.Segment"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/theme_dark" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
-        </com.google.android.material.card.MaterialCardView>
-
-        <TextView
-            style="@style/PetCare.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/section_gestures" />
-
-        <com.google.android.material.card.MaterialCardView
-            style="@style/PetCare.Card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding">
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switch_shake"
+            <com.google.android.material.card.MaterialCardView
+                style="@style/PetCare.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="56dp"
-                android:padding="16dp"
-                android:text="@string/shake_enabled" />
-        </com.google.android.material.card.MaterialCardView>
+                android:layout_marginHorizontal="@dimen/page_padding">
 
-        <TextView
-            style="@style/PetCare.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/section_records" />
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/theme_group"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="12dp"
+                    app:checkedButton="@+id/theme_system"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/open_expenses"
-            style="@style/PetCare.Button.Row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/exp_title"
-            app:icon="@drawable/ic_wallet" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/theme_system"
+                        style="@style/PetCare.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/theme_system" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/open_bin"
-            style="@style/PetCare.Button.Row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/bin_title"
-            app:icon="@drawable/ic_delete" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/theme_light"
+                        style="@style/PetCare.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/theme_light" />
 
-        <TextView
-            style="@style/PetCare.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/section_places" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/theme_dark"
+                        style="@style/PetCare.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/theme_dark" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+            </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/open_places"
-            style="@style/PetCare.Button.Row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:contentDescription="@string/settings_places_sub"
-            android:text="@string/settings_places"
-            app:icon="@drawable/ic_place" />
+            <TextView
+                style="@style/PetCare.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:text="@string/section_gestures"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_gesture"
+                app:drawableTint="?attr/colorPrimary" />
 
-        <TextView
-            style="@style/PetCare.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/section_storage" />
+            <com.google.android.material.card.MaterialCardView
+                style="@style/PetCare.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/clear_cache"
-            style="@style/PetCare.Button.Row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/clear_photo_cache"
-            app:icon="@drawable/ic_image" />
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switch_shake"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:padding="16dp"
+                    android:text="@string/shake_enabled" />
+            </com.google.android.material.card.MaterialCardView>
 
-        <TextView
-            style="@style/PetCare.Section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:text="@string/section_about" />
+            <TextView
+                style="@style/PetCare.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:text="@string/section_records"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_records"
+                app:drawableTint="?attr/colorPrimary" />
 
-        <TextView
-            android:id="@+id/app_info"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_expenses"
+                style="@style/PetCare.Button.Row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:text="@string/exp_title"
+                app:icon="@drawable/ic_wallet" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/logout"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginHorizontal="@dimen/page_padding"
-            android:layout_marginTop="24dp"
-            android:text="@string/logout"
-            app:icon="@drawable/ic_logout" />
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_bin"
+                style="@style/PetCare.Button.Row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:text="@string/bin_title"
+                app:icon="@drawable/ic_delete" />
+
+            <TextView
+                style="@style/PetCare.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:text="@string/section_places"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_place"
+                app:drawableTint="?attr/colorPrimary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_places"
+                style="@style/PetCare.Button.Row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:contentDescription="@string/settings_places_sub"
+                android:text="@string/settings_places"
+                app:icon="@drawable/ic_place" />
+
+            <TextView
+                style="@style/PetCare.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:text="@string/section_storage"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_storage"
+                app:drawableTint="?attr/colorPrimary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/clear_cache"
+                style="@style/PetCare.Button.Row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:text="@string/clear_photo_cache"
+                app:icon="@drawable/ic_image" />
+
+            <TextView
+                style="@style/PetCare.Section"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:text="@string/section_about"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_info"
+                app:drawableTint="?attr/colorPrimary" />
+
+            <TextView
+                android:id="@+id/app_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/logout"
+                style="@style/PetCare.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginHorizontal="@dimen/page_padding"
+                android:layout_marginTop="24dp"
+                android:text="@string/logout"
+                app:icon="@drawable/ic_logout" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -30,7 +30,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
-/** When a routine was completed: a summary with this week, then every completion (daily) or every week (weekly). */
+/** When a routine was completed: a summary with this week, then daily, weekly or monthly totals. */
 public class RoutineHistoryActivity extends BaseActivity {
     private static final String EXTRA_ID = "routine_id";
     private static final String EXTRA_TITLE = "title";
@@ -102,7 +102,9 @@ public class RoutineHistoryActivity extends BaseActivity {
     private void showRows() {
         // Nothing to switch between while the list is empty.
         modes.setVisibility(records.isEmpty() ? View.GONE : View.VISIBLE);
-        adapter.show(modes.getCheckedButtonId() == R.id.history_weekly
-                ? RoutineHistory.weeks(records, ZoneId.systemDefault()) : records);
+        int mode = modes.getCheckedButtonId();
+        if (mode == R.id.history_monthly) adapter.show(RoutineHistory.months(records, ZoneId.systemDefault()));
+        else if (mode == R.id.history_weekly) adapter.show(RoutineHistory.weeks(records, ZoneId.systemDefault()));
+        else adapter.show(records);
     }
 }

@@ -6,6 +6,7 @@ import com.elysha.petcare.utils.DateUtils;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.YearMonth;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -53,6 +54,33 @@ public final class RoutineHistory {
             count++;
         }
         return new Week(monday, count, days);
+    }
+
+    public static final class Month {
+        public final YearMonth month;
+        private int completions;
+        private final Set<LocalDate> days = new HashSet<>();
+
+        private Month(YearMonth month) { this.month = month; }
+        public int completed() { return completions; }
+        public int distinctDays() { return days.size(); }
+    }
+
+    /** A late completion counts in the month it was recorded, like the daily timeline. */
+    public static List<Month> months(List<TaskCompletion> records, ZoneId zone) {
+        List<Month> out = new ArrayList<>();
+        Month current = null;
+        for (TaskCompletion c : newestFirst(records)) {
+            LocalDate day = DateUtils.toLocalDate(c.getCompletedAt(), zone);
+            YearMonth month = YearMonth.from(day);
+            if (current == null || !current.month.equals(month)) {
+                current = new Month(month);
+                out.add(current);
+            }
+            current.completions++;
+            current.days.add(day);
+        }
+        return out;
     }
 
     /** Every week with at least one record, newest first. */

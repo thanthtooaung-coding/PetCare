@@ -1,3 +1,16 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24" android:tint="?attr/colorControlNormal">
-    <path android:fillColor="@android:color/white" android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM5.61,7.19C6.07,8.43 6.4,9.83 6.4,12s-0.33,3.57 -0.79,4.81C4.6,15.49 4,13.81 4,12s0.6,-3.49 1.61,-4.81zM12,20c-1.89,0 -3.63,-0.66 -5,-1.76 0.6,-1.52 1.4,-3.33 1.4,-6.24S7.6,7.28 7,5.76C8.37,4.66 10.11,4 12,4s3.63,0.66 5,1.76c-0.6,1.52 -1.4,3.33 -1.4,6.24s0.8,4.72 1.4,6.24C15.63,19.34 13.89,20 12,20zM18.39,16.81C17.93,15.57 17.6,14.17 17.6,12s0.33,-3.57 0.79,-4.81C19.4,8.51 20,10.19 20,12s-0.6,3.49 -1.61,4.81z"/>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lucide: bone. See assets/licenses/Lucide.txt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:tint="?attr/colorControlNormal"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z" />
 </vector>

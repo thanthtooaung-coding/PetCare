@@ -30,6 +30,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/sms_explainer"
+                android:padding="16dp"
+                android:background="@drawable/bg_soft"
                 android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -39,7 +41,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:hint="@string/select_task">
+                android:hint="@string/select_task"
+                app:startIconDrawable="@drawable/ic_tasks">
 
                 <AutoCompleteTextView
                     android:id="@+id/task"
@@ -54,7 +57,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/caretaker_phone">
+                android:hint="@string/caretaker_phone"
+                app:startIconDrawable="@drawable/ic_phone">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/phone"
@@ -69,7 +73,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/sms_message">
+                android:hint="@string/sms_message"
+                app:startIconDrawable="@drawable/ic_sms">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/message"

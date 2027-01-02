@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Clay-like base behind a pet photo; the paw on it shows while there is no photo. The view's own shape cuts the corners. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="315" android:endColor="@color/clay_dark" android:startColor="@color/clay_light" />
-    <corners android:topLeftRadius="28dp" android:bottomRightRadius="28dp" android:topRightRadius="12dp" android:bottomLeftRadius="12dp" />
+    <solid android:color="?attr/colorPrimaryContainer" />
+    <corners android:radius="20dp" />
 </shape>

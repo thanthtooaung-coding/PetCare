@@ -5,6 +5,16 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <TextView
+        style="@style/PetCare.Wordmark"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:layout_marginStart="24dp"
+        app:layout_constraintBottom_toBottomOf="@id/skip"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/skip" />
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/skip"
         style="@style/PetCare.Button.Text"
@@ -43,6 +53,8 @@
         android:layout_height="56dp"
         android:layout_marginHorizontal="24dp"
         android:text="@string/onboarding_next"
+        app:icon="@drawable/ic_arrow_next"
+        app:iconGravity="textEnd"
         app:layout_constraintBottom_toTopOf="@id/have_account"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

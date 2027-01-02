@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="page_padding">24dp</dimen>
-    <dimen name="form_side_padding">120dp</dimen>
-    <dimen name="list_side_padding">48dp</dimen>
-    <dimen name="settings_title_start">72dp</dimen>
+    <dimen name="form_side_padding">44dp</dimen>
+    <dimen name="list_side_padding">16dp</dimen>
+    <dimen name="settings_title_start">40dp</dimen>
     <integer name="pet_columns">2</integer>
 </resources>

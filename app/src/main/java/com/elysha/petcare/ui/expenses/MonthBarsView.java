@@ -32,6 +32,7 @@ public class MonthBarsView extends View {
 
     public MonthBarsView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
+        text.setTypeface(getResources().getFont(R.font.jakarta));
         text.setTextAlign(Paint.Align.CENTER);
         text.setTextSize(12 * getResources().getDisplayMetrics().scaledDensity);
     }
@@ -74,7 +75,7 @@ public class MonthBarsView extends View {
             long v = e.getValue();
             float h = v == 0 ? 0 : Math.max(3 * dp, (base - top) * v / max);
             bar.setColor(current ? strong : soft);
-            float r = Math.min(4 * dp, h);
+            float r = Math.min(10 * dp, h);
             Path p = new Path();
             p.addRoundRect(new RectF(x - width / 2, base - h, x + width / 2, base), new float[]{r, r, r, r, 0, 0, 0, 0}, Path.Direction.CW);
             canvas.drawPath(p, bar);

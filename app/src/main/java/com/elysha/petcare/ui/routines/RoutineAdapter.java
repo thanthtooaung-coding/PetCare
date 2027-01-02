@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.elysha.petcare.R;
 import com.elysha.petcare.data.model.CareRoutine;
+import com.elysha.petcare.data.model.Choices;
 import com.elysha.petcare.utils.ImageLoader;
 import com.elysha.petcare.utils.UiUtils;
 import com.google.android.material.button.MaterialButton;
@@ -29,6 +30,8 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
 
         void onHistory(CareRoutine routine);
 
+        void onDuplicate(CareRoutine routine);
+
         void onActiveChanged(CareRoutine routine, boolean active);
     }
 
@@ -44,7 +47,8 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
 
             @Override
             public boolean areContentsTheSame(@NonNull CareRoutine a, @NonNull CareRoutine b) {
-                return a.isActive() == b.isActive() && Objects.equals(a.getTitle(), b.getTitle())
+                return a.isActive() == b.isActive() && a.isReminderEnabled() == b.isReminderEnabled()
+                        && Objects.equals(a.getPriority(), b.getPriority()) && Objects.equals(a.getTitle(), b.getTitle())
                         && Objects.equals(a.getPetName(), b.getPetName())
                         && Objects.equals(a.getFrequency(), b.getFrequency())
                         && Objects.equals(a.getDaysOfWeek(), b.getDaysOfWeek())
@@ -90,7 +94,12 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
         h.image.setVisibility(hasImage ? View.VISIBLE : View.GONE);
         if (hasImage) images.load(h.image, r.getImageUrl(), 160);
         h.summary.setText(summary(c, r));
-        h.pet.setText(r.getPetName());
+        String detail = !r.isActive() ? c.getString(R.string.routine_paused)
+                : c.getString(R.string.routine_priority, c.getString(Choices.priorityLabel(r.getPriority())));
+        h.pet.setText(c.getString(R.string.routine_day_label, r.getPetName(), detail));
+        h.bell.setVisibility(r.isActive() && r.isReminderEnabled() ? View.VISIBLE : View.GONE);
+        h.active.setContentDescription(c.getString(R.string.routine_switch_cd, r.getTitle()));
+        h.duplicate.setOnClickListener(v -> listener.onDuplicate(r));
         h.active.setOnCheckedChangeListener(null);
         h.active.setChecked(r.isActive());
         h.active.setOnCheckedChangeListener((b, checked) -> listener.onActiveChanged(r, checked));
@@ -106,6 +115,7 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
         final android.widget.ImageView image;
         final MaterialSwitch active;
         final MaterialButton history;
+        final View duplicate, bell;
 
         Holder(View v) {
             super(v);
@@ -115,6 +125,8 @@ public class RoutineAdapter extends ListAdapter<CareRoutine, RoutineAdapter.Hold
             icon = v.findViewById(R.id.routine_icon);
             image = v.findViewById(R.id.routine_image);
             active = v.findViewById(R.id.routine_active);
+            duplicate = v.findViewById(R.id.routine_duplicate);
+            bell = v.findViewById(R.id.routine_bell);
             history = v.findViewById(R.id.routine_history);
         }
     }

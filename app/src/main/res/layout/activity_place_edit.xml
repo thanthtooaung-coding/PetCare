@@ -31,7 +31,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/place_name">
+                android:hint="@string/place_name"
+                app:startIconDrawable="@drawable/ic_place">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/name"
@@ -47,7 +48,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/place_category">
+                android:hint="@string/place_category"
+                app:startIconDrawable="@drawable/ic_tag">
 
                 <AutoCompleteTextView
                     android:id="@+id/category"
@@ -60,7 +62,11 @@
                 style="@style/PetCare.Section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/place_location" />
+                android:text="@string/place_location"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_map"
+                app:drawableTint="?attr/colorPrimary" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/search_layout"
@@ -210,7 +216,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/place_address">
+                android:hint="@string/place_address"
+                app:startIconDrawable="@drawable/ic_map">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/address"
@@ -226,7 +233,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/place_phone">
+                android:hint="@string/place_phone"
+                app:startIconDrawable="@drawable/ic_phone">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/phone"
@@ -242,7 +250,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/place_notes">
+                android:hint="@string/place_notes"
+                app:startIconDrawable="@drawable/ic_notes">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/notes"
@@ -257,7 +266,11 @@
                 style="@style/PetCare.Section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/place_pets" />
+                android:text="@string/place_pets"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_pets"
+                app:drawableTint="?attr/colorPrimary" />
 
             <TextView
                 android:id="@+id/pets_none"
@@ -287,7 +300,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@string/place_save" />
+                android:text="@string/place_save"
+                app:icon="@drawable/ic_check" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progress"

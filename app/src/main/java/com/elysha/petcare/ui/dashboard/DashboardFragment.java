@@ -9,7 +9,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,7 +29,6 @@ import com.elysha.petcare.utils.ErrorMapper;
 import com.elysha.petcare.utils.UiUtils;
 import com.elysha.petcare.viewmodel.DashboardViewModel;
 import com.elysha.petcare.viewmodel.TaskViewModel;
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -62,10 +60,10 @@ public class DashboardFragment extends BaseFragment {
         taskVm = sharedViewModel(TaskViewModel.class);
 
         ((TextView) v.findViewById(R.id.date_line)).setText(DateFormat.getDateInstance(DateFormat.FULL).format(new Date()));
-        setStat(v, R.id.stat_pets, R.string.stat_pets, R.color.primary_container, R.color.on_primary_container);
-        setStat(v, R.id.stat_today, R.string.stat_today, R.color.tertiary_container, R.color.on_tertiary_container);
-        setStat(v, R.id.stat_done, R.string.stat_done, R.color.success_container, R.color.on_success_container);
-        setStat(v, R.id.stat_pending, R.string.stat_pending, R.color.warning_container, R.color.on_warning_container);
+        setStat(v, R.id.stat_pets, R.string.stat_pets);
+        setStat(v, R.id.stat_today, R.string.stat_today);
+        setStat(v, R.id.stat_done, R.string.stat_done);
+        setStat(v, R.id.stat_pending, R.string.stat_pending);
         v.findViewById(R.id.profile_button).setOnClickListener(x -> startActivity(new android.content.Intent(requireContext(), com.elysha.petcare.ui.settings.ProfileActivity.class)));
 
         TaskAdapter.Listener listener = new TaskAdapter.Listener() {
@@ -133,14 +131,9 @@ public class DashboardFragment extends BaseFragment {
                 .show();
     }
 
-    private void setStat(View root, int id, int labelRes, int background, int ink) {
-        MaterialCardView tile = root.findViewById(id);
-        TextView label = tile.findViewById(R.id.stat_label);
+    private void setStat(View root, int id, int labelRes) {
+        TextView label = root.findViewById(id).findViewById(R.id.stat_label);
         label.setText(labelRes);
-        int on = ContextCompat.getColor(requireContext(), ink);
-        label.setTextColor(on);
-        ((TextView) tile.findViewById(R.id.stat_value)).setTextColor(on);
-        tile.setCardBackgroundColor(ContextCompat.getColor(requireContext(), background));
     }
 
     /** The user's own pets as a row of photos; a tap opens the details. */
@@ -154,8 +147,7 @@ public class DashboardFragment extends BaseFragment {
             View cell = LayoutInflater.from(requireContext()).inflate(R.layout.view_home_pet, row, false);
             ((TextView) cell.findViewById(R.id.home_pet_name)).setText(p.getName());
             ImageView photo = cell.findViewById(R.id.home_pet_photo);
-            photo.setImageResource(R.drawable.ic_pet_placeholder);
-            container().imageLoader.load(photo, p.getPhotoUrl(), 160);
+            container().imageLoader.loadPet(photo, p.getPhotoUrl(), 160, p.getSpecies());
             cell.setOnClickListener(x -> startActivity(PetDetailActivity.intent(requireContext(), p.getId())));
             row.addView(cell);
         }
@@ -170,7 +162,9 @@ public class DashboardFragment extends BaseFragment {
         String name = vm.displayName();
         ((TextView) v.findViewById(R.id.greeting)).setText(name.isEmpty()
                 ? getString(R.string.welcome_generic) : getString(R.string.welcome_fmt, name));
-        ((TextView) v.findViewById(R.id.profile_button)).setText(name.isEmpty() ? "" : name.substring(0, 1).toUpperCase(Locale.getDefault()));
+        String initial = name.isEmpty() ? getString(R.string.profile_initial)
+                : name.substring(0, name.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault());
+        ((TextView) v.findViewById(R.id.profile_button)).setText(initial);
         v.findViewById(R.id.loading).setVisibility(s.loading ? View.VISIBLE : View.GONE);
         TextView err = v.findViewById(R.id.error_text);
         if (s.error != null) {

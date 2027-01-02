@@ -26,15 +26,44 @@
             android:orientation="vertical"
             android:padding="@dimen/page_padding">
 
+            <LinearLayout
+                android:id="@+id/routine_templates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/routine_starters"
+                    android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="none">
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/routine_presets"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:singleLine="true" />
+                </HorizontalScrollView>
+            </LinearLayout>
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/title_layout"
                 style="@style/PetCare.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/routine_title">
+                android:hint="@string/routine_title"
+                app:startIconDrawable="@drawable/ic_repeat">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/title"
+                    android:maxLength="120"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapSentences"
@@ -47,7 +76,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/pet">
+                android:hint="@string/pet"
+                app:startIconDrawable="@drawable/ic_pets">
 
                 <AutoCompleteTextView
                     android:id="@+id/pet"
@@ -61,7 +91,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/category">
+                android:hint="@string/category"
+                app:startIconDrawable="@drawable/ic_tag">
 
                 <AutoCompleteTextView
                     android:id="@+id/category"
@@ -75,7 +106,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/priority">
+                android:hint="@string/priority"
+                app:startIconDrawable="@drawable/ic_priority">
 
                 <AutoCompleteTextView
                     android:id="@+id/priority"
@@ -88,7 +120,11 @@
                 style="@style/PetCare.Section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/repeat" />
+                android:text="@string/repeat"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_repeat"
+                app:drawableTint="?attr/colorPrimary" />
 
             <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/frequency"
@@ -114,6 +150,27 @@
                     android:text="@string/weekly" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
 
+            <LinearLayout
+                android:id="@+id/routine_day_groups"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/routine_weekdays"
+                    style="@style/PetCare.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/routine_weekdays" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/routine_weekends"
+                    style="@style/PetCare.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/routine_weekends" />
+            </LinearLayout>
+
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/days"
                 android:layout_width="match_parent"
@@ -135,7 +192,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/due_time">
+                android:hint="@string/due_time"
+                app:startIconDrawable="@drawable/ic_schedule">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/time"
@@ -147,12 +205,28 @@
                     android:inputType="none" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <TextView
+                android:id="@+id/routine_preview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:padding="14dp"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_badge"
+                android:backgroundTint="?attr/colorPrimaryContainer"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_event"
+                app:drawableTint="?attr/colorOnPrimaryContainer" />
+
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/PetCare.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/supplies">
+                android:hint="@string/supplies"
+                app:startIconDrawable="@drawable/ic_store">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/supplies"
@@ -168,7 +242,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/notes">
+                android:hint="@string/notes"
+                app:startIconDrawable="@drawable/ic_notes">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/notes"
@@ -211,7 +286,8 @@
                     style="@style/PetCare.Button.Text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/photo_options" />
+                    android:text="@string/photo_options"
+                    app:icon="@drawable/ic_image" />
             </LinearLayout>
 
             <com.google.android.material.materialswitch.MaterialSwitch
@@ -227,7 +303,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="16dp"
-                android:text="@string/save" />
+                android:text="@string/save"
+                app:icon="@drawable/ic_check"
+                style="@style/PetCare.Button.Large" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progress"
@@ -244,7 +322,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/delete_routine"
-                android:visibility="gone" />
+                android:visibility="gone"
+                app:icon="@drawable/ic_delete" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

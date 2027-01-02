@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PetCare Material 3 Expressive theme (Material Components 1.14.0, Views). See PetCare-Design/Redesign/design-system.md -->
+<!-- PetCare Material 3 Expressive theme (Material Components 1.14.0, Views). -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.PetCare" parent="Theme.Material3Expressive.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
@@ -40,6 +40,11 @@
         <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
         <item name="android:windowAnimationStyle">@style/PetCare.WindowAnimation</item>
 
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="toolbarStyle">@style/PetCare.Toolbar</item>
+
         <!-- type scale -->
         <item name="textAppearanceDisplayLarge">@style/PetCare.TextAppearance.DisplayLarge</item>
         <item name="textAppearanceDisplayMedium">@style/PetCare.TextAppearance.DisplayMedium</item>
@@ -74,6 +79,12 @@
         <item name="android:activityCloseExitAnimation">@anim/screen_return_exit</item>
     </style>
 
+    <style name="PetCare.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleTextAppearance">@style/PetCare.TextAppearance.TitleLarge</item>
+        <item name="titleTextColor">?attr/colorOnSurface</item>
+        <item name="android:background">?attr/colorSurface</item>
+    </style>
+
     <!-- Cards: white surface with a hairline border instead of a shadow -->
     <style name="PetCare.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">@color/card_fill</item>
@@ -94,7 +105,7 @@
     </style>
 
     <!-- Text -->
-    <style name="PetCare.Title" parent="TextAppearance.Material3.TitleLarge">
+    <style name="PetCare.Title" parent="PetCare.TextAppearance.TitleLarge">
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
     <style name="PetCare.Headline" parent="PetCare.TextAppearance.HeadlineMedium">
@@ -110,17 +121,21 @@
     <style name="PetCare.TextField" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/card</item>
         <item name="boxStrokeColor">@color/field_stroke</item>
+        <item name="startIconTint">?attr/colorOnSurfaceVariant</item>
+        <item name="hintTextAppearance">@style/PetCare.TextAppearance.LabelMedium</item>
         <item name="shapeAppearance">@style/ShapeAppearance.PetCare.Control</item>
         <item name="shapeAppearanceOverlay">@null</item>
     </style>
     <style name="PetCare.TextField.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
         <item name="boxBackgroundColor">@color/card</item>
         <item name="boxStrokeColor">@color/field_stroke</item>
+        <item name="startIconTint">?attr/colorOnSurfaceVariant</item>
+        <item name="hintTextAppearance">@style/PetCare.TextAppearance.LabelMedium</item>
         <item name="shapeAppearance">@style/ShapeAppearance.PetCare.Control</item>
         <item name="shapeAppearanceOverlay">@null</item>
     </style>
     <style name="PetCare.SearchField" parent="Widget.Material3.TextInputLayout.FilledBox">
-        <item name="boxBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainer</item>
         <item name="boxStrokeWidth">0dp</item>
         <item name="boxStrokeWidthFocused">0dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.PetCare.Control</item>
@@ -131,19 +146,24 @@
     <!-- Buttons: one filled, one tonal, one outlined and one text button for the whole app -->
     <style name="PetCare.Button" parent="Widget.Material3Expressive.Button">
         <item name="shapeAppearance">@xml/shape_button</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.LabelLarge</item>
         <item name="iconGravity">textStart</item>
     </style>
     <style name="PetCare.Button.Large">
         <item name="android:minHeight">56dp</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.TitleMedium</item>
     </style>
     <style name="PetCare.Button.Tonal" parent="Widget.Material3Expressive.Button.TonalButton">
         <item name="shapeAppearance">@xml/shape_button</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.LabelLarge</item>
     </style>
     <style name="PetCare.Button.Tonal.Large">
         <item name="android:minHeight">56dp</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.TitleMedium</item>
     </style>
     <style name="PetCare.Button.Outlined" parent="Widget.Material3Expressive.Button.OutlinedButton">
         <item name="shapeAppearance">@xml/shape_button</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.LabelLarge</item>
         <item name="android:textColor">?attr/colorPrimary</item>
         <item name="iconTint">?attr/colorPrimary</item>
         <item name="iconGravity">textStart</item>
@@ -162,10 +182,12 @@
     </style>
     <style name="PetCare.Button.Text" parent="Widget.Material3Expressive.Button.TextButton">
         <item name="shapeAppearance">@xml/shape_button</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.LabelLarge</item>
     </style>
     <!-- One part of a segmented selector (All / Daily / Weekly) -->
     <style name="PetCare.Button.Segment" parent="Widget.Material3Expressive.Button.OutlinedButton">
         <item name="shapeAppearance">@xml/shape_button</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.LabelLarge</item>
         <item name="backgroundTint">@color/segment_background</item>
         <item name="android:textColor">@color/segment_text</item>
         <item name="iconTint">@color/segment_text</item>
@@ -180,18 +202,38 @@
         <item name="backgroundTint">?attr/colorPrimary</item>
         <item name="android:textColor">?attr/colorOnPrimary</item>
         <item name="iconTint">?attr/colorOnPrimary</item>
-        <item name="elevation">3dp</item>
+        <item name="elevation">2dp</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.LabelLarge</item>
+    </style>
+
+    <style name="PetCare.Button.Shortcut" parent="PetCare.Button.Tonal">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.LabelMedium</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">5dp</item>
     </style>
 
     <!-- Chips -->
     <style name="PetCare.Chip.Filter" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_background</item>
         <item name="chipStrokeColor">@color/chip_stroke</item>
-        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.LabelMedium</item>
+        <item name="android:textColor">@color/chip_label</item>
+        <item name="chipMinHeight">36dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.PetCare.Small</item>
     </style>
     <style name="PetCare.Chip.Action" parent="Widget.Material3.Chip.Assist">
         <item name="chipBackgroundColor">@color/card</item>
+        <item name="android:textAppearance">@style/PetCare.TextAppearance.LabelLarge</item>
+        <item name="chipMinHeight">40dp</item>
         <item name="chipStrokeColor">@color/card_stroke</item>
         <item name="chipIconTint">?attr/colorPrimary</item>
         <item name="shapeAppearance">@style/ShapeAppearance.PetCare.Small</item>
@@ -214,11 +256,19 @@
         <item name="android:background">@color/card</item>
         <item name="itemIconTint">@color/nav_item</item>
         <item name="itemTextColor">@color/nav_item</item>
+        <item name="itemTextAppearanceActive">@style/PetCare.TextAppearance.LabelSmall</item>
+        <item name="itemTextAppearanceInactive">@style/PetCare.TextAppearance.LabelSmall</item>
+        <item name="itemIconSize">24dp</item>
+        <item name="elevation">0dp</item>
     </style>
     <style name="PetCare.NavRail" parent="Widget.Material3Expressive.NavigationRailView">
         <item name="android:background">@color/card</item>
         <item name="itemIconTint">@color/nav_item</item>
         <item name="itemTextColor">@color/nav_item</item>
+        <item name="itemTextAppearanceActive">@style/PetCare.TextAppearance.LabelSmall</item>
+        <item name="itemTextAppearanceInactive">@style/PetCare.TextAppearance.LabelSmall</item>
+        <item name="itemIconSize">24dp</item>
+        <item name="elevation">0dp</item>
     </style>
 
     <!-- Confirmation of an action that removes something: a red, filled confirm button -->
@@ -232,9 +282,17 @@
         <item name="shapeAppearanceOverlay">@null</item>
     </style>
 
-    <!-- Pet photo frame (leaf) -->
+    <!-- Pet photo frame -->
     <style name="PetCare.PetPhoto" parent="">
         <item name="shapeAppearance">@style/ShapeAppearance.PetCare.Leaf</item>
+    </style>
+
+    <style name="PetCare.Wordmark" parent="PetCare.TextAppearance.TitleLarge">
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="drawableStartCompat">@drawable/ic_pets</item>
+        <item name="drawableTint">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
     <!-- Splash -->

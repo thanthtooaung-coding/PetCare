@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView
+        style="@style/PetCare.Section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/page_padding"
+        android:text="@string/upcoming_activities" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/upcoming_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false" />
+
+    <TextView
+        android:id="@+id/upcoming_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/page_padding"
+        android:background="@drawable/bg_soft"
+        android:drawablePadding="12dp"
+        android:gravity="center_vertical"
+        android:padding="16dp"
+        android:text="@string/empty_upcoming"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        app:drawableStartCompat="@drawable/ic_event"
+        app:drawableTint="?attr/colorOnSurfaceVariant"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone" />
+
+    <TextView
+        style="@style/PetCare.Section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/page_padding"
+        android:text="@string/recent_activity" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recent_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false" />
+
+    <TextView
+        android:id="@+id/recent_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/page_padding"
+        android:background="@drawable/bg_soft"
+        android:drawablePadding="12dp"
+        android:gravity="center_vertical"
+        android:padding="16dp"
+        android:text="@string/empty_recent"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        app:drawableStartCompat="@drawable/ic_history"
+        app:drawableTint="?attr/colorOnSurfaceVariant"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/gesture_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/page_padding"
+        android:layout_marginTop="20dp"
+        android:drawablePadding="12dp"
+        android:gravity="center_vertical"
+        android:text="@string/gesture_hint"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:drawableStartCompat="@drawable/ic_gesture"
+        app:drawableTint="?attr/colorOnSurfaceVariant" />
+</merge>

@@ -78,7 +78,7 @@ public class RoutineRepository {
         routine.setUpdatedAt(null);
         Task<Void> write = ref.set(routine);
         if (isNew) return write;
-        return write.continueWithTask(t -> removeUpcomingTasks(uid, ref.getId()));
+        return write.onSuccessTask(t -> removeUpcomingTasks(uid, ref.getId()));
     }
 
     /** An id for a new routine whose image must be uploaded before the routine is saved. */
@@ -121,10 +121,9 @@ public class RoutineRepository {
     public Task<Void> setActive(CareRoutine routine, boolean active) {
         String uid = auth.uid();
         if (uid == null || routine.getId() == null) return Tasks.forException(new IllegalStateException("Not signed in"));
-        routine.setActive(active);
         Task<Void> write = col(uid).document(routine.getId()).update("active", active,
                 "updatedAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
         if (active) return write;
-        return write.continueWithTask(t -> removeUpcomingTasks(uid, routine.getId()));
+        return write.onSuccessTask(t -> removeUpcomingTasks(uid, routine.getId()));
     }
 }

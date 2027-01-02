@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <TextView
+        style="@style/PetCare.Section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/page_padding"
+        android:text="@string/quick_actions" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/page_padding"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/action_add_pet"
+            style="@style/PetCare.Button.Shortcut"
+            android:text="@string/quick_add_pet"
+            android:textColor="@color/on_tertiary_container"
+            app:backgroundTint="@color/tertiary_container"
+            app:icon="@drawable/ic_pets"
+            app:iconTint="@color/on_tertiary_container" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/action_add_task"
+            style="@style/PetCare.Button.Shortcut"
+            android:layout_marginHorizontal="8dp"
+            android:text="@string/quick_add_task"
+            android:textColor="@color/on_primary_container"
+            app:backgroundTint="@color/primary_container"
+            app:icon="@drawable/ic_task_add"
+            app:iconTint="@color/on_primary_container" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/action_add_routine"
+            android:contentDescription="@string/add_routine"
+            style="@style/PetCare.Button.Shortcut"
+            android:text="@string/quick_add_routine"
+            android:textColor="@color/on_success_container"
+            app:backgroundTint="@color/success_container"
+            app:icon="@drawable/ic_routines"
+            app:iconTint="@color/on_success_container" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/page_padding"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/action_expenses"
+            style="@style/PetCare.Button.Shortcut"
+            android:text="@string/exp_title"
+            android:textColor="?attr/colorOnSurface"
+            app:backgroundTint="?attr/colorSurfaceContainer"
+            app:icon="@drawable/ic_wallet"
+            app:iconTint="?attr/colorOnSurface" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/action_places"
+            style="@style/PetCare.Button.Shortcut"
+            android:layout_marginHorizontal="8dp"
+            android:text="@string/quick_places"
+            android:textColor="?attr/colorOnSurface"
+            app:backgroundTint="?attr/colorSurfaceContainer"
+            app:icon="@drawable/ic_place"
+            app:iconTint="?attr/colorOnSurface" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/action_share"
+            android:contentDescription="@string/share_via_sms"
+            style="@style/PetCare.Button.Shortcut"
+            android:text="@string/quick_share_task"
+            android:textColor="?attr/colorOnSurface"
+            app:backgroundTint="?attr/colorSurfaceContainer"
+            app:icon="@drawable/ic_sms"
+            app:iconTint="?attr/colorOnSurface" />
+    </LinearLayout>
+</merge>

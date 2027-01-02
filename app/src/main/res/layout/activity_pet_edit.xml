@@ -28,8 +28,8 @@
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/photo"
-                android:layout_width="120dp"
-                android:layout_height="120dp"
+                android:layout_width="108dp"
+                android:layout_height="108dp"
                 android:layout_gravity="center_horizontal"
                 android:background="@drawable/bg_pet_photo"
                 android:clickable="true"
@@ -44,7 +44,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:text="@string/photo_options" />
+                android:text="@string/photo_options"
+                app:icon="@drawable/ic_camera" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -58,14 +59,19 @@
                 style="@style/PetCare.Section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/pet_section_basic" />
+                android:text="@string/pet_section_basic"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_pets"
+                app:drawableTint="?attr/colorPrimary" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/name_layout"
                 style="@style/PetCare.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/pet_name">
+                android:hint="@string/pet_name"
+                app:startIconDrawable="@drawable/ic_pets">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/name"
@@ -95,7 +101,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/breed">
+                android:hint="@string/breed"
+                app:startIconDrawable="@drawable/ic_breed">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/breed"
@@ -143,14 +150,19 @@
                 style="@style/PetCare.Section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/pet_section_physical" />
+                android:text="@string/pet_section_physical"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_weight"
+                app:drawableTint="?attr/colorPrimary" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/weight_layout"
                 style="@style/PetCare.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/weight_kg">
+                android:hint="@string/weight_kg"
+                app:startIconDrawable="@drawable/ic_weight">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/weight"
@@ -165,7 +177,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/notes">
+                android:hint="@string/notes"
+                app:startIconDrawable="@drawable/ic_notes">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/notes"
@@ -180,7 +193,11 @@
                 style="@style/PetCare.Section"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/health_title" />
+                android:text="@string/health_title"
+                android:gravity="center_vertical"
+                android:drawablePadding="10dp"
+                app:drawableStartCompat="@drawable/ic_health"
+                app:drawableTint="?attr/colorPrimary" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -206,11 +223,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="24dp"
-                android:text="@string/save" />
+                android:text="@string/save"
+                app:icon="@drawable/ic_check"
+                style="@style/PetCare.Button.Large" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progress"
-            style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
+                style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"

@@ -16,7 +16,8 @@
             android:layout_height="72dp"
             app:titleTextAppearance="?attr/textAppearanceHeadlineMedium"
             app:titleTextColor="?attr/colorOnSurface"
-            app:titleMarginStart="8dp"
+            app:contentInsetStart="@dimen/page_padding"
+            app:titleMarginStart="0dp"
             app:menu="@menu/menu_tasks"
             app:title="@string/tasks_title" />
 
@@ -30,6 +31,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/mode_list"
+                app:icon="@drawable/ic_list"
                 style="@style/PetCare.Button.Segment"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -116,7 +118,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/page_padding"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="8dp"
             android:hint="@string/search_tasks"
             app:startIconDrawable="@drawable/ic_search">
 
@@ -191,7 +193,8 @@
                 android:layout_marginHorizontal="@dimen/page_padding"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="8dp"
-                android:hint="@string/filter_pet">
+                android:hint="@string/filter_pet"
+                app:startIconDrawable="@drawable/ic_pets">
 
                 <AutoCompleteTextView
                     android:id="@+id/pet_filter"
@@ -237,7 +240,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
+        android:layout_margin="@dimen/page_padding"
         android:text="@string/add_task"
         app:icon="@drawable/ic_add" />
 </FrameLayout>

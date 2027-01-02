@@ -63,6 +63,7 @@
             android:importantForAccessibility="no"
             app:trackColor="?attr/colorSurfaceContainerHighest"
             app:trackStopIndicatorSize="0dp"
+            app:trackCornerRadius="4dp"
             app:trackThickness="8dp" />
     </LinearLayout>
 </LinearLayout>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="form_side_padding">240dp</dimen>
-    <dimen name="list_side_padding">120dp</dimen>
-    <dimen name="settings_title_start">144dp</dimen>
+    <dimen name="form_side_padding">176dp</dimen>
+    <dimen name="list_side_padding">72dp</dimen>
+    <dimen name="settings_title_start">96dp</dimen>
     <integer name="pet_columns">3</integer>
 </resources>

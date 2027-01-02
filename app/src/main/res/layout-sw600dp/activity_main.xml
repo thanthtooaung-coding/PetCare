@@ -14,6 +14,11 @@
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav" />
 
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="?attr/colorOutlineVariant" />
+
     <LinearLayout
         android:id="@+id/content_column"
         android:layout_width="0dp"

@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shape system (PetCare-Design/Redesign/shape-system.md) -->
 <resources>
-    <!-- Small controls 12dp, buttons and fields 16dp, cards 20dp, large surfaces, dialogs and sheets 28dp. Pet photos keep the leaf. -->
-    <style name="ShapeAppearance.PetCare.Leaf" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopLeft">28dp</item>
-        <item name="cornerSizeBottomRight">28dp</item>
-        <item name="cornerSizeTopRight">12dp</item>
-        <item name="cornerSizeBottomLeft">12dp</item>
-    </style>
+    <style name="ShapeAppearance.PetCare.Leaf" parent="ShapeAppearance.PetCare.Row" />
     <style name="ShapeAppearance.PetCare.Petal" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>
@@ -44,12 +36,12 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">56dp</item>
         <item name="cornerSizeBottomRight">56dp</item>
-        <item name="cornerSizeTopRight">16dp</item>
-        <item name="cornerSizeBottomLeft">16dp</item>
+        <item name="cornerSizeTopRight">14dp</item>
+        <item name="cornerSizeBottomLeft">14dp</item>
     </style>
     <style name="ShapeAppearance.PetCare.Control" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">16dp</item>
+        <item name="cornerSize">14dp</item>
     </style>
     <style name="ShapeAppearance.PetCare.Control.Pressed" parent="">
         <item name="cornerFamily">rounded</item>
@@ -57,6 +49,6 @@
     </style>
     <style name="ShapeAppearance.PetCare.Small" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">12dp</item>
+        <item name="cornerSize">18dp</item>
     </style>
 </resources>

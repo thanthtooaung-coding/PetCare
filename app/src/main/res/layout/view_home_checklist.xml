@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView
+        style="@style/PetCare.Section"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/page_padding"
+        android:text="@string/todays_checklist" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/today_list"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:nestedScrollingEnabled="false" />
+
+    <TextView
+        android:id="@+id/today_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/page_padding"
+        android:background="@drawable/bg_soft"
+        android:drawablePadding="12dp"
+        android:gravity="center_vertical"
+        android:padding="16dp"
+        android:text="@string/empty_today"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        app:drawableStartCompat="@drawable/ic_done"
+        app:drawableTint="?attr/colorOnSurfaceVariant"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:visibility="gone" />
+</merge>

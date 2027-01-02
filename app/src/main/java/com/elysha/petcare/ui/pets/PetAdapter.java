@@ -70,8 +70,7 @@ public class PetAdapter extends ListAdapter<Pet, PetAdapter.Holder> {
         h.species.setText((p.getSpecies() == null ? "" : p.getSpecies()) + breed);
         String age = DateUtils.ageText(p.getBirthday(), LocalDate.now(), ZoneId.systemDefault());
         h.age.setText(age == null || age.isEmpty() ? c.getString(R.string.age_unknown) : age);
-        h.photo.setImageResource(R.drawable.ic_pet_placeholder);
-        images.load(h.photo, p.getPhotoUrl(), 160);
+        images.loadPet(h.photo, p.getPhotoUrl(), 160, p.getSpecies());
         h.itemView.setOnClickListener(v -> listener.onOpen(p));
         if (h.itemView instanceof com.google.android.material.card.MaterialCardView) {
             com.google.android.material.card.MaterialCardView card = (com.google.android.material.card.MaterialCardView) h.itemView;

@@ -31,7 +31,8 @@
                 style="@style/PetCare.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/task_title">
+                android:hint="@string/task_title"
+                app:startIconDrawable="@drawable/ic_tasks">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/title"
@@ -47,7 +48,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/pet">
+                android:hint="@string/pet"
+                app:startIconDrawable="@drawable/ic_pets">
 
                 <AutoCompleteTextView
                     android:id="@+id/pet"
@@ -77,7 +79,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/category">
+                android:hint="@string/category"
+                app:startIconDrawable="@drawable/ic_tag">
 
                 <AutoCompleteTextView
                     android:id="@+id/category"
@@ -91,7 +94,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/priority">
+                android:hint="@string/priority"
+                app:startIconDrawable="@drawable/ic_priority">
 
                 <AutoCompleteTextView
                     android:id="@+id/priority"
@@ -135,7 +139,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:hint="@string/due_time">
+                    android:hint="@string/due_time"
+                    app:startIconDrawable="@drawable/ic_schedule">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/time"
@@ -153,7 +158,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/notes">
+                android:hint="@string/notes"
+                app:startIconDrawable="@drawable/ic_notes">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/notes"
@@ -177,7 +183,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="16dp"
-                android:text="@string/save" />
+                android:text="@string/save"
+                app:icon="@drawable/ic_check"
+                style="@style/PetCare.Button.Large" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/share_sms"
@@ -195,7 +203,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/delete_task"
-                android:visibility="gone" />
+                android:visibility="gone"
+                app:icon="@drawable/ic_delete" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

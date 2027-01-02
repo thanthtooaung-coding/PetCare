@@ -38,9 +38,32 @@ public class ImageLoader {
 
     /** Shows the photo, or the paw placeholder if there is none or it cannot be loaded. */
     public void load(ImageView view, String url, int targetPx) {
+        load(view, url, targetPx, R.drawable.ic_pet_placeholder);
+    }
+
+    /** Species artwork stays visible until a real photo is ready, including on offline reads. */
+    public void loadPet(ImageView view, String url, int targetPx, String species) {
+        load(view, url, targetPx, petPlaceholder(species));
+    }
+
+    private static int petPlaceholder(String species) {
+        if (species == null) return R.drawable.ic_pet_placeholder;
+        return switch (species) {
+            case "Dog" -> R.drawable.avatar_dog;
+            case "Cat" -> R.drawable.avatar_cat;
+            case "Bird" -> R.drawable.avatar_bird;
+            case "Rabbit" -> R.drawable.avatar_rabbit;
+            case "Fish" -> R.drawable.avatar_fish;
+            case "Reptile" -> R.drawable.avatar_reptile;
+            case "Small pet" -> R.drawable.avatar_small_pet;
+            default -> R.drawable.ic_pet_placeholder;
+        };
+    }
+
+    private void load(ImageView view, String url, int targetPx, int placeholder) {
         view.setTag(R.id.image_loader_tag, url);
         if (url == null || url.isEmpty()) {
-            showPlaceholder(view);
+            showPlaceholder(view, placeholder);
             return;
         }
         String key = url + "@" + targetPx;
@@ -50,7 +73,7 @@ public class ImageLoader {
             view.setPadding(0, 0, 0, 0);
             return;
         }
-        showPlaceholder(view);
+        showPlaceholder(view, placeholder);
         executor.execute(() -> {
             Bitmap bmp = download(CloudinaryClient.thumbUrl(url, targetPx));
             if (bmp != null) cache.put(key, bmp);
@@ -60,7 +83,7 @@ public class ImageLoader {
                     view.setImageBitmap(bmp);
                     view.setPadding(0, 0, 0, 0);
                 } else {
-                    showPlaceholder(view);
+                    showPlaceholder(view, placeholder);
                 }
             });
         });
@@ -87,8 +110,8 @@ public class ImageLoader {
         }
     }
 
-    private void showPlaceholder(ImageView view) {
-        view.setImageResource(R.drawable.ic_pet_placeholder);
+    private void showPlaceholder(ImageView view, int placeholder) {
+        view.setImageResource(placeholder);
         view.setPadding(0, 0, 0, 0);
     }
 

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/routine_week"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:visibility="gone"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/routine_month"
+            style="@style/PetCare.Button.Text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start|center_vertical"
+            android:paddingHorizontal="0dp"
+            app:icon="@drawable/ic_expand_more"
+            app:iconGravity="textEnd" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/routine_jump"
+            style="@style/PetCare.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/stat_today" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/routine_previous_week"
+            style="@style/RoutineWeekButton"
+            android:contentDescription="@string/schedule_previous_week"
+            app:srcCompat="@drawable/ic_chevron_left" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/routine_next_week"
+            style="@style/RoutineWeekButton"
+            android:contentDescription="@string/schedule_next_week"
+            app:srcCompat="@drawable/ic_chevron_right" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/routine_dates"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/routine_agenda_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="4dp"
+        android:textAppearance="?attr/textAppearanceTitleMedium" />
+</LinearLayout>

@@ -4,57 +4,137 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <LinearLayout
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/list_side_padding">
+        android:layout_marginHorizontal="@dimen/list_side_padding">
 
-        <com.google.android.material.appbar.MaterialToolbar
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/routine_bar"
             android:layout_width="match_parent"
-            android:layout_height="72dp"
-            app:titleTextAppearance="?attr/textAppearanceHeadlineMedium"
-            app:titleTextColor="?attr/colorOnSurface"
-            app:titleMarginStart="8dp"
-            app:title="@string/routines_title" />
+            android:layout_height="wrap_content"
+            android:background="?attr/colorSurface"
+            android:stateListAnimator="@null"
+            app:elevation="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/page_padding"
+                android:paddingBottom="6dp"
+                app:layout_scrollFlags="scroll|enterAlways|snap">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="68dp"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/nav_routines"
+                        android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/routine_filter"
+                        style="@style/PetCare.Button.Tonal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/routine_filter"
+                        app:icon="@drawable/ic_sort" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/fab"
+                        style="@style/PetCare.Button"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="@string/add_routine"
+                        android:padding="0dp"
+                        app:icon="@drawable/ic_add"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="24dp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/routine_modes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:saveEnabled="false"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/routine_manage"
+                        style="@style/PetCare.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="8dp"
+                        android:saveEnabled="false"
+                        android:text="@string/routine_manage"
+                        app:icon="@drawable/ic_list" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/routine_calendar"
+                        style="@style/PetCare.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingHorizontal="8dp"
+                        android:saveEnabled="false"
+                        android:text="@string/routine_calendar"
+                        app:icon="@drawable/ic_event" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <HorizontalScrollView
+                    android:id="@+id/routine_filter_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:id="@+id/routine_chips"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical" />
+                </HorizontalScrollView>
+
+                <include layout="@layout/routine_overview" />
+                <include layout="@layout/routine_week" />
+            </LinearLayout>
+        </com.google.android.material.appbar.AppBarLayout>
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/list"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingTop="8dp"
-                android:paddingBottom="96dp" />
+                android:paddingBottom="20dp" />
 
             <com.google.android.material.loadingindicator.LoadingIndicator
                 android:id="@+id/loading"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:contentDescription="@string/loading"
-                android:layout_gravity="center"
-                android:visibility="gone" />
+                android:layout_gravity="center" />
 
             <include
                 android:id="@+id/empty"
                 layout="@layout/layout_empty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center" />
+                android:layout_gravity="top|center_horizontal" />
         </FrameLayout>
-    </LinearLayout>
-
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/fab"
-        style="@style/PetCare.Fab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
-        android:text="@string/add_routine"
-        app:icon="@drawable/ic_add" />
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 </FrameLayout>

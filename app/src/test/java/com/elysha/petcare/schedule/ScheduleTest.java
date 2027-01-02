@@ -152,6 +152,17 @@ public class ScheduleTest {
         assertEquals(Arrays.asList(recent, old), RoutineHistory.newestFirst(Arrays.asList(old, new TaskCompletion(), recent)));
     }
 
+    @Test public void historyMonthsSeparateYearsAndCountDistinctDays() {
+        LocalDate jan = LocalDate.of(2027, 1, 1);
+        List<RoutineHistory.Month> months = RoutineHistory.months(Arrays.asList(
+                done(jan, 9), done(jan.minusYears(1), 8), done(jan, 12), new TaskCompletion(), done(jan.plusDays(1), 7)), ZONE);
+        assertEquals(2, months.size());
+        assertEquals(java.time.YearMonth.from(jan), months.get(0).month);
+        assertEquals(3, months.get(0).completed());
+        assertEquals(2, months.get(0).distinctDays());
+        assertEquals(1, months.get(1).completed());
+    }
+
     @Test public void historyWeeksCountCompletionsAndMarkTheirDays() {
         List<RoutineHistory.Week> weeks = RoutineHistory.weeks(Arrays.asList(done(TODAY, 8), done(TODAY, 20), done(LocalDate.of(2026, 12, 28), 0),
                 done(LocalDate.of(2026, 12, 27), 23)), ZONE);

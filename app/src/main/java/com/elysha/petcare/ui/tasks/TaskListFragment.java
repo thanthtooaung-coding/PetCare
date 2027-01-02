@@ -170,8 +170,7 @@ public class TaskListFragment extends BaseFragment {
             if (adapter.getItemCount() == 0 && !r.data.isEmpty()) Motion.staggerOnce(list);
             adapter.submitList(r.data);
             if (r.data.isEmpty()) {
-                empty.show(R.drawable.ic_tasks, R.string.empty_tasks_title, R.string.empty_tasks_message, R.string.add_task,
-                        x -> addTask());
+                empty.show(R.drawable.ic_tasks, R.string.empty_tasks_title, R.string.empty_tasks_message, 0, null);
             } else {
                 empty.hide();
             }
@@ -245,7 +244,7 @@ public class TaskListFragment extends BaseFragment {
             });
             // The weekly view says "nothing planned" under each day, so only an empty day needs the big message.
             if (r.data.isEmpty()) {
-                empty.show(R.drawable.ic_event, R.string.schedule_empty_title, R.string.schedule_empty_message, R.string.add_task, x -> addTask());
+                empty.show(R.drawable.ic_event, R.string.schedule_empty_title, R.string.schedule_empty_message, 0, null);
             } else {
                 empty.hide();
             }

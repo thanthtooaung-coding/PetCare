@@ -22,10 +22,12 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.TemporalAdjusters;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Shows either single completions ({@link TaskCompletion}) or whole weeks ({@link RoutineHistory.Week}). */
+/** Shows completions, week strips or month summaries. */
 class HistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private List<?> rows = new ArrayList<>();
 
@@ -68,6 +70,17 @@ class HistoryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     : c.getString(R.string.history_times_fmt, done, UiUtils.formatTime(c, t.getDueAt())));
             return;
         }
+        if (rows.get(position) instanceof RoutineHistory.Month) {
+            RoutineHistory.Month month = (RoutineHistory.Month) rows.get(position);
+            v.findViewById(R.id.week_strip).setVisibility(View.GONE);
+            ((TextView) v.findViewById(R.id.week_label)).setText(month.month.format(
+                    DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())));
+            String total = c.getResources().getQuantityString(R.plurals.history_total, month.completed(), month.completed());
+            ((TextView) v.findViewById(R.id.week_count)).setText(total + "\n"
+                    + c.getString(R.string.routine_history_days, month.distinctDays()));
+            return;
+        }
+        v.findViewById(R.id.week_strip).setVisibility(View.VISIBLE);
         RoutineHistory.Week w = (RoutineHistory.Week) rows.get(position);
         LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         ((TextView) v.findViewById(R.id.week_label)).setText(w.monday.equals(monday) ? c.getString(R.string.history_this_week)

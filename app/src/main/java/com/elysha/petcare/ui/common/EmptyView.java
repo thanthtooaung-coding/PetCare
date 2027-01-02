@@ -4,6 +4,8 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.core.content.ContextCompat;
+
 import com.elysha.petcare.R;
 import com.google.android.material.button.MaterialButton;
 
@@ -24,6 +26,11 @@ public class EmptyView {
     }
 
     public void show(int iconRes, int titleRes, int messageRes, int actionRes, View.OnClickListener onAction) {
+        boolean illustrated = iconRes == R.drawable.onboarding_all_pets || iconRes == R.drawable.onboarding_daily_care;
+        int inset = illustrated ? 0 : icon.getResources().getDimensionPixelSize(R.dimen.empty_illustration_padding);
+        icon.setPadding(inset, inset, inset, inset);
+        icon.setBackgroundResource(illustrated ? 0 : R.drawable.bg_empty_icon);
+        icon.setImageTintList(illustrated ? null : ContextCompat.getColorStateList(icon.getContext(), R.color.primary));
         icon.setImageResource(iconRes);
         title.setText(titleRes);
         message.setText(messageRes);

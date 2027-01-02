@@ -34,7 +34,7 @@
 
                 <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="200dp">
+                    android:layout_height="220dp">
 
                     <org.maplibre.android.maps.MapView
                         android:id="@+id/preview_map"
@@ -121,7 +121,7 @@
                 android:id="@+id/address_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="18dp"
                 android:gravity="top"
                 android:orientation="horizontal">
 
@@ -146,7 +146,7 @@
                 android:id="@+id/coords_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="18dp"
                 android:gravity="top"
                 android:orientation="horizontal">
 
@@ -171,7 +171,7 @@
                 android:id="@+id/phone_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="18dp"
                 android:gravity="top"
                 android:orientation="horizontal">
 
@@ -196,7 +196,7 @@
                 android:id="@+id/created_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="18dp"
                 android:gravity="top"
                 android:orientation="horizontal">
 
@@ -221,7 +221,7 @@
                 android:id="@+id/notes_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="18dp"
                 android:gravity="top"
                 android:orientation="horizontal">
 
@@ -246,7 +246,7 @@
                 android:id="@+id/pets_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="18dp"
                 android:gravity="top"
                 android:orientation="horizontal">
 

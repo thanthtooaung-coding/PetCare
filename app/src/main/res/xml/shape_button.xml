@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Buttons: 16dp corners that tighten while pressed (Material 3 Expressive press feedback). -->
+<!-- Buttons: 14dp corners that tighten while pressed (Material 3 Expressive press feedback). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
     <item android:state_pressed="true" app:shapeAppearance="@style/ShapeAppearance.PetCare.Control.Pressed" />
     <item app:shapeAppearance="@style/ShapeAppearance.PetCare.Control" />

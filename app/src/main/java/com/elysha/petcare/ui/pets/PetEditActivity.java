@@ -74,6 +74,7 @@ public class PetEditActivity extends BaseActivity {
                 if (uri != null) {
                     newPhoto = uri;
                     removePhoto = false;
+                    photo.setTag(R.id.image_loader_tag, null);
                     photo.setImageURI(uri);
                 }
             });
@@ -115,6 +116,11 @@ public class PetEditActivity extends BaseActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
 
         UiUtils.setupDropdown(species, Choices.SPECIES);
+        species.setOnItemClickListener((parent, view, position, id) -> {
+            if (newPhoto == null && (removePhoto || editing == null || editing.getPhotoUrl() == null)) {
+                container.imageLoader.loadPet(photo, null, 480, Choices.SPECIES[position]);
+            }
+        });
         genderLabels = new String[Choices.GENDERS.length];
         for (int i = 0; i < genderLabels.length; i++) genderLabels[i] = getString(Choices.GENDER_LABELS[i]);
         UiUtils.setupDropdown(gender, genderLabels);
@@ -150,6 +156,9 @@ public class PetEditActivity extends BaseActivity {
                     if (p != null) {
                         editing = com.elysha.petcare.utils.ModelCopy.of(p);
                         if (state == null) fill(p);
+                        else if (newPhoto == null && !removePhoto) {
+                            container.imageLoader.loadPet(photo, p.getPhotoUrl(), 480, species.getText().toString());
+                        }
                     }
                 }
             });
@@ -182,6 +191,14 @@ public class PetEditActivity extends BaseActivity {
         });
     }
 
+    @Override
+    protected void onRestoreInstanceState(Bundle state) {
+        super.onRestoreInstanceState(state);
+        if (newPhoto == null && (removePhoto || editing == null)) {
+            container.imageLoader.loadPet(photo, null, 480, species.getText().toString());
+        }
+    }
+
     private void fill(Pet p) {
         name.setText(p.getName());
         UiUtils.select(species, p.getSpecies() == null ? "" : p.getSpecies());
@@ -195,7 +212,7 @@ public class PetEditActivity extends BaseActivity {
         if (p.getWeight() != null) weight.setText(String.format(Locale.US, "%s", trim(p.getWeight())));
         notes.setText(p.getDescription());
         health.show(p.getAllergies(), p.getVaccinations(), p.getFavouriteToys());
-        if (p.getPhotoUrl() != null) container.imageLoader.load(photo, p.getPhotoUrl(), 480);
+        container.imageLoader.loadPet(photo, p.getPhotoUrl(), 480, p.getSpecies());
     }
 
     private static String trim(double d) {
@@ -217,7 +234,7 @@ public class PetEditActivity extends BaseActivity {
                 () -> {
                     newPhoto = null;
                     removePhoto = true;
-                    photo.setImageResource(R.drawable.ic_pet_placeholder);
+                    container.imageLoader.loadPet(photo, null, 480, species.getText().toString());
                 });
     }
 

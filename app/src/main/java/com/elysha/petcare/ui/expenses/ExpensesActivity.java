@@ -101,7 +101,7 @@ public class ExpensesActivity extends BaseActivity {
         boolean has = r.isSuccess() && !r.data.expenses.isEmpty();
         findViewById(R.id.content).setVisibility(has ? View.VISIBLE : View.GONE);
         if (r.isError()) empty.show(R.drawable.ic_cloud_off, R.string.error_title, ErrorMapper.message(r.error), 0, null);
-        else if (r.isSuccess() && !has) empty.show(R.drawable.ic_wallet, R.string.exp_empty_title, petId == null ? R.string.exp_empty_message : R.string.exp_empty_pet_message, R.string.exp_add, v -> add());
+        else if (r.isSuccess() && !has) empty.show(R.drawable.ic_wallet, R.string.exp_empty_title, petId == null ? R.string.exp_empty_message : R.string.exp_empty_pet_message, 0, null);
         else empty.hide();
         String shown = petId == null ? null : petNames.get(petId);
         ((MaterialToolbar) findViewById(R.id.toolbar)).setTitle(shown == null ? getString(R.string.exp_title) : getString(R.string.exp_pet_title, shown));

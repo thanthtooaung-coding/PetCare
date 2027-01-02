@@ -35,7 +35,7 @@
 
     <!-- Auth -->
     <string name="login_title">Welcome back</string>
-    <string name="login_subtitle">Log in to care for your pets</string>
+    <string name="login_subtitle">Log in to see today\'s care plan.</string>
     <string name="login">Log in</string>
     <string name="register">Create account</string>
     <string name="register_title">Create your account</string>
@@ -65,6 +65,8 @@
     <string name="error_auth_recent_login">Please confirm your password to continue</string>
 
     <!-- Dashboard -->
+    <string name="daily_progress">Daily progress</string>
+    <string name="profile_initial">P</string>
     <string name="welcome_morning">Good morning, %1$s</string>
     <string name="welcome_afternoon">Good afternoon, %1$s</string>
     <string name="welcome_evening">Good evening, %1$s</string>
@@ -78,9 +80,9 @@
     <string name="quick_actions">Quick actions</string>
     <string name="quick_add_pet">Add pet</string>
     <string name="quick_add_task">Add task</string>
-    <string name="quick_add_routine">New routine</string>
-    <string name="quick_share_task">Share task</string>
-    <string name="empty_today">No tasks for today. Enjoy the day!</string>
+    <string name="quick_add_routine">Routine</string>
+    <string name="quick_share_task">Share</string>
+    <string name="empty_today">Your checklist is clear for today.</string>
     <string name="empty_upcoming">Nothing coming up</string>
     <string name="empty_recent">No activity yet</string>
     <string name="progress_text">%1$d of %2$d tasks done</string>
@@ -295,7 +297,7 @@
     <string name="priority">Priority</string>
     <string name="remind_me">Remind me</string>
     <string name="reminder_lead">Remind me before</string>
-    <string name="reminder_offline_note">Reminders are scheduled on this device from your saved tasks. They work offline once tasks have synced, but new tasks created on another device need a connection first.</string>
+    <string name="reminder_offline_note">Reminders work offline after your tasks sync. Connect to get changes from other devices.</string>
     <string name="reminders_enabled">Task reminders</string>
     <string name="repeat">Repeat</string>
     <string name="section_about">About</string>
@@ -332,9 +334,9 @@
     <string name="lead_minutes_fmt">%1$d minutes before</string>
     <string name="not_now">Not now</string>
     <string name="notifications_denied">Notifications are off, so reminders will not appear. You can enable them in system settings.</string>
-    <string name="progress_fmt">%1$d of %2$d tasks done today</string>
+    <string name="progress_fmt">%1$d of %2$d tasks done</string>
     <string name="percent_fmt">%1$d%%</string>
-    <string name="progress_none">No tasks scheduled today</string>
+    <string name="progress_none">No tasks today</string>
     <string name="reset">Reset</string>
     <string name="routine_daily_fmt">Every day at %1$s</string>
     <string name="routine_weekly_fmt">%1$s at %2$s</string>
@@ -359,17 +361,17 @@
     <!-- Onboarding -->
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_next">Next</string>
-    <string name="onboarding_get_started">Let\'s Get Started</string>
+    <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_have_account">Already have an account? Log in</string>
     <string name="onboarding_page_of">Page %1$d of %2$d</string>
-    <string name="onboarding_1_title">Every Pet Deserves the Best Care</string>
-    <string name="onboarding_1_text">Your pet\'s happiness starts here. Keep everything about their care organized in one lovely place.</string>
-    <string name="onboarding_1_image">A happy golden puppy sitting down</string>
-    <string name="onboarding_2_title">Never Miss a Care Routine</string>
-    <string name="onboarding_2_text">Stay on top of feeding, grooming, medication, and daily activities with helpful reminders.</string>
-    <string name="onboarding_2_image">A dog holding a calendar page, with reminder notes around it</string>
-    <string name="onboarding_3_title">All Your Pets, One Happy Place</string>
-    <string name="onboarding_3_text">Manage your pets, organize their care tasks, and enjoy more meaningful moments together.</string>
+    <string name="onboarding_1_title">A little care, every day</string>
+    <string name="onboarding_1_text">Keep walks, meals and vet visits together in one daily checklist.</string>
+    <string name="onboarding_1_image">A golden puppy wearing a purple bandana</string>
+    <string name="onboarding_2_title">Make it a routine</string>
+    <string name="onboarding_2_text">Set a daily or weekly routine and choose when you want a reminder.</string>
+    <string name="onboarding_2_image">A cat holding a calendar</string>
+    <string name="onboarding_3_title">Room for every pet</string>
+    <string name="onboarding_3_text">Give each pet a profile for photos, health records and expenses.</string>
     <string name="onboarding_3_image">A dog and a cat sitting side by side</string>
     <!-- Places -->
     <string name="places_title">Places</string>
@@ -519,7 +521,7 @@
     <string name="section_records">Records</string>
 
     <!-- Schedule -->
-    <string name="schedule_list">All</string>
+    <string name="schedule_list">List</string>
     <string name="schedule_today_fmt">Today, %1$s</string>
     <string name="schedule_range_fmt">%1$s – %2$s</string>
     <string name="schedule_done_fmt">%1$d of %2$d done</string>

@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.AutoCompleteTextView;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -20,6 +21,7 @@ import com.elysha.petcare.data.model.Pet;
 import com.elysha.petcare.ui.common.BaseActivity;
 import com.elysha.petcare.ui.common.PhotoSheet;
 import com.elysha.petcare.utils.ErrorMapper;
+import com.elysha.petcare.utils.RecurrenceCalculator;
 import com.elysha.petcare.utils.UiUtils;
 import com.elysha.petcare.viewmodel.FormErrors;
 import com.elysha.petcare.viewmodel.RoutineViewModel;
@@ -35,6 +37,9 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +54,10 @@ public class RoutineEditActivity extends BaseActivity {
 
     public static Intent intent(Context c, String routineId) {
         return new Intent(c, RoutineEditActivity.class).putExtra(EXTRA_ID, routineId);
+    }
+
+    static Intent duplicate(Context c, String id) {
+        return intent(c, null).putExtra("copy_from", id);
     }
 
     private RoutineViewModel vm;
@@ -126,12 +135,20 @@ public class RoutineEditActivity extends BaseActivity {
             chip.setTag((long) d);
             days.addView(chip);
         }
+        findViewById(R.id.routine_weekdays).setOnClickListener(v -> selectDays(false));
+        findViewById(R.id.routine_weekends).setOnClickListener(v -> selectDays(true));
         frequency.addOnButtonCheckedListener((g, id, checked) -> {
-            if (checked) days.setVisibility(id == R.id.freq_weekly ? View.VISIBLE : View.GONE);
+            if (!checked) return;
+            days.setVisibility(id == R.id.freq_weekly ? View.VISIBLE : View.GONE);
+            findViewById(R.id.routine_day_groups).setVisibility(days.getVisibility());
+            preview();
             daysError.setVisibility(View.GONE);
         });
 
-        days.setOnCheckedStateChangeListener((g, ids) -> daysError.setVisibility(View.GONE));
+        days.setOnCheckedStateChangeListener((g, ids) -> {
+            daysError.setVisibility(View.GONE);
+            preview();
+        });
 
         View.OnClickListener pickTime = v -> UiUtils.pickTime(getSupportFragmentManager(), this, hour, minute, (h, m) -> {
             hour = h;
@@ -145,7 +162,12 @@ public class RoutineEditActivity extends BaseActivity {
             minute = state.getInt(STATE_MIN, 0);
             newImage = state.getParcelable(STATE_IMAGE);
             removeImage = state.getBoolean(STATE_REMOVE_IMAGE);
-            loadedForm = true;
+            selectedPetId = state.getString("selectedPet");
+            loadedForm = state.getBoolean("loaded");
+            saving = state.getBoolean("saving") && vm.getSaveState().getValue() != null;
+            frequency.check(state.getInt("frequency", R.id.freq_daily));
+            long[] selected = state.getLongArray("days");
+            if (selected != null) for (long d : selected) ((Chip) days.getChildAt((int) d - 1)).setChecked(true);
         } else if (routineId == null) {
             frequency.check(R.id.freq_daily);
             UiUtils.select(category, categoryLabels[0]);
@@ -200,17 +222,79 @@ public class RoutineEditActivity extends BaseActivity {
             petField.setOnItemClickListener((parent, view, pos, id) -> selectedPetId = pets.get(pos).getId());
             if (pets.isEmpty()) petLayout.setHelperText(getString(R.string.add_pet_first));
         });
-        if (routineId != null) {
+        String source = routineId != null ? routineId : getIntent().getStringExtra("copy_from");
+        if (source == null) {
+            loadedForm = true;
+            findViewById(R.id.routine_templates).setVisibility(View.VISIBLE);
+            preset(R.string.routine_breakfast, R.drawable.ic_cat_feeding, 0, 8);
+            preset(R.string.routine_walk, R.drawable.ic_cat_walk, 1, 7);
+            preset(R.string.routine_dinner, R.drawable.ic_cat_feeding, 0, 18);
+            preset(R.string.routine_brush, R.drawable.ic_cat_grooming, 2, 10);
+        } else {
+            findViewById(R.id.save).setEnabled(false);
             vm.getRoutines().observe(this, r -> {
-                if (editing != null || r == null || !r.isSuccess()) return;
-                CareRoutine x = vm.getRoutineById(routineId);
-                if (x == null) return;
-                editing = com.elysha.petcare.utils.ModelCopy.of(x);
-                selectedPetId = x.getPetId();
-                if (!loadedForm) fill(x);
+                if (r == null || !r.isSuccess()) return;
+                CareRoutine x = vm.getRoutineById(source);
+                if (x == null) {
+                    finish();
+                    return;
+                }
+                if (routineId != null) editing = com.elysha.petcare.utils.ModelCopy.of(x);
+                if (!loadedForm) {
+                    selectedPetId = x.getPetId();
+                    fill(x);
+                    if (routineId == null) title.setText(getString(R.string.routine_copy_title, x.getTitle()));
+                }
+                findViewById(R.id.save).setEnabled(!saving);
+                preview();
                 showImage();
             });
         }
+    }
+
+    private void preset(int label, int icon, int categoryIndex, int atHour) {
+        Chip chip = new Chip(this);
+        chip.setCheckable(false);
+        chip.setText(label);
+        chip.setChipIconResource(icon);
+        chip.setChipIconVisible(true);
+        chip.setOnClickListener(v -> {
+            title.setText(label);
+            UiUtils.select(category, categoryLabels[categoryIndex]);
+            hour = atHour;
+            minute = 0;
+            showTime();
+        });
+        ((ChipGroup) findViewById(R.id.routine_presets)).addView(chip);
+    }
+
+    private void selectDays(boolean weekends) {
+        for (int i = 0; i < days.getChildCount(); i++) {
+            ((Chip) days.getChildAt(i)).setChecked((i >= 5) == weekends);
+        }
+    }
+
+    private void preview() {
+        TextView label = findViewById(R.id.routine_preview);
+        CareRoutine draft = new CareRoutine();
+        draft.setFrequency(frequency.getCheckedButtonId() == R.id.freq_weekly ? CareRoutine.WEEKLY : CareRoutine.DAILY);
+        draft.setDaysOfWeek(selectedDays());
+        draft.setHour(hour);
+        draft.setMinute(minute);
+        if (editing != null) draft.setSkippedDates(editing.getSkippedDates());
+        ZoneId zone = ZoneId.systemDefault();
+        java.util.Date now = new java.util.Date();
+        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault());
+        List<String> next = new ArrayList<>();
+        for (LocalDate d : RecurrenceCalculator.occurrences(draft, LocalDate.now(zone), 28)) {
+            if (!RecurrenceCalculator.dueAt(draft, d, zone).after(now)) continue;
+            next.add(d.format(fmt));
+            if (next.size() == 3) break;
+        }
+        boolean paused = editing != null && !editing.isActive();
+        label.setVisibility(paused || !next.isEmpty() ? View.VISIBLE : View.GONE);
+        label.setText(paused ? getString(R.string.routine_paused_hint)
+                : getString(R.string.routine_preview, android.text.TextUtils.join(", ", next)));
     }
 
     private String[] labels(int[] res) {
@@ -243,6 +327,7 @@ public class RoutineEditActivity extends BaseActivity {
 
     private void showTime() {
         timeField.setText(UiUtils.formatTime(this, hour, minute));
+        preview();
     }
 
     private boolean hasImage() {
@@ -325,6 +410,14 @@ public class RoutineEditActivity extends BaseActivity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        out.putString("selectedPet", selectedPetId);
+        out.putBoolean("loaded", loadedForm);
+        out.putBoolean("saving", saving);
+        out.putInt("frequency", frequency.getCheckedButtonId());
+        List<Long> chosen = selectedDays();
+        long[] weekdays = new long[chosen.size()];
+        for (int i = 0; i < weekdays.length; i++) weekdays[i] = chosen.get(i);
+        out.putLongArray("days", weekdays);
         out.putInt(STATE_HOUR, hour);
         out.putInt(STATE_MIN, minute);
         out.putParcelable(STATE_IMAGE, newImage);

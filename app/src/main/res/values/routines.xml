@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="routine_filter">Filter</string>
+    <string name="routine_filter_title">Filter routines</string>
+    <string name="routine_search">Search routines</string>
+    <string name="routine_apply">Apply</string>
+    <string name="routine_clear">Clear filters</string>
+    <string name="routine_filtered_empty">No matching routines</string>
+    <string name="routine_filtered_hint">Try another pet, category or search.</string>
+    <string name="routine_manage">My routines</string>
+    <string name="routine_calendar">Calendar</string>
+    <string name="routine_sort">Sort list by</string>
+    <string name="routine_first">Start a routine</string>
+    <string name="routine_first_hint">Choose a pet and a time. PetCare will add each visit, walk or meal to your checklist.</string>
+    <string name="routine_no_day">Pick another date or add a new routine.</string>
+    <string name="routine_none_today">A quiet day</string>
+    <string name="routine_open_day">View today in the calendar</string>
+    <string name="routine_day_label">%1$s · %2$s</string>
+    <string name="routine_all_done">All done for today</string>
+    <string name="routine_due">Next up · %1$s at %2$s</string>
+    <string name="routine_late">%1$s · overdue</string>
+    <string name="routine_day_cd">%1$s, %2$s</string>
+    <string name="routine_switch_cd">Active routine, %1$s</string>
+    <string name="routine_check_cd">Completed, %1$s</string>
+    <string name="routine_reminder_on">Reminder on</string>
+    <string name="routine_copy">Duplicate</string>
+    <string name="routine_copy_title">Copy of %1$s</string>
+    <string name="routine_edit_one">Edit this task</string>
+    <string name="routine_skip">Skip this time</string>
+    <string name="routine_skip_title">Skip %1$s?</string>
+    <string name="routine_skip_message">Only the task for %1$s will move to the Recycle Bin. You can restore it there for 30 days.</string>
+    <string name="routine_plan_hint">This is a preview. You can complete or reschedule it once PetCare creates the task in the coming week.</string>
+    <string name="routine_breakfast">Breakfast</string>
+    <string name="routine_walk">Morning walk</string>
+    <string name="routine_brush">Brushing</string>
+    <string name="routine_dinner">Dinner</string>
+    <string name="routine_starters">Quick start</string>
+    <string name="routine_preview">Next dates · %1$s</string>
+    <string name="routine_weekdays">Weekdays</string>
+    <string name="routine_weekends">Weekends</string>
+    <string name="routine_paused_hint">Paused · Resume from My routines to generate tasks.</string>
+    <string name="routine_monthly">Monthly</string>
+    <string name="routine_priority">%1$s priority</string>
+    <string name="routine_history_days">Days with care · %1$d</string>
+    <style name="RoutineWeekButton" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="tint">?attr/colorOnSurface</item>
+    </style>
+</resources>

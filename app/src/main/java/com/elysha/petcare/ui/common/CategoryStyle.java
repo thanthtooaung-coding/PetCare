@@ -36,6 +36,7 @@ public final class CategoryStyle {
                 case "WALK": return new int[]{R.color.success_container, R.color.on_success_container};
                 case "GROOMING": return new int[]{R.color.secondary_container, R.color.on_secondary_container};
                 case "MEDICATION": return new int[]{R.color.warning_container, R.color.on_warning_container};
+                case "HYGIENE": return new int[]{R.color.sky_container, R.color.on_sky_container};
                 case "VET": return new int[]{R.color.primary_container, R.color.on_primary_container};
                 default: break;
             }

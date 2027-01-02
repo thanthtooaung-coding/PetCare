@@ -11,18 +11,18 @@ import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static com.elysha.petcare.ui.TestSupport.*;
 import static org.hamcrest.Matchers.allOf;
 
+import android.app.Activity;
 import android.graphics.Bitmap;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.PixelCopy;
+import android.view.View;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry;
 import androidx.test.runner.lifecycle.Stage;
-import android.app.Activity;
-import android.graphics.Canvas;
-import android.view.View;
-import java.util.Collection;
-import java.util.concurrent.atomic.AtomicReference;
 
 import com.elysha.petcare.R;
 import com.elysha.petcare.ui.auth.LoginActivity;
@@ -33,10 +33,14 @@ import org.junit.runner.RunWith;
 
 import java.io.File;
 import java.io.FileOutputStream;
+import java.util.Collection;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Walks through every screen with demo data and saves PNGs into the app's private files dir
- * (files/tour/&lt;prefix&gt;-NN-name.png). Pull them with: adb shell run-as com.elysha.petcare cat ...
+ * Walks through the main screens with demo data and saves PNGs in the app's external files directory
+ * (files/tour/&lt;prefix&gt;-NN-name.png).
  * Run with -e tourPrefix phone|tablet so both layouts can be kept side by side.
  */
 @RunWith(AndroidJUnit4.class)
@@ -51,19 +55,26 @@ public class ScreenshotTourTest {
 
     private void shot(String name) throws Exception {
         Thread.sleep(700);
-        // Draw the resumed activity's window ourselves: UiAutomation screenshots crash on BlueStacks.
+        // Copy the window so rounded photo masks use the same hardware compositing as the screen.
+        // UiAutomation screenshots crash on BlueStacks.
         AtomicReference<Bitmap> ref = new AtomicReference<>();
+        CountDownLatch ready = new CountDownLatch(1);
         InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
             Collection<Activity> resumed = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED);
             for (Activity a : resumed) {
                 View v = a.getWindow().getDecorView();
                 Bitmap bmp = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
-                v.draw(new Canvas(bmp));
-                ref.set(bmp);
+                PixelCopy.request(a.getWindow(), bmp, result -> {
+                    if (result == PixelCopy.SUCCESS) ref.set(bmp);
+                    ready.countDown();
+                }, new Handler(Looper.getMainLooper()));
+                break;
             }
         });
+        if (!ready.await(5, TimeUnit.SECONDS) || ref.get() == null) {
+            throw new AssertionError("Could not capture " + name);
+        }
         Bitmap b = ref.get();
-        if (b == null) return;
         File f = new File(dir, String.format("%s-%02d-%s.png", prefix, ++n, name));
         try (FileOutputStream out = new FileOutputStream(f)) {
             b.compress(Bitmap.CompressFormat.PNG, 100, out);
@@ -115,7 +126,7 @@ public class ScreenshotTourTest {
         }
         shot("pets-list");
         onView(allOf(withId(R.id.pet_name), withText("Milo"))).perform(click());
-        waitFor(withId(R.id.delete_pet), 5000);
+        waitFor(allOf(withId(R.id.name), withText("Milo")), 5000);
         shot("pet-detail");
         // Tablets show the details in the right-hand pane of the Pets tab, so there is no screen to leave.
         boolean twoPane = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().getTargetContext()

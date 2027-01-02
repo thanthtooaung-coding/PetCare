@@ -31,7 +31,8 @@
                 style="@style/PetCare.TextField"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/full_name">
+                android:hint="@string/full_name"
+                app:startIconDrawable="@drawable/ic_person">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/name"
@@ -49,7 +50,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:hint="@string/email">
+                android:hint="@string/email"
+                app:startIconDrawable="@drawable/ic_mail">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/email"
@@ -70,7 +72,8 @@
                 android:hint="@string/password"
                 app:endIconMode="password_toggle"
                 app:helperText="@string/error_password_short"
-                app:helperTextEnabled="true">
+                app:helperTextEnabled="true"
+                app:startIconDrawable="@drawable/ic_lock">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/password"
@@ -89,7 +92,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:hint="@string/confirm_password"
-                app:endIconMode="password_toggle">
+                app:endIconMode="password_toggle"
+                app:startIconDrawable="@drawable/ic_lock">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/confirm"
@@ -117,11 +121,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="24dp"
-                android:text="@string/register" />
+                android:text="@string/register"
+                app:icon="@drawable/ic_arrow_next"
+                app:iconGravity="textEnd"
+                style="@style/PetCare.Button.Large" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progress"
-            style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
+                style="@style/Widget.Material3Expressive.LinearProgressIndicator.Wavy"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"

@@ -122,8 +122,7 @@ public class PetListFragment extends BaseFragment {
             if (twoPane) syncSelection(r.data);
             if (r.data.isEmpty()) {
                 if (vm.getQuery().isEmpty()) {
-                    empty.show(R.drawable.ic_pets, R.string.empty_pets_title, R.string.empty_pets_message, R.string.add_pet,
-                            x -> startActivity(PetEditActivity.intent(requireContext(), null)));
+                    empty.show(R.drawable.onboarding_all_pets, R.string.empty_pets_title, R.string.empty_pets_message, 0, null);
                 } else {
                     empty.show(R.drawable.ic_search, R.string.empty_search_title, R.string.empty_search_message, 0, null);
                 }

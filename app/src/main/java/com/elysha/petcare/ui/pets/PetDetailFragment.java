@@ -151,12 +151,10 @@ public class PetDetailFragment extends BaseFragment {
 
     private void render(Pet p) {
         ((TextView) root.findViewById(R.id.name)).setText(p.getName());
-        ((MaterialToolbar) root.findViewById(R.id.toolbar)).setTitle(p.getName());
         String breed = p.getBreed() == null || p.getBreed().trim().isEmpty() ? "" : " · " + p.getBreed();
         ((TextView) root.findViewById(R.id.summary)).setText((p.getSpecies() == null ? "" : p.getSpecies()) + breed);
         ImageView photo = root.findViewById(R.id.photo);
-        photo.setImageResource(R.drawable.ic_pet_placeholder);
-        container().imageLoader.load(photo, p.getPhotoUrl(), 560);
+        container().imageLoader.loadPet(photo, p.getPhotoUrl(), 560, p.getSpecies());
 
         ViewGroup facts = root.findViewById(R.id.details);
         facts.removeAllViews();

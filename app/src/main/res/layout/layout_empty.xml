@@ -17,7 +17,7 @@
             android:id="@+id/empty_icon"
             android:layout_width="@dimen/empty_illustration"
             android:layout_height="@dimen/empty_illustration"
-            android:background="@drawable/bg_clay_scene"
+            android:background="@drawable/bg_empty_icon"
             android:contentDescription="@null"
             android:importantForAccessibility="no"
             android:padding="@dimen/empty_illustration_padding"
@@ -28,7 +28,7 @@
             android:id="@+id/empty_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
             android:textAppearance="?attr/textAppearanceTitleLarge"
             android:textColor="?attr/colorOnSurface" />
@@ -45,6 +45,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/empty_action"
+            style="@style/PetCare.Button.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
