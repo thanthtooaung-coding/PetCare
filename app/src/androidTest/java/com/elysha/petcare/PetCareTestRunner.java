@@ -15,12 +15,15 @@ import com.google.firebase.firestore.FirebaseFirestoreSettings;
  */
 public class PetCareTestRunner extends AndroidJUnitRunner {
     private String host = "10.0.2.2";
+    /** -e persistence true keeps the offline copy on, as in the real app. */
+    private boolean persistence;
 
     @Override
     public void onCreate(Bundle arguments) {
         if (arguments != null && arguments.getString("emulatorHost") != null) {
             host = arguments.getString("emulatorHost");
         }
+        persistence = arguments != null && "true".equals(arguments.getString("persistence"));
         super.onCreate(arguments);
     }
 
@@ -32,7 +35,7 @@ public class PetCareTestRunner extends AndroidJUnitRunner {
             FirebaseFirestore db = FirebaseFirestore.getInstance();
             db.useEmulator(host, 8080);
             db.setFirestoreSettings(new FirebaseFirestoreSettings.Builder(db.getFirestoreSettings())
-                    .setPersistenceEnabled(false).build());
+                    .setPersistenceEnabled(persistence).build());
         } catch (IllegalStateException alreadyStarted) {
             // The app container already used Firebase; the emulator settings must come first.
             throw new IllegalStateException("Firebase was used before the emulator was configured", alreadyStarted);

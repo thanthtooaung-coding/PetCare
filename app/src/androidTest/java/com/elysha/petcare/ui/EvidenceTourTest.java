@@ -160,6 +160,14 @@ public class EvidenceTourTest {
         }
         openTab(R.id.nav_routines);
         shot("routines");
+        if (newScreens) {
+            onView(withId(R.id.routine_calendar)).perform(click());
+            shot("routine-calendar");
+            onView(withId(R.id.routine_manage)).perform(click());
+            onView(withId(R.id.routine_filter)).perform(click());
+            shot("routine-filter");
+            androidx.test.espresso.Espresso.pressBack();
+        }
         openTab(R.id.nav_settings);
         shot("settings");
         open(RoutineHistoryActivity.intent(app(), "breakfast", "Breakfast"), "routine-history");

@@ -62,7 +62,7 @@ public class NavigationAndSplashTest {
         openTab(R.id.nav_tasks);
         waitFor(withText(R.string.tasks_title), 5000);
         openTab(R.id.nav_routines);
-        waitFor(withText(R.string.routines_title), 5000);
+        waitFor(withText(R.string.routine_manage), 5000);
         openTab(R.id.nav_settings);
         waitFor(withId(R.id.switch_reminders), 5000);
         openTab(R.id.nav_dashboard);

@@ -88,6 +88,7 @@ public class FormFixesTest {
         typeInto(R.id.title, "Morning walk");
         pickDropdown(R.id.pet, "Milo");
         typeInto(R.id.supplies, "Lead, bags");
+        onView(withId(R.id.notes)).perform(scrollTo());
         typeInto(R.id.notes, "Use the park gate");
         closeSoftKeyboard();
         onView(withId(R.id.choose_image)).perform(scrollTo(), click());
