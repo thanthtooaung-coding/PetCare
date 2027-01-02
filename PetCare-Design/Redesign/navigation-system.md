@@ -21,13 +21,14 @@ Home ─ pet card → Pet details → Edit pet → (photo sheet, delete dialog)
 Home ─ quick add → Task edit            Pets ─ FAB → Add pet
 Tasks ─ row → Task edit/details ─ Share → SMS delegation (recipient → preview → system SMS app)
 Tasks ─ FAB → Add task                  Tasks ─ swipe/shake gestures
-Routines ─ FAB → Create routine, row → Edit routine, History
+Routines ─ + → New routine, card → Edit routine, History, Duplicate; Filter dialog
+Routines ─ Calendar → day entry → Edit this task / Edit routine / Skip this time
 Settings ─ Profile, Reminder settings, Appearance (System/Light/Dark), About, Log out (dialog)
 ```
 
 ## Patterns
 
-- **Phone (< 600 dp):** expressive bottom navigation bar, labels always visible, FAB above it on Pets/Tasks/Routines.
+- **Phone (< 600 dp):** expressive bottom navigation bar, labels always visible, FAB above it on Pets/Tasks; Routines has a "+" button in the title row.
 - **Tablet (≥ 600 dp):** `NavigationRailView` (same id `nav_bar`); the FAB stays on each screen.
 - **Child screens** are separate activities with a back arrow (top-start). Forms use the back arrow and a pill **Save** button at the end of the form.
 - **Back:** system back returns up the stack.

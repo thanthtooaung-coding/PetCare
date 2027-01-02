@@ -6,6 +6,8 @@
 
 > **30 December 2026:** visual quality round. The look is now "Soft Modern" with the "Lavender & Peach" palette (`design-system.md`, `color-system.md`, `shape-system.md`). Six wireframe pages were added (SC1, RH1, EX1, EX2, PH1, RB1), buttons got a light sketch outline, and D01 and T01 were brought in line with the app. See "Reviewer feedback round" below.
 
+> **2 January 2027:** all wireframe pages were redrawn from the running app, so they show the new look (dog and cat pictures, purple progress card, routine calendar and filters). Two pages were added: RC1 (routine calendar) and RF1 (routine filters); the file now has 52 pages. Buttons have a light pencil look: slightly uneven outline, light shading on the main button only. The flowcharts F0-F4, F7 and F12 were updated to match.
+
 ## Contents
 
 | File | Purpose |
@@ -21,6 +23,7 @@
 | `accessibility.md` | Contrast, touch targets, TalkBack, reduced motion |
 | `screen-specifications.md` | Every screen, in the same order as the Draw.io pages |
 | `PetCare-Expressive-Wireframes.drawio` | Editable wireframes (wireframes only, one page per screen) |
+| `PetCare-Expressive-Flowcharts.drawio` | Editable flowcharts |
 
 ## Phase 2 report — what exists today
 
@@ -91,4 +94,4 @@ A three-screen first-launch introduction (OB1 Welcome, OB2 Daily Care, OB3 All P
 
 Screenshots: `docs/screenshots/reviewer-feedback/`. Tests: `docs/TEST_CASES.md` and `docs/TEST_EXECUTION_REPORT.md`.
 
-The wireframe file now has 50 pages. Page ids and all older pages were kept. The pages were rendered with Draw.io Desktop's command line and inspected as images; the file was not opened in the Draw.io window.
+After this round the wireframe file had 50 pages. Page ids and all older pages were kept. The pages were rendered with Draw.io Desktop's command line and inspected as images; the file was not opened in the Draw.io window.

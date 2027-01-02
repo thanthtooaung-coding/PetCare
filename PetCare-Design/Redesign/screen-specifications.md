@@ -1,8 +1,8 @@
 # Screen Specifications
 
-> Proposed/current implementation direction. Generated from the same data as `PetCare-Expressive-Wireframes.drawio`: **one Draw.io page per section below, same order and same IDs/titles.** Phone frames are 360 × 740 dp; tablet frames 1000 × 680 dp.
+> Current implementation direction. Written from the same data as `PetCare-Expressive-Wireframes.drawio`: **one Draw.io page per section below, same order, IDs and titles.** Phone frames are 360 × 738, tablet frames about 1000 × 680. Updated 2 January 2027 from the running app.
 
-Sample data used in the wireframes: user *Alex Morgan*; pets *Bella* (dog), *Milo* (cat), *Kiwi* (bird).
+Sample data used in the wireframes: user *Alex Morgan*; pets *Biscuit* (dog) and *Milo* (cat).
 
 ## Onboarding
 
@@ -11,29 +11,26 @@ Sample data used in the wireframes: user *Alex Morgan*; pets *Bella* (dog), *Mil
 First-launch introduction, page 1 of 3. Phone portrait and tablet landscape.
 
 **Components**
-- Skip text button, top right (visible on every page)
-- Image 1: yellow puppy on lavender (packaged drawable, fitCenter, never cropped)
-- Title: Headline Medium, bold, centred (left-aligned beside the image in landscape)
-- Description: Body Large, onSurfaceVariant
-- Page indicator: 3 dots, the current one is a 28 dp primary pill
-- Fully rounded 56 dp primary button: 'Next'
+- 'PetCare' wordmark top left, 'Skip' top right
+- Picture in a soft circle: happy dog
+- Title 'A little care, every day' and one sentence
+- Page dots; the current one is a wide pill
+- Main button 'Next'
 - Text link 'Already have an account? Log in'
 
 **Interactions**
 - Next → OB2
-- Swipe left/right changes page (cross-fade with a slight image parallax); swiping past the last page does nothing
-- Skip, the final button and the login link all mark onboarding complete and open Login (A02)
-- Back: returns to the previous page; on page 1 it leaves the app. Back never marks onboarding complete
+- Swipe left or right changes the page
+- Skip, the last button and the login link mark onboarding complete and open Login (A02)
+- Back returns to the previous page; on page 1 it leaves the app
 
 **States**
-- Page 1, 2, 3 (button label changes on page 3)
-- Dark theme uses the dark palette; illustrations are unchanged
-- Tablet/landscape: image left, text right; the controls keep a 480-640 dp column
+- Page 1, 2, 3 (the button says Get started on page 3)
+- Tablet/landscape: picture left, text right
 
 **Android implementation**
 - OnboardingActivity / activity_onboarding.xml (ViewPager2 + dots + buttons)
 - item_onboarding_page.xml (layout-land variant), OnboardingAdapter, OnboardingPage
-- res/drawable-nodpi/onboarding_welcome|daily_care|all_pets.webp
 - AppPreferences.onboardingDone (SharedPreferences key onboarding_done)
 - OnboardingTest (instrumented)
 
@@ -42,29 +39,26 @@ First-launch introduction, page 1 of 3. Phone portrait and tablet landscape.
 First-launch introduction, page 2 of 3. Phone portrait and tablet landscape.
 
 **Components**
-- Skip text button, top right (visible on every page)
-- Image 2: dog with calendar and reminder notes (packaged drawable, fitCenter, never cropped)
-- Title: Headline Medium, bold, centred (left-aligned beside the image in landscape)
-- Description: Body Large, onSurfaceVariant
-- Page indicator: 3 dots, the current one is a 28 dp primary pill
-- Fully rounded 56 dp primary button: 'Next'
+- 'PetCare' wordmark top left, 'Skip' top right
+- Picture in a soft circle: cat with a calendar
+- Title 'Make it a routine' and one sentence
+- Page dots; the current one is a wide pill
+- Main button 'Next'
 - Text link 'Already have an account? Log in'
 
 **Interactions**
 - Next → OB3
-- Swipe left/right changes page (cross-fade with a slight image parallax); swiping past the last page does nothing
-- Skip, the final button and the login link all mark onboarding complete and open Login (A02)
-- Back: returns to the previous page; on page 1 it leaves the app. Back never marks onboarding complete
+- Swipe left or right changes the page
+- Skip, the last button and the login link mark onboarding complete and open Login (A02)
+- Back returns to the previous page; on page 1 it leaves the app
 
 **States**
-- Page 1, 2, 3 (button label changes on page 3)
-- Dark theme uses the dark palette; illustrations are unchanged
-- Tablet/landscape: image left, text right; the controls keep a 480-640 dp column
+- Page 1, 2, 3 (the button says Get started on page 3)
+- Tablet/landscape: picture left, text right
 
 **Android implementation**
 - OnboardingActivity / activity_onboarding.xml (ViewPager2 + dots + buttons)
 - item_onboarding_page.xml (layout-land variant), OnboardingAdapter, OnboardingPage
-- res/drawable-nodpi/onboarding_welcome|daily_care|all_pets.webp
 - AppPreferences.onboardingDone (SharedPreferences key onboarding_done)
 - OnboardingTest (instrumented)
 
@@ -73,29 +67,26 @@ First-launch introduction, page 2 of 3. Phone portrait and tablet landscape.
 First-launch introduction, page 3 of 3. Phone portrait and tablet landscape.
 
 **Components**
-- Skip text button, top right (visible on every page)
-- Image 3: dog and cat sitting together (packaged drawable, fitCenter, never cropped)
-- Title: Headline Medium, bold, centred (left-aligned beside the image in landscape)
-- Description: Body Large, onSurfaceVariant
-- Page indicator: 3 dots, the current one is a 28 dp primary pill
-- Fully rounded 56 dp primary button: 'Let's Get Started'
+- 'PetCare' wordmark top left, 'Skip' top right
+- Picture in a soft circle: dog and cat together
+- Title 'Room for every pet' and one sentence
+- Page dots; the current one is a wide pill
+- Main button 'Get started'
 - Text link 'Already have an account? Log in'
 
 **Interactions**
-- Let's Get Started → Login (A02)
-- Swipe left/right changes page (cross-fade with a slight image parallax); swiping past the last page does nothing
-- Skip, the final button and the login link all mark onboarding complete and open Login (A02)
-- Back: returns to the previous page; on page 1 it leaves the app. Back never marks onboarding complete
+- Get started → Login (A02)
+- Swipe left or right changes the page
+- Skip, the last button and the login link mark onboarding complete and open Login (A02)
+- Back returns to the previous page; on page 1 it leaves the app
 
 **States**
-- Page 1, 2, 3 (button label changes on page 3)
-- Dark theme uses the dark palette; illustrations are unchanged
-- Tablet/landscape: image left, text right; the controls keep a 480-640 dp column
+- Page 1, 2, 3 (the button says Get started on page 3)
+- Tablet/landscape: picture left, text right
 
 **Android implementation**
 - OnboardingActivity / activity_onboarding.xml (ViewPager2 + dots + buttons)
 - item_onboarding_page.xml (layout-land variant), OnboardingAdapter, OnboardingPage
-- res/drawable-nodpi/onboarding_welcome|daily_care|all_pets.webp
 - AppPreferences.onboardingDone (SharedPreferences key onboarding_done)
 - OnboardingTest (instrumented)
 
@@ -106,8 +97,8 @@ First-launch introduction, page 3 of 3. Phone portrait and tablet landscape.
 First frame while the session is restored. Logo springs in, then fade-through to Login or Home.
 
 **Components**
-- Full-bleed primaryContainer background
-- Leaf-shaped logo mark
+- Plain surface background
+- Dog and cat picture in a circle
 - App name (Headline Large emphasized)
 - Tagline (Body Medium)
 - LoadingIndicator (appears after 300 ms)
@@ -131,11 +122,11 @@ First frame while the session is restored. Logo springs in, then fade-through to
 Email + password sign in with links to register and forgot password.
 
 **Components**
-- Leaf logo mark (primary)
-- Headline + supporting text
-- Filled text fields; password end icon (show/hide)
+- Small 'PetCare' wordmark with the paw mark
+- Lavender banner with dog and cat; 'Welcome back' + supporting text
+- Outlined text fields with a leading icon; password end icon (show/hide)
 - Text button 'Forgot password?'
-- Filled pill 'Log in' (56 dp)
+- Main button 'Log in' (56 dp)
 - Text button 'Don't have an account? Sign up'
 
 **Interactions**
@@ -153,7 +144,7 @@ Email + password sign in with links to register and forgot password.
 
 **Android implementation**
 - LoginActivity / activity_login.xml
-- PetCare.TextField (FilledBox) + end_icon_mode=password_toggle
+- PetCare.TextField (OutlinedBox) + end_icon_mode=password_toggle
 - AuthViewModel (existing)
 
 ### A03 · Authentication loading & error — Compact
@@ -161,8 +152,8 @@ Email + password sign in with links to register and forgot password.
 Loading state while FirebaseAuth runs and error banners for failed sign in.
 
 **Components**
-- Contained LoadingIndicator (morphing shape)
-- Primary button replaced by progress pill while busy
+- Progress bar under the button
+- Main button is greyed out while busy
 - Error banner (errorContainer) with icon
 - Field-level error
 - Offline warning banner (warningContainer)
@@ -179,7 +170,7 @@ Loading state while FirebaseAuth runs and error banners for failed sign in.
 - Too many attempts (banner text changes)
 
 **Android implementation**
-- Resource<T> LOADING/ERROR (existing)
+- Resource\<T> LOADING/ERROR (existing)
 - ErrorMapper messages
 - LoadingIndicator in activity_login.xml
 
@@ -189,9 +180,9 @@ Create an account with name, email and password.
 
 **Components**
 - Small top app bar with back
-- Four filled text fields (name, email, password, confirm); helper text 'Use at least 8 characters'
+- Four outlined text fields with a leading icon (name, email, password, confirm); helper text 'Use at least 8 characters'
 - Password end icons
-- Filled pill 'Create account'
+- Main button 'Create account'
 - Text link to Login
 
 **Interactions**
@@ -241,47 +232,44 @@ Request a reset email; confirmation message.
 Personalised overview: day progress, stats, quick actions, today's checklist, upcoming, recent.
 
 **Components**
-- Large headline greeting + date
-- Hero card (petal shape): 'x of y tasks done today', %, wavy progress and the gesture hint
-- 4 stat tiles with alternating shapes (Pets, Today, Done, Pending)
-- Quick-action chips in one sideways-scrolling row: Add pet, Add task, New routine, Places, Share task
-- Today's checklist rows (checkbox, category icon, title, pet · category, due time, status label)
-- Upcoming + Recent lists
-- Gesture hint
-- Expressive bottom navigation (no badge; selected tab uses secondaryContainer)
+- Greeting, date, and a round profile button with the first letter of the name
+- Dark purple card 'Daily progress': %, bar, 'x of y tasks done', dog and cat picture
+- One row with four numbers: Pets, Today, Done, Pending
+- My pets: round pictures with names (hidden without pets)
+- Quick actions in a 3 × 2 grid: Add pet, Add task, Routine, Expenses, Places, Share
+- Today's checklist: category icon, title, pet · category, status label, due time, checkbox
+- Upcoming, Recent activity, gesture hint
+- Bottom navigation with outline icons
 
 **Interactions**
-- Tap a stat/hero → Tasks filtered
-- Chip actions → Add pet / Add task / New routine / Places / Share task
-- Checkbox or swipe-right completes with animation
-- Swipe-left asks to delete; shake asks to reset
-- Pull to refresh not needed (live Firestore listeners)
+- Profile button → Profile (X02); a pet → Pet details (P04)
+- Quick actions open the form or screen with that name
+- Checkbox or swipe right completes; swipe left asks to delete; shake asks to reset
 
 **States**
-- Loading (LoadingIndicator)
+- Loading
 - Populated
-- First run / empty (zero counters and short empty texts)
+- First run: zero counters and short empty texts
 - Error banner + retry
 - Offline banner
 
 **Android implementation**
 - DashboardFragment / fragment_dashboard.xml
-- DashboardViewModel + DashboardStats (existing)
-- LinearProgressIndicator wavy style
-- MaterialCardView with ShapeAppearance.PetCare.Petal
+- view_home_*.xml parts, shared by phone and tablet
+- DashboardViewModel + DashboardStats
 
 ### D02 · Dashboard — Tablet
 
 Two-column dashboard with rail navigation.
 
 **Components**
-- Navigation rail (no FAB slot)
-- Two content columns (left: hero + stats; right: checklist, upcoming, recent)
-- Same components as compact
+- Navigation rail with the five tabs
+- Left column: progress card, numbers, My pets, quick actions
+- Right column: today's checklist, upcoming, recent
+- Same parts as on the phone
 
 **Interactions**
 - Same as D01
-- Rail destination change uses fade-through
 
 **States**
 - Loading
@@ -290,8 +278,8 @@ Two-column dashboard with rail navigation.
 - Error
 
 **Android implementation**
-- layout-sw600dp/fragment_dashboard.xml (two columns via nested LinearLayouts)
-- NavigationRailView id nav_bar (existing id)
+- layout-sw600dp/fragment_dashboard.xml (two columns)
+- NavigationRailView with the same id nav_bar
 
 ## Pet Management
 
@@ -301,10 +289,10 @@ All pets with search; empty state.
 
 **Components**
 - Large headline title (fixed; only Settings collapses)
-- Pill search field
-- Pet rows: leaf-shaped photo, name, species · breed, age
+- Search field
+- Pet cards: picture, name, species · breed, age
 - Extended FAB 'Add pet'
-- Empty state with leaf frame
+- Empty state with illustration
 
 **Interactions**
 - Tap row → Pet details
@@ -323,19 +311,20 @@ All pets with search; empty state.
 **Android implementation**
 - PetListFragment / fragment_pet_list.xml + item_pet.xml
 - PetAdapter
-- ExtendedFloatingActionButton Medium
+- ExtendedFloatingActionButton
 
 ### P02 · Add pet — Compact
 
 Add pet form; the chosen photo is uploaded to Cloudinary when the pet is saved.
 
 **Components**
+- Allergies, vaccinations and favourite toys: page PH1
 - Small app bar with back
-- Leaf-shaped photo frame (initial paw); tapping it also opens the sheet
+- Square picture (paw until a species or photo is chosen); tapping it also opens the sheet
 - Text button 'Photo options' opens a modal bottom sheet (Choose photo / Remove photo / Cancel)
-- Filled text fields; exposed dropdowns for species, breed and gender
+- Outlined text fields with a leading icon; dropdowns for species, breed and gender
 - Date picker field, notes field
-- Filled pill 'Save' + wavy progress while saving
+- Main button 'Save' + wavy progress while saving
 
 **Interactions**
 - Photo options → bottom sheet (always expanded, also on landscape tablets); Choose photo → system picker, image scaled down and uploaded to Cloudinary on Save (needs a connection); Remove photo deletes it from Cloudinary; Remove photo is hidden when no photo is set
@@ -353,7 +342,7 @@ Add pet form; the chosen photo is uploaded to Cloudinary when the pet is saved.
 **Android implementation**
 - PetEditActivity / activity_pet_edit.xml
 - PhotoSheet.show() / layout/sheet_photo.xml (BottomSheetDialog, shared with the routine form)
-- PetViewModel.savePet → PhotoCodec (scale to 1280 px JPEG) → CloudinaryClient.upload (petcare/<uid>/<petId>); Firestore stores photoUrl
+- PetViewModel.savePet → PhotoCodec (scale to 1280 px JPEG) → CloudinaryClient.upload (petcare/\<uid>/\<petId>); Firestore stores photoUrl
 - MaterialDatePicker
 
 ### P03 · Edit pet & delete confirmation — Compact
@@ -361,12 +350,13 @@ Add pet form; the chosen photo is uploaded to Cloudinary when the pet is saved.
 Edit an existing pet; delete from the pet details screen.
 
 **Components**
+- Allergies, vaccinations and favourite toys: page PH1
 - Same form as P02, prefilled
 - Delete is a text button on the details screen
-- Alert dialog (28 dp corners, icon, destructive text button in error color)
+- Alert dialog (28 dp corners, icon, red Delete button)
 
 **Interactions**
-- Delete pet → dialog → removes pet, its tasks/routines/reminders (batched) and its photo on Cloudinary
+- Delete pet → dialog → moves the pet with its tasks, routines and history to the Recycle Bin for 30 days
 - Cancel keeps data
 - Save updates updatedAt
 
@@ -386,9 +376,10 @@ Edit an existing pet; delete from the pet details screen.
 Pet profile with facts and the pet's tasks.
 
 **Components**
+- Allergies, vaccinations and favourite toys: page PH1
 - Small app bar with edit action
-- 140 dp leaf photo, centred name
-- Species · breed under the name; card with one labelled line each for age, gender, birthday, weight, notes
+- Picture with name and species · breed beside it
+- Card with one labelled line each for age, gender, birthday, weight, notes
 - Task rows with checkboxes
 - Outlined 'Add task', text 'Delete pet'
 
@@ -417,12 +408,13 @@ All tasks with search, status chips, pet filter and FAB.
 
 **Components**
 - Headline title + share (SMS) action
-- Pill search field
+- List / Daily / Weekly switch (daily and weekly views: page SC1)
+- Search field
 - Status filter chips (All, Pending, Completed, Overdue)
 - Pet filter dropdown
-- Task rows: checkbox, category badge, title, pet · category, due, status label
+- Task cards: category icon, title, pet · category, checkbox, status label, due time
 - Extended FAB 'Add task'
-- Expressive bottom navigation
+- Bottom navigation with outline icons
 
 **Interactions**
 - Chip toggles filter instantly (TaskFilter)
@@ -443,7 +435,7 @@ All tasks with search, status chips, pet filter and FAB.
 **Android implementation**
 - TaskListFragment / fragment_task_list.xml + item_task.xml
 - TaskAdapter + TaskSwipeCallback (existing)
-- Chip.Filter, pill TextInputLayout (PetCare.SearchField)
+- Chip.Filter, TextInputLayout (PetCare.SearchField)
 - CategoryStyle maps category → icon + container colour
 
 ### T02 · Add task & Edit task — Compact
@@ -452,10 +444,10 @@ Create a task and view/edit an existing one (same screen).
 
 **Components**
 - Small app bar with back (+ share action when editing)
-- Filled fields; exposed dropdowns (pet, location, category, priority)
+- Outlined fields with icons; exposed dropdowns (pet, location, category, priority)
 - Due date and time picker fields side by side
 - Switch with check thumb (reminder)
-- Filled 'Save', tonal 'Share via SMS', text 'Delete'
+- Filled 'Save', outlined 'Share via SMS', text 'Delete'
 
 **Interactions**
 - Save → writes task + schedules reminder; each field error goes away as soon as that field is filled in
@@ -479,13 +471,13 @@ Create a task and view/edit an existing one (same screen).
 Completion feedback and delete confirmation.
 
 **Components**
-- Row cross-fades to tertiaryContainer, tick draws, title strikes through
+- The task is ticked, struck through and moves below the open tasks
 - Snackbar with Undo
 - Progress updates
 - Delete dialog names the task
 
 **Interactions**
-- Checkbox / swipe right / Mark done complete the task and write a completion record
+- Checkbox or swipe right completes the task and writes a completion record
 - Undo reverts within 5 s
 - Delete confirmed → row collapses 250 ms
 - Deleting one generated occurrence adds its date to the routine's skippedDates automatically
@@ -531,82 +523,141 @@ Tasks on tablets: rail navigation and a wide, centred list; forms open as full s
 Recurring care templates; each generates 7 days of tasks.
 
 **Components**
-- Headline title
-- Routine cards: category badge (or the routine's image), title, schedule, pet, Active switch and 'History' text button on one line
-- Extended FAB 'New routine'
-- Empty state with leaf frame
+- Title with 'Filter' and '+' buttons
+- Switch: My routines / Calendar (calendar: page RC1)
+- Dark card for today: 'x of y done', bar, and the next or overdue routine
+- Routine cards: icon, name, pet · priority, times, on/off switch
+- On each card: History, Duplicate, and a bell when reminders are on
+- Empty state with picture and New routine button
 
 **Interactions**
-- Tap card → Edit routine
-- Switch pauses/resumes a routine
-- History → Routine history
-- FAB → Create routine
+- Tap a card → Edit routine (R03)
+- Switch pauses or resumes the routine
+- Duplicate opens a new routine with the same details
+- History → RH1; Filter → RF1; + → New routine (R02)
+- Tap the dark card → today in the calendar
 
 **States**
 - Loading
 - Populated
 - Paused (dimmed)
 - Empty
+- Nothing matches the filters
 - Error
 
 **Android implementation**
 - RoutineListFragment / fragment_routine_list.xml + item_routine.xml
-- RoutineAdapter
-- MaterialSwitch
+- routine_overview.xml, RoutineAdapter, RoutinePlanner
+- MaterialSwitch, MaterialButtonToggleGroup
 
 ### R02 · Create routine — daily & weekly — Compact
 
-Create a routine with a daily or weekly schedule.
+Form for a new routine; a quick start fills the first fields.
 
 **Components**
-- Small app bar
-- Filled fields; exposed dropdowns (pet, category, priority)
-- Connected 'Daily / Weekly' buttons (selected = dark pill)
-- Day-of-week filter chips (weekly)
-- Time picker field
-- Supplies and notes fields (optional)
-- Image row: thumbnail and text button 'Photo options' (optional)
-- Switch
-- Filled 'Save'
+- Quick start chips: Breakfast, Morning walk, Dinner, Brushing
+- Name, pet, category, priority
+- Repeat: Daily / Weekly
+- Weekly: 'Weekdays' and 'Weekends' shortcuts and seven day chips
+- Time
+- Next dates: shows the first three dates before saving
+- Supplies, notes and image (optional), Remind me, Save
 
 **Interactions**
-- Save → routine + generated 7-day tasks (ids routineId_yyyyMMdd) via ChunkedBatch
-- Supplies and notes are copied into the notes of every task the routine creates
-- Photo options → the same sheet as for pets (Choose / Remove / Cancel); the image is uploaded on Save
-- Weekly needs ≥ 1 day (inline error); errors go away when the field changes
-- Time → MaterialTimePicker
+- A quick start chip fills in name, category and time
+- Save → routine + tasks for the next 7 days
+- Supplies and notes are copied into every task
+- Photo options → the same sheet as for pets
+- Weekly needs at least one day
 
 **States**
 - Daily
 - Weekly
-- Validation error: no day selected
+- Validation errors
 - Saving
 
 **Android implementation**
 - RoutineEditActivity / activity_routine_edit.xml
-- RoutineGenerator.taskNotes(); RoutineViewModel.save() → CloudinaryClient (petcare/<uid>/routine_<id>)
-- MaterialButtonToggleGroup (frequency), Chip.Filter group (days)
+- RoutineGenerator, RecurrenceCalculator
+- RoutineViewModel.save() → CloudinaryClient (petcare/\<uid>/routine_\<id>)
 
-### R03 · Edit routine & history — Compact
+### R03 · Edit & delete routine — Compact
 
-Edit or delete an existing routine; see what was completed.
+Same form with the saved values, and the delete question.
 
 **Components**
-- Editable routine form (same fields as R02, with supplies, notes and image)
-- Text 'Delete routine' button (confirmation dialog)
-- History list: completion records
+- Same form as R02, filled in
+- Text button 'Delete routine'
+- Confirmation dialog that names the routine
+- Routine history: page RH1
 
 **Interactions**
-- Delete → dialog; removes the routine, its image and its future tasks
-- History opens from the routine card
+- Save updates the routine and its open tasks
+- Delete → dialog → the routine moves to the Recycle Bin for 30 days; its unfinished tasks are removed and the history is kept
 
 **States**
 - Active
 - Paused
-- No history yet (empty state)
+- Delete confirmation
 
 **Android implementation**
-- RoutineEditActivity (edit mode), RoutineHistoryActivity / CompletionAdapter
+- RoutineEditActivity (edit mode)
+- MaterialAlertDialogBuilder
+- SoftDelete fields deletedAt, expireAt
+
+### RC1 · Routine calendar — Compact
+
+The calendar side of the Routines tab: one week at a time.
+
+**Components**
+- Month button, 'Today', and arrows for the week
+- Week strip Monday to Sunday; a dot means something is planned
+- Day line: date and 'x of y done'
+- Entries: icon, name, pet · time, status label, checkbox
+- Dialog for one entry: pet, time, supplies
+
+**Interactions**
+- Tap a day → its entries; arrows move one week; the month button opens the date picker
+- Checkbox completes the entry
+- Tap an entry → Edit this task, Edit routine or Skip this time
+- Skip this time asks first; only that one date moves to the Recycle Bin
+- The filters of RF1 also apply here
+
+**States**
+- Loading
+- Entries for the day
+- Nothing planned on this day
+- Planned (beyond the next 7 days, not saved yet)
+- Error
+
+**Android implementation**
+- RoutineCalendar, routine_week.xml
+- RoutineAgendaAdapter / item_routine_agenda.xml
+- RoutinePlanner.week (pure Java)
+
+### RF1 · Routine filters — Compact
+
+Find routines by pet, category, status or repeat.
+
+**Components**
+- Dialog: search, pet, category, status, repeats, sort list by
+- Buttons: Reset, Cancel, Apply
+- Chips under the switch show each filter in use, with 'Clear filters' first
+
+**Interactions**
+- Apply → list and calendar show only matching routines
+- Tap a chip → removes that filter
+- Reset or Clear filters → everything is shown again
+
+**States**
+- No filter (no chips)
+- Filtered
+- Nothing matches: short text and a Clear filters button
+
+**Android implementation**
+- RoutineFilters / dialog_routine_filters.xml
+- RoutinePlanner: query, pet, category, status, repeats, sort
+- Filters are kept when the screen rotates
 
 ## SMS Delegation
 
@@ -622,7 +673,7 @@ Choose a task, enter a recipient, check the message and open the SMS app.
 - Error banner when no SMS app exists
 
 **Interactions**
-- Open SMS app → ACTION_SENDTO smsto:<number> with sms_body (no SEND_SMS permission)
+- Open SMS app → ACTION_SENDTO smsto:\<number> with sms_body (no SEND_SMS permission)
 - Message text is editable before sending
 - Validation errors inline
 
@@ -645,14 +696,14 @@ Swipe a task row right to complete it.
 
 **Components**
 - Row follows finger
-- Green reveal with check icon
-- On release: the row returns to its place, ticked and with its title struck through
+- Green band with a check icon
+- On release: the row comes back, is ticked and struck through, and moves below the open tasks
 - Snackbar with Undo
 
 **Interactions**
 - Swipe right ≥ 50 % → complete
-- Swipe < 50 % → springs back
-- Equivalent: checkbox, Mark done button (accessibility)
+- Swipe \< 50 % → springs back
+- Equivalent: checkbox (accessibility)
 
 **States**
 - Idle
@@ -669,16 +720,16 @@ Swipe a task row right to complete it.
 Swipe a task row left; confirm before deleting.
 
 **Components**
-- errorContainer reveal with trash icon
+- Red band with a trash icon
 - Row springs back, then the confirmation dialog opens (nothing is deleted by the swipe alone)
 - Row collapse animation after confirm
-- Snackbar 'Task deleted'
+- Snackbar 'moved to the Recycle Bin' with Undo
 
 **Interactions**
 - Swipe left ≥ 50 % → dialog
 - Cancel → row stays
-- Delete → Firestore batch deletes task (+ reminder; routine tasks add skippedDates)
-- Equivalent: delete icon in task details
+- Delete → the task moves to the Recycle Bin for 30 days and its reminder is removed (a routine task also adds its date to skippedDates)
+- Equivalent: 'Delete' button in Edit task
 
 **States**
 - Dragging
@@ -696,8 +747,7 @@ Swipe a task row left; confirm before deleting.
 Shake the device to reset today's checklist after confirmation.
 
 **Components**
-- Haptic tick + inline 'Shake detected' pill
-- Confirmation dialog
+- A shake opens the confirmation dialog
 - Rows animate back to unchecked
 - Snackbar confirmation
 
@@ -726,8 +776,7 @@ Reminder preferences and the notification-permission explanation.
 **Components**
 - Switch rows with check thumb
 - Exposed dropdown (lead time)
-- Info banner (inexact alarms)
-- Upcoming reminders list
+- Short text: reminders work offline after a sync
 - Permission rationale dialog (icon, plain-language reason)
 - Warning banner + deep link to system settings
 
@@ -752,8 +801,7 @@ Reminder preferences and the notification-permission explanation.
 Upcoming list on Home and the system notification a reminder produces.
 
 **Components**
-- Day headers and relative time
-- Grouped list with day headers and relative time
+- Upcoming: one card per task with category icon, pet and time
 - Notification (small icon, title, text, tap target)
 
 **Interactions**
@@ -762,7 +810,7 @@ Upcoming list on Home and the system notification a reminder produces.
 - No action buttons: tapping the notification is the only interaction
 
 **States**
-- Empty ('Nothing planned')
+- Empty ('Nothing coming up')
 - Populated
 - Overdue (warning chip)
 
@@ -776,20 +824,21 @@ Upcoming list on Home and the system notification a reminder produces.
 Profile, notifications, gestures, storage, about, logout.
 
 **Components**
+- Records section (Expenses, Recycle Bin): pages EX1 and RB1
 - Collapsing medium app bar (title shrinks into a pinned toolbar when scrolling)
-- Account card (plain) → Profile
+- Lavender account card → Profile
 - Appearance card: segmented System / Light / Dark buttons (MaterialButtonToggleGroup)
 - Switch rows
 - Exposed dropdown
 - Outlined buttons 'Saved places' and 'Delete all my photos'; About text
-- Filled 'Log out'
+- Outlined 'Log out'
 
 **Interactions**
 - Profile card → Profile (X02)
 - Appearance buttons → theme changes at once and is remembered (X05)
 - Delete all my photos → confirmation dialog → deletes every photo of this user on Cloudinary, clears the photo of each pet and routine, then a snackbar (needs a connection)
 - About: version text only
-- Log out → dialog (X04)
+- Log out → dialog (X03)
 
 **States**
 - Loading profile
@@ -807,11 +856,11 @@ View/edit profile, change password, delete account.
 **Components**
 - Small app bar
 - Name field (editable), email field (read-only)
-- Filled 'Save', outlined 'Change password' (dialog with 3 fields), text 'Delete account'
+- Filled 'Save', outlined 'Change password (email link)' (confirmation dialog), text 'Delete account'
 
 **Interactions**
 - Save writes the name to users/{uid}
-- Change password re-authenticates then updates
+- Change password sends a reset link to the account e-mail
 - Delete account → confirmation dialog (X03)
 
 **States**
@@ -851,8 +900,8 @@ Choose System, Light or Dark in Settings. The choice is saved on the device and 
 
 **Components**
 - Section 'Appearance' with a three-segment toggle group: System (default), Light, Dark
-- Selected segment is a dark (inverse surface) pill; the others are outlined
-- Dark frame shows the real dark palette (surface #141318, primary #C9BFFF)
+- The selected segment is filled; the others are outlined
+- Dark frame shows the real dark palette (values-night/colors.xml)
 
 **Interactions**
 - Tap a segment → the setting is saved immediately and the screen recreates itself in the new theme (no restart, no Save button)
@@ -906,7 +955,7 @@ Routine cards in two columns.
 
 **Components**
 - Rail
-- 2-column routine cards (24 dp corners)
+- Routine cards in 2 columns; the calendar uses the same switch
 
 **Interactions**
 - Same as R01
@@ -1064,7 +1113,7 @@ Everything about one place and the actions that matter: directions, call, open i
 **Interactions**
 - Get directions / Open in map: ACTION_VIEW geo: URI with the coordinates; falls back to the OpenStreetMap directions page in a browser; otherwise a Snackbar explains. No routing is done inside the app
 - Call: opens the dialler with the number (the user presses call); hidden when there is no valid number
-- Edit: PL6. Delete: confirmation dialog, then the place is removed and appointments keep working without a location
+- Edit: PL6. Delete: confirmation dialog, then the place moves to the Recycle Bin for 30 days and appointments keep working without a location
 
 **States**
 - No phone: Call hidden
@@ -1196,3 +1245,82 @@ The non-happy states of the Places home. The same components fill the list pane 
 - layout_empty.xml via EmptyView (list_empty, map_error)
 - LoadingIndicator (map_loading, list_loading)
 - PlaceMapController.Listener.onMapFailed shows map_error
+
+## Care Tasks
+
+### SC1 · Schedule: daily & weekly — Compact
+
+Care tasks as a day or a week.
+
+**Notes**
+- The switch List / Daily / Weekly shows the same tasks; nothing is copied.
+- ‹ and › move one day or one week; a tap on the date opens the date picker.
+- Strip Monday to Sunday: a tap opens the day (daily) or jumps to it (weekly); a dot means something is planned.
+- A week runs from Monday to Sunday. Empty days say "Nothing planned".
+- Days beyond the next 7 show routine occurrences as "Planned"; they are not saved yet.
+- Add task in the daily view starts on the day that is shown.
+
+## Care Routines
+
+### RH1 · Routine history: daily, weekly & monthly — Compact
+
+What was done for one routine, by day, week or month.
+
+**Notes**
+- The card on top answers the main questions: how often, when last, and which days this week.
+- Switch: Daily, Weekly or Monthly.
+- Daily is a timeline: a line joins the check marks, newest first.
+- Weekly shows seven circles for each week; Monthly shows completions and days with care.
+- An empty circle only means "no completion recorded"; the app does not claim that a day was missed.
+- Status is shown with an icon and a word, never by colour alone.
+
+## Expenses
+
+### EX1 · Expenses: overview & form — Compact
+
+What was spent, in total and for each pet.
+
+**Notes**
+- One colour per chart; every bar has its value written on it.
+- Amounts in different currencies are never added up; a currency row appears when there is more than one.
+- The category decides which extra fields are shown (clinic, dosage, product, groomer).
+- A purchase for several pets is split equally, and the form says so before saving.
+- The chips on top choose the pet; the choice stays while scrolling.
+- A row under "By pet" opens that pet's page (EX2).
+
+### EX2 · One pet: spending & care records — Compact
+
+Form for one expense.
+
+**Notes**
+- Opened from Pet details or from "By pet" in the overview.
+- A shared purchase shows only this pet's part, with the full amount below it.
+- The records only repeat what the owner typed in; the app gives no medical advice.
+- A next date is a plan, not a booked appointment.
+
+## Pet Management
+
+### PH1 · Pet health & favourites: details & form — Compact
+
+Health, favourites and spending of one pet.
+
+**Notes**
+- Three cards that open and close, so the page stays short.
+- Entries are added in a dialog and saved together with the pet.
+- Vaccinations say what was recorded: "Next due", "Due date passed" or "No next date recorded". Never "complete".
+- A favourite toy can have a photo (added in its dialog, stored with the pet photos).
+- The form is divided into Basic information, Physical information and Health and favourites.
+- Older pets without these lists show "None recorded".
+
+## Recycle Bin
+
+### RB1 · Recycle Bin & Undo — Compact
+
+Deleted records wait here for 30 days.
+
+**Notes**
+- Undo is a shortcut; the Recycle Bin (Settings > Records) keeps everything for 30 days.
+- Each message belongs to one record, so a second deletion never loses the first.
+- Delete forever asks for confirmation and cannot be undone.
+- A pet takes its tasks, routines and history along and brings them back. Its expenses stay.
+- A restored record gets its normal place back and does not expire.

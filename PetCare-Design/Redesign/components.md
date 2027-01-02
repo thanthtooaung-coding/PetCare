@@ -15,7 +15,7 @@ Every component below is implemented with the **Views-based Material Components 
 | Card | Filled, no elevation, surfaceContainer, Large corners; hero = Petal | `Widget.Material3.CardView.Filled` + `shapeAppearance` |
 | Text field | Outlined on white (since 2026-12-30), helper/error text, leading icon, end icon for passwords | `Widget.Material3.TextInputLayout.FilledBox` |
 | Dropdown | Exposed dropdown menu | `…TextInputLayout.FilledBox.ExposedDropdownMenu` |
-| Search field | Pill field with leading search icon | `PetCare.SearchField` (FilledBox, 50 % corners, no underline) |
+| Search field | Soft grey field with rounded corners and a leading search icon | `PetCare.SearchField` |
 | Chip | Filter chips (task status, weekdays) and assist chips (dashboard quick actions) | `Widget.Material3.Chip.Filter`, `Chip.Assist` |
 | Badge | Reserved; not used | n/a |
 | Dialog | 28 dp corners (theme `shapeAppearanceCornerExtraLarge`), title, consequence text, destructive text button | `MaterialAlertDialogBuilder` under the Expressive theme |
@@ -23,14 +23,14 @@ Every component below is implemented with the **Views-based Material Components 
 | Navigation bar | Expressive pill indicator, labels always shown | `Widget.Material3Expressive.BottomNavigationView` |
 | Navigation rail | Same ids (`nav_bar`), FAB slot on top | `Widget.Material3Expressive.NavigationRailView` |
 | App bar | Headline-size title in a 72 dp `MaterialToolbar` on top-level screens, small toolbar with back arrow on child screens; Settings uses a collapsing medium app bar (`CollapsingToolbarLayout`) | `MaterialToolbar` + `titleTextAppearance` HeadlineMedium |
-| Progress | Wavy linear (dashboard), wavy circular (day ring) | `Widget.Material3Expressive.LinearProgressIndicator.Wavy`, `…CircularProgressIndicator.Wavy` |
+| Progress | Rounded bar on the purple card (Home, Routines); wavy line while a form is saving | `LinearProgressIndicator`, `Widget.Material3Expressive.LinearProgressIndicator.Wavy` |
 | Loading | Morphing shape loader (replaces spinners) | `LoadingIndicator` (`Widget.Material3.LoadingIndicator.Contained`) |
 | Checkbox | Rounded-square, tertiary when checked, animated tick | `Widget.Material3.CompoundButton.CheckBox` |
 | Switch | Thumb with check icon | `MaterialSwitch` |
 | List item | 72 dp task row: leading checkbox and category badge, 3-line text (title, pet · category, due), trailing status label | Custom `item_task.xml` in a `MaterialCardView` |
-| Empty state | Leaf-shaped tonal illustration frame, headline, body, one action | `layout_empty.xml` |
+| Empty state | Picture or icon in a soft circle, headline, body, one action | `layout_empty.xml` |
 | Snackbar | inverseSurface, Large corners, action in inversePrimary | `Widget.Material3.Snackbar` |
-| Stat tile | Alternating shapes, Display Small number + label | `view_stat.xml` |
+| Stat | Four numbers with labels in one row, thin lines between them | `view_stat.xml` |
 | Pet avatar | Leaf-shaped photo, initial fallback | `ShapeableImageView` + `ShapeAppearance.PetCare.Leaf` |
 
 ## Not available in XML / substitutions
